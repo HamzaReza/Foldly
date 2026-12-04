@@ -1,0 +1,29 @@
+{
+  "name": "foldly-functions",
+  "private": true,
+  "description": "Foldly Cloud Functions (v2): verified daily leaderboard, account deletion, RevenueCat webhook.",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "sync": "node ../scripts/sync-shared.mjs",
+    "build": "yarn sync && tsc -p tsconfig.json",
+    "gcp-build": "echo lib is prebuilt by the predeploy",
+    "typecheck": "yarn sync && tsc -p tsconfig.test.json --noEmit",
+    "test": "yarn sync && tsx --test \"test/*.test.ts\"",
+    "test:integration": "tsx --test --test-concurrency=1 \"test/integration/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  },
+  "resolutions": {
+    "@firebase/database-compat": "2.1.7"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^6.6.0"
+  }
+}

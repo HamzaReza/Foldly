@@ -1,0 +1,88 @@
+{
+  "description": "Golden daily replays, computed once with shared/fold. The client engine and the Cloud Functions copy must both reproduce every field. Do not regenerate unless the daily generator intentionally changes.",
+  "dateKey": "2026-12-01",
+  "level": {
+    "w": 6,
+    "h": 7,
+    "punchCap": 3,
+    "parActions": 6,
+    "key": "6x7:000010001100001100000000000000000000110000",
+    "target": "110000000000000000000000001100001100000010"
+  },
+  "cases": [
+    {
+      "name": "optimal win",
+      "actions": [
+        ["f", 0, 1, 0],
+        ["p", 0, 0],
+        ["p", 3, 6],
+        ["f", 1, 5, 0],
+        ["f", 0, 2, 0],
+        ["p", 0, 0]
+      ],
+      "expected": {
+        "ok": true,
+        "won": true,
+        "actions": 6,
+        "punches": 3,
+        "reason": null,
+        "stars": 3
+      }
+    },
+    {
+      "name": "win with a hint and an undo",
+      "actions": [
+        ["h"],
+        ["f", 0, 1, 0],
+        ["u"],
+        ["f", 0, 1, 0],
+        ["p", 0, 0],
+        ["p", 3, 6],
+        ["f", 1, 5, 0],
+        ["f", 0, 2, 0],
+        ["p", 0, 0]
+      ],
+      "expected": {
+        "ok": true,
+        "won": true,
+        "actions": 9,
+        "punches": 3,
+        "reason": null,
+        "stars": 2
+      }
+    },
+    {
+      "name": "unfinished",
+      "actions": [
+        ["f", 0, 1, 0],
+        ["p", 0, 0],
+        ["p", 3, 6]
+      ],
+      "expected": {
+        "ok": true,
+        "won": false,
+        "actions": 3,
+        "punches": 2,
+        "reason": null,
+        "stars": null
+      }
+    },
+    {
+      "name": "punch over the cap",
+      "actions": [
+        ["p", 0, 0],
+        ["p", 1, 0],
+        ["p", 2, 0],
+        ["p", 3, 0]
+      ],
+      "expected": {
+        "ok": false,
+        "won": false,
+        "actions": 4,
+        "punches": 3,
+        "reason": "over_cap",
+        "stars": null
+      }
+    }
+  ]
+}

@@ -25,7 +25,10 @@ google-services.json
 
 # Firebase
 functions/lib/
+functions/src/shared/
+functions/.secret.local
 firebase-debug.log
+firebase-debug.*.log
 firestore-debug.log
 ui-debug.log
 

@@ -65,7 +65,11 @@
     "doctor": "npx expo-doctor",
     "postinstall": "patch-package",
     "gen:sounds": "node scripts/generate-sounds.mjs",
-    "export:android": "expo export --platform android"
+    "export:android": "expo export --platform android",
+    "functions:build": "yarn --cwd functions build",
+    "functions:test": "yarn --cwd functions test",
+    "functions:test:emulator": "yarn --cwd functions build && firebase emulators:exec --only auth,firestore,functions --project demo-foldly \"yarn --cwd functions test:integration\"",
+    "rules:test": "firebase emulators:exec --only firestore --project demo-foldly \"yarn --cwd firebase/rules-tests test\""
   },
   "private": true
 }
