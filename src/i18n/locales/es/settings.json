@@ -40,5 +40,22 @@
   "resetConfirmBody": "No se puede deshacer.",
   "resetErase": "Borrar progreso",
   "resetKeep": "Conservar progreso",
-  "resetDone": "Progreso borrado."
+  "resetDone": "Progreso borrado.",
+  "sectionAccount": "Cuenta",
+  "accountGuestNote": "Puedes jugar sin cuenta; tu progreso se guarda en este teléfono.",
+  "signedInAs": "Sesión iniciada como",
+  "googleAccount": "Cuenta de Google",
+  "signOut": "Cerrar sesión",
+  "signingOut": "Cerrando sesión…",
+  "deleteAccount": "Eliminar cuenta y datos",
+  "accountLocalNote": "Al cerrar sesión o eliminar tu cuenta, el progreso de este teléfono se queda. Borrar progreso lo elimina.",
+  "deleteTitle": "¿Eliminar cuenta y datos?",
+  "deleteBody": "Se eliminarán tu cuenta de Foldly y todo lo guardado con ella en línea.",
+  "deleteContinue": "Continuar",
+  "deleteConfirmTitle": "¿Seguro?",
+  "deleteConfirmBody": "Se eliminarán tu cuenta, tu partida en la nube y todas tus puntuaciones de la clasificación. No se puede deshacer. El progreso de este teléfono se queda.",
+  "deleteConfirmBodyEmail": "Se eliminarán la cuenta {{email}}, su partida en la nube y todas sus puntuaciones de la clasificación. No se puede deshacer. El progreso de este teléfono se queda.",
+  "deleteForever": "Eliminar para siempre",
+  "deleting": "Eliminando…",
+  "deleteKeep": "Conservar cuenta"
 }

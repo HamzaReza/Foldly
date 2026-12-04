@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Iniciar sesión con Google",
+  "signingIn": "Iniciando sesión…",
+  "benefit": "Guarda tus monedas y tu progreso, recupéralos en un teléfono nuevo y únete a la clasificación diaria.",
+  "cardTitle": "Inicia sesión para conservar tus monedas y unirte a la clasificación",
+  "cardDismiss": "Cerrar la tarjeta de inicio de sesión",
+  "signedIn": "Sesión iniciada. Tu progreso está guardado.",
+  "signedInAs": "Sesión iniciada como {{name}}. Tu progreso está guardado.",
+  "signedOut": "Sesión cerrada. Tu progreso sigue en este teléfono.",
+  "signInCancelled": "Inicio de sesión cancelado.",
+  "signInNoPlayServices": "Para iniciar sesión se necesitan los servicios de Google Play. Actualízalos y vuelve a intentarlo.",
+  "signInNetwork": "Sin conexión. Revisa tu internet y vuelve a intentarlo.",
+  "signInFailed": "No se pudo iniciar sesión. Inténtalo de nuevo más tarde.",
+  "unavailable": "El inicio de sesión no está disponible ahora.",
+  "deleted": "Se eliminaron tu cuenta y sus datos en línea. El progreso de este teléfono se queda.",
+  "deleteNetwork": "Sin conexión, así que no se eliminó nada. Inténtalo cuando tengas internet.",
+  "deleteRecentLogin": "Por tu seguridad, cierra sesión, vuelve a iniciarla y luego elimina tu cuenta.",
+  "deleteFailed": "No se pudo eliminar tu cuenta. Inténtalo de nuevo más tarde.",
+  "syncing": "Sincronizando…",
+  "syncError": "No se pudo sincronizar. Se volverá a intentar más tarde.",
+  "lastSync": "Última sincronización: {{time}}",
+  "notSynced": "Aún sin sincronizar"
+}

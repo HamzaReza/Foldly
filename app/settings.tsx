@@ -7,6 +7,7 @@ import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { resolveLanguage } from '@/i18n';
+import { useAccountStore } from '@/state/accountStore';
 import { useGameStore } from '@/state/gameStore';
 import { useProgressStore } from '@/state/progressStore';
 import type { QualitySetting, ReducedMotionSetting } from '@/state/settingsModel';
@@ -20,7 +21,10 @@ import {
   selectVibration,
   useSettingsStore,
 } from '@/state/settingsStore';
+import { useAccountActions } from '@/ui/account/useAccountActions';
 import { SegmentedControl } from '@/ui/SegmentedControl';
+import { AccountSection } from '@/ui/settings/AccountSection';
+import { DeleteAccountDialog } from '@/ui/settings/DeleteAccountDialog';
 import { LanguageDialog } from '@/ui/settings/LanguageDialog';
 import { nativeLanguageName } from '@/ui/settings/languages';
 import { SETTINGS_LINKS, supportMailto } from '@/ui/settings/links';
@@ -32,16 +36,17 @@ import { Toast } from '@/ui/Toast';
 import { ToggleRow } from '@/ui/ToggleRow';
 import { colors, spacing } from '@/ui/tokens';
 import { logger } from '@/utils/logger';
+import { useToday } from '@/utils/useToday';
 
-type SettingsDialog = 'none' | 'language' | 'reset1' | 'reset2';
+type SettingsDialog = 'none' | 'language' | 'reset1' | 'reset2' | 'delete1' | 'delete2';
 
 const APP_VERSION = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '';
 const APP_BUILD = Application.nativeBuildVersion ?? '';
 
 /**
  * Settings (spec §12.8): sound, vibration, language, colour-blind aids, reduced motion,
- * performance, legal links, support, reset progress and the version. Account, purchases,
- * notifications and ad privacy arrive with their phases.
+ * performance, account (Google sign-in/out, delete account and data), legal links, support,
+ * reset progress and the version. Purchases, notifications and ad privacy arrive with their phases.
  */
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -56,6 +61,8 @@ export default function SettingsScreen() {
   const downgraded = useSettingsStore(selectAutoQualityDowngraded);
   const language = useSettingsStore(selectLanguage);
   const settings = useSettingsStore.getState();
+  const today = useToday();
+  const accountEmail = useAccountStore((s) => s.user?.email ?? null);
 
   const [dialog, setDialog] = useState<SettingsDialog>('none');
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
@@ -65,6 +72,13 @@ export default function SettingsScreen() {
     (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text })),
     [],
   );
+
+  const account = useAccountActions(showToast);
+  const { deleteAccount } = account;
+  const confirmDelete = useCallback(async () => {
+    await deleteAccount();
+    setDialog('none');
+  }, [deleteAccount]);
 
   const goBack = useCallback(() => {
     if (router.canGoBack()) router.back();
@@ -167,6 +181,14 @@ export default function SettingsScreen() {
           </SettingsNote>
         </SettingsSection>
 
+        <AccountSection
+          onSignIn={() => void account.signIn()}
+          onSignOut={() => void account.signOut()}
+          onDelete={() => setDialog('delete1')}
+          signingOut={account.signingOut}
+          today={today}
+        />
+
         <SettingsSection title={t('settings.sectionAbout')}>
           <NavRow
             label={t('settings.privacy')}
@@ -222,6 +244,16 @@ export default function SettingsScreen() {
           step={dialog === 'reset1' ? 1 : 2}
           reducedMotion={reducedMotion}
           onConfirm={dialog === 'reset1' ? () => setDialog('reset2') : eraseProgress}
+          onCancel={closeDialog}
+        />
+      ) : null}
+      {dialog === 'delete1' || dialog === 'delete2' ? (
+        <DeleteAccountDialog
+          step={dialog === 'delete1' ? 1 : 2}
+          email={accountEmail}
+          busy={account.deleting}
+          reducedMotion={reducedMotion}
+          onConfirm={dialog === 'delete1' ? () => setDialog('delete2') : () => void confirmDelete()}
           onCancel={closeDialog}
         />
       ) : null}

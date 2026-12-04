@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Se connecter avec Google",
+  "signingIn": "Connexion…",
+  "benefit": "Sauvegardez vos pièces et votre progression, retrouvez-les sur un nouveau téléphone et rejoignez le classement du jour.",
+  "cardTitle": "Connectez-vous pour garder vos pièces et rejoindre le classement",
+  "cardDismiss": "Fermer la carte de connexion",
+  "signedIn": "Connecté. Votre progression est sauvegardée.",
+  "signedInAs": "Connecté en tant que {{name}}. Votre progression est sauvegardée.",
+  "signedOut": "Déconnecté. Votre progression reste sur ce téléphone.",
+  "signInCancelled": "Connexion annulée.",
+  "signInNoPlayServices": "La connexion nécessite les services Google Play. Mettez-les à jour et réessayez.",
+  "signInNetwork": "Pas de connexion. Vérifiez votre accès à Internet et réessayez.",
+  "signInFailed": "Connexion impossible. Réessayez plus tard.",
+  "unavailable": "La connexion n’est pas disponible pour le moment.",
+  "deleted": "Votre compte et ses données en ligne ont été supprimés. La progression sur ce téléphone reste.",
+  "deleteNetwork": "Pas de connexion : rien n’a été supprimé. Réessayez une fois en ligne.",
+  "deleteRecentLogin": "Pour votre sécurité, déconnectez-vous, reconnectez-vous, puis supprimez votre compte.",
+  "deleteFailed": "Impossible de supprimer votre compte. Réessayez plus tard.",
+  "syncing": "Synchronisation…",
+  "syncError": "Synchronisation impossible. Nouvel essai plus tard.",
+  "lastSync": "Dernière synchronisation : {{time}}",
+  "notSynced": "Pas encore synchronisé"
+}

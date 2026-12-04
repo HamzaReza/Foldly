@@ -40,5 +40,22 @@
   "resetConfirmBody": "Impossible de revenir en arrière.",
   "resetErase": "Effacer la progression",
   "resetKeep": "Garder la progression",
-  "resetDone": "Progression réinitialisée."
+  "resetDone": "Progression réinitialisée.",
+  "sectionAccount": "Compte",
+  "accountGuestNote": "Vous pouvez jouer sans compte ; votre progression est enregistrée sur ce téléphone.",
+  "signedInAs": "Connecté en tant que",
+  "googleAccount": "Compte Google",
+  "signOut": "Se déconnecter",
+  "signingOut": "Déconnexion…",
+  "deleteAccount": "Supprimer le compte et les données",
+  "accountLocalNote": "Se déconnecter ou supprimer son compte garde la progression sur ce téléphone. Réinitialiser la progression l’efface.",
+  "deleteTitle": "Supprimer le compte et les données ?",
+  "deleteBody": "Votre compte Foldly et tout ce qui est enregistré en ligne avec lui seront supprimés.",
+  "deleteContinue": "Continuer",
+  "deleteConfirmTitle": "Vous êtes sûr ?",
+  "deleteConfirmBody": "Votre compte, votre sauvegarde dans le cloud et tous vos scores du classement seront supprimés. C’est irréversible. La progression sur ce téléphone reste.",
+  "deleteConfirmBodyEmail": "Le compte {{email}}, sa sauvegarde dans le cloud et tous ses scores du classement seront supprimés. C’est irréversible. La progression sur ce téléphone reste.",
+  "deleteForever": "Supprimer définitivement",
+  "deleting": "Suppression…",
+  "deleteKeep": "Garder le compte"
 }

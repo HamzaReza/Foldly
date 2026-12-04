@@ -36,7 +36,6 @@
   "dayOpen": "{{date}}: nicht gespielt",
   "dayToday": "{{date}}, heute",
   "leaderboardTitle": "Bestenliste",
-  "leaderboardSoon": "Die Bestenliste kommt mit der Anmeldung. Hier stehen dann die besten Ergebnisse des Tages.",
   "winTitle": "Tagesrätsel gelöst!",
   "practiceTitle": "Übung gelöst",
   "practiceBody_one": "Nicht gewertet. Dein Ergebnis heute: {{count}} Zug.",
@@ -51,5 +50,18 @@
   "rewardHints_one": "+{{count}} Tipp",
   "rewardHints_other": "+{{count}} Tipps",
   "rewardExtraPunches_one": "+{{count}} Extra-Stanzer",
-  "rewardExtraPunches_other": "+{{count}} Extra-Stanzer"
+  "rewardExtraPunches_other": "+{{count}} Extra-Stanzer",
+  "boardSignIn": "Melde dich an, damit dein Ergebnis in die heutige Bestenliste kommt.",
+  "boardLoading": "Bestenliste wird geladen…",
+  "boardError": "Die Bestenliste konnte nicht geladen werden. Prüfe deine Verbindung.",
+  "boardRetry": "Erneut versuchen",
+  "boardEmpty": "Heute noch keine geprüften Ergebnisse. Sei der Erste!",
+  "boardPending": "Dein Ergebnis erscheint hier, sobald es geprüft ist.",
+  "boardJoin": "Löse das heutige Rätsel, um in die Bestenliste zu kommen.",
+  "boardUpdated": "Aktualisiert: {{time}}",
+  "boardOffline": "Offline. Zuletzt aktualisiert: {{time}}",
+  "boardRank": "Platz {{rank}}",
+  "boardYou": "Du",
+  "boardActions_one": "{{count}} Zug",
+  "boardActions_other": "{{count}} Züge"
 }

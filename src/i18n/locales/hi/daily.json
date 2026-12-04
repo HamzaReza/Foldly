@@ -36,7 +36,6 @@
   "dayOpen": "{{date}}: नहीं खेला",
   "dayToday": "{{date}}, आज",
   "leaderboardTitle": "लीडरबोर्ड",
-  "leaderboardSoon": "लीडरबोर्ड साइन-इन के साथ आएगा। आज के सबसे अच्छे स्कोर यहाँ दिखेंगे।",
   "winTitle": "दैनिक पहेली हल!",
   "practiceTitle": "अभ्यास पहेली हल",
   "practiceBody_one": "स्कोर नहीं गिना गया। आज आपका स्कोर: {{count}} चाल।",
@@ -51,5 +50,18 @@
   "rewardHints_one": "+{{count}} हिंट",
   "rewardHints_other": "+{{count}} हिंट",
   "rewardExtraPunches_one": "+{{count}} एक्स्ट्रा पंच",
-  "rewardExtraPunches_other": "+{{count}} एक्स्ट्रा पंच"
+  "rewardExtraPunches_other": "+{{count}} एक्स्ट्रा पंच",
+  "boardSignIn": "आज के लीडरबोर्ड पर अपना स्कोर दिखाने के लिए साइन इन करें।",
+  "boardLoading": "लीडरबोर्ड लोड हो रहा है…",
+  "boardError": "लीडरबोर्ड लोड नहीं हो सका। अपना कनेक्शन जांचें।",
+  "boardRetry": "फिर कोशिश करें",
+  "boardEmpty": "आज अभी तक कोई सत्यापित स्कोर नहीं। पहले बनें!",
+  "boardPending": "सत्यापित होने के बाद आपका स्कोर यहां दिखेगा।",
+  "boardJoin": "लीडरबोर्ड में आने के लिए आज की पहेली हल करें।",
+  "boardUpdated": "अपडेट: {{time}}",
+  "boardOffline": "ऑफ़लाइन। पिछला अपडेट: {{time}}",
+  "boardRank": "रैंक {{rank}}",
+  "boardYou": "आप",
+  "boardActions_one": "{{count}} चाल",
+  "boardActions_other": "{{count}} चालें"
 }

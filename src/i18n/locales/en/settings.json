@@ -40,5 +40,22 @@
   "resetConfirmBody": "This can't be undone.",
   "resetErase": "Erase progress",
   "resetKeep": "Keep progress",
-  "resetDone": "Progress reset."
+  "resetDone": "Progress reset.",
+  "sectionAccount": "Account",
+  "accountGuestNote": "You can play without an account; your progress is saved on this phone.",
+  "signedInAs": "Signed in as",
+  "googleAccount": "Google account",
+  "signOut": "Sign out",
+  "signingOut": "Signing out…",
+  "deleteAccount": "Delete account and data",
+  "accountLocalNote": "Signing out or deleting your account keeps the progress on this phone. Reset progress clears it.",
+  "deleteTitle": "Delete account and data?",
+  "deleteBody": "Your Foldly account and everything stored with it online will be deleted.",
+  "deleteContinue": "Continue",
+  "deleteConfirmTitle": "Are you sure?",
+  "deleteConfirmBody": "Your account, your cloud save and all your leaderboard scores will be deleted. This can't be undone. Progress on this phone stays.",
+  "deleteConfirmBodyEmail": "The account {{email}}, its cloud save and all its leaderboard scores will be deleted. This can't be undone. Progress on this phone stays.",
+  "deleteForever": "Delete forever",
+  "deleting": "Deleting…",
+  "deleteKeep": "Keep account"
 }

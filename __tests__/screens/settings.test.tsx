@@ -18,6 +18,15 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
+// Firebase stays out of these tests (account and leaderboard UI: account.test.tsx).
+jest.mock('../../src/services/account', () => ({
+  signIn: jest.fn(),
+  signOut: jest.fn(),
+  deleteAccount: jest.fn(),
+}));
+jest.mock('../../src/services/leaderboard', () => ({
+  useDailyLeaderboard: () => ({ status: 'disabled', board: null, refresh: () => undefined }),
+}));
 // Only the parts the dialogs and toasts use: entering/exiting animations are plain Views here.
 jest.mock('react-native-reanimated', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');

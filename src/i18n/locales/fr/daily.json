@@ -43,7 +43,6 @@
   "dayOpen": "{{date}} : pas joué",
   "dayToday": "{{date}}, aujourd’hui",
   "leaderboardTitle": "Classement",
-  "leaderboardSoon": "Le classement arrivera avec la connexion. Les meilleurs scores du jour s’afficheront ici.",
   "winTitle": "Puzzle du jour résolu !",
   "practiceTitle": "Entraînement réussi",
   "practiceBody_one": "Ne compte pas. Ton score du jour : {{count}} action.",
@@ -61,5 +60,19 @@
   "rewardHints_many": "+{{count}} indices",
   "rewardExtraPunches_one": "+{{count}} Perforation bonus",
   "rewardExtraPunches_other": "+{{count}} Perforations bonus",
-  "rewardExtraPunches_many": "+{{count}} Perforations bonus"
+  "rewardExtraPunches_many": "+{{count}} Perforations bonus",
+  "boardSignIn": "Connectez-vous pour inscrire votre score au classement du jour.",
+  "boardLoading": "Chargement du classement…",
+  "boardError": "Impossible de charger le classement. Vérifiez votre connexion.",
+  "boardRetry": "Réessayer",
+  "boardEmpty": "Aucun score vérifié pour l’instant aujourd’hui. Soyez le premier !",
+  "boardPending": "Votre score s’affichera ici une fois vérifié.",
+  "boardJoin": "Résolvez le puzzle du jour pour entrer au classement.",
+  "boardUpdated": "Mis à jour à {{time}}",
+  "boardOffline": "Hors ligne. Dernière mise à jour : {{time}}",
+  "boardRank": "Rang {{rank}}",
+  "boardYou": "Vous",
+  "boardActions_one": "{{count}} action",
+  "boardActions_many": "{{count}} actions",
+  "boardActions_other": "{{count}} actions"
 }

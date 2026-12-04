@@ -40,5 +40,22 @@
   "resetConfirmBody": "Das kann nicht rückgängig gemacht werden.",
   "resetErase": "Fortschritt löschen",
   "resetKeep": "Behalten",
-  "resetDone": "Fortschritt zurückgesetzt."
+  "resetDone": "Fortschritt zurückgesetzt.",
+  "sectionAccount": "Konto",
+  "accountGuestNote": "Du kannst ohne Konto spielen; dein Fortschritt wird auf diesem Handy gespeichert.",
+  "signedInAs": "Angemeldet als",
+  "googleAccount": "Google-Konto",
+  "signOut": "Abmelden",
+  "signingOut": "Abmeldung…",
+  "deleteAccount": "Konto und Daten löschen",
+  "accountLocalNote": "Abmelden oder Konto löschen lässt den Fortschritt auf diesem Handy. „Fortschritt zurücksetzen“ löscht ihn.",
+  "deleteTitle": "Konto und Daten löschen?",
+  "deleteBody": "Dein Foldly-Konto und alles, was online dazu gespeichert ist, wird gelöscht.",
+  "deleteContinue": "Weiter",
+  "deleteConfirmTitle": "Bist du sicher?",
+  "deleteConfirmBody": "Dein Konto, dein Cloud-Spielstand und alle deine Ergebnisse in der Bestenliste werden gelöscht. Das kann nicht rückgängig gemacht werden. Der Fortschritt auf diesem Handy bleibt.",
+  "deleteConfirmBodyEmail": "Das Konto {{email}}, sein Cloud-Spielstand und alle seine Ergebnisse in der Bestenliste werden gelöscht. Das kann nicht rückgängig gemacht werden. Der Fortschritt auf diesem Handy bleibt.",
+  "deleteForever": "Endgültig löschen",
+  "deleting": "Wird gelöscht…",
+  "deleteKeep": "Konto behalten"
 }

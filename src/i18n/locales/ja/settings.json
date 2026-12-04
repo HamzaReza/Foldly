@@ -40,5 +40,22 @@
   "resetConfirmBody": "この操作は取り消せません。",
   "resetErase": "消去する",
   "resetKeep": "残しておく",
-  "resetDone": "進行状況をリセットしました。"
+  "resetDone": "進行状況をリセットしました。",
+  "sectionAccount": "アカウント",
+  "accountGuestNote": "アカウントなしでも遊べます。進行状況はこのスマホに保存されます。",
+  "signedInAs": "ログイン中のアカウント",
+  "googleAccount": "Google アカウント",
+  "signOut": "ログアウト",
+  "signingOut": "ログアウト中…",
+  "deleteAccount": "アカウントとデータを削除",
+  "accountLocalNote": "ログアウトやアカウント削除をしても、このスマホの進行状況は残ります。「進行状況をリセット」で消去できます。",
+  "deleteTitle": "アカウントとデータを削除しますか？",
+  "deleteBody": "Foldly のアカウントと、それに紐づいてオンラインに保存されたすべてが削除されます。",
+  "deleteContinue": "続ける",
+  "deleteConfirmTitle": "本当によろしいですか？",
+  "deleteConfirmBody": "アカウント、クラウドのセーブデータ、ランキングのすべてのスコアが削除されます。元に戻せません。このスマホの進行状況は残ります。",
+  "deleteConfirmBodyEmail": "アカウント {{email}}、そのクラウドのセーブデータ、ランキングのすべてのスコアが削除されます。元に戻せません。このスマホの進行状況は残ります。",
+  "deleteForever": "完全に削除する",
+  "deleting": "削除中…",
+  "deleteKeep": "アカウントを残す"
 }

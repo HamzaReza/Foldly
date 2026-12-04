@@ -40,5 +40,22 @@
   "resetConfirmBody": "Non si può annullare.",
   "resetErase": "Cancella i progressi",
   "resetKeep": "Mantieni i progressi",
-  "resetDone": "Progressi azzerati."
+  "resetDone": "Progressi azzerati.",
+  "sectionAccount": "Account",
+  "accountGuestNote": "Puoi giocare senza account; i tuoi progressi sono salvati su questo telefono.",
+  "signedInAs": "Accesso effettuato come",
+  "googleAccount": "Account Google",
+  "signOut": "Esci",
+  "signingOut": "Uscita in corso…",
+  "deleteAccount": "Elimina account e dati",
+  "accountLocalNote": "Uscendo o eliminando l’account, i progressi su questo telefono restano. Azzera i progressi li cancella.",
+  "deleteTitle": "Eliminare account e dati?",
+  "deleteBody": "Il tuo account Foldly e tutto ciò che è salvato online con esso verranno eliminati.",
+  "deleteContinue": "Continua",
+  "deleteConfirmTitle": "Sei sicuro?",
+  "deleteConfirmBody": "Il tuo account, il salvataggio nel cloud e tutti i tuoi punteggi in classifica verranno eliminati. Non si può annullare. I progressi su questo telefono restano.",
+  "deleteConfirmBodyEmail": "L’account {{email}}, il suo salvataggio nel cloud e tutti i suoi punteggi in classifica verranno eliminati. Non si può annullare. I progressi su questo telefono restano.",
+  "deleteForever": "Elimina per sempre",
+  "deleting": "Eliminazione…",
+  "deleteKeep": "Tieni l’account"
 }

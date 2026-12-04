@@ -36,7 +36,6 @@
   "dayOpen": "{{date}}: oynanmadı",
   "dayToday": "{{date}}, bugün",
   "leaderboardTitle": "Sıralama",
-  "leaderboardSoon": "Sıralama, oturum açma ile gelecek. Günün en iyi skorları burada görünecek.",
   "winTitle": "Günlük bulmaca çözüldü!",
   "practiceTitle": "Antrenman çözüldü",
   "practiceBody_one": "Puanlanmadı. Bugünkü skorun: {{count}} hamle.",
@@ -51,5 +50,18 @@
   "rewardHints_one": "+{{count}} ipucu",
   "rewardHints_other": "+{{count}} ipucu",
   "rewardExtraPunches_one": "+{{count}} Ekstra Zımba",
-  "rewardExtraPunches_other": "+{{count}} Ekstra Zımba"
+  "rewardExtraPunches_other": "+{{count}} Ekstra Zımba",
+  "boardSignIn": "Skorunun bugünkü sıralamaya girmesi için giriş yap.",
+  "boardLoading": "Sıralama yükleniyor…",
+  "boardError": "Sıralama yüklenemedi. Bağlantını kontrol et.",
+  "boardRetry": "Tekrar dene",
+  "boardEmpty": "Bugün henüz doğrulanmış skor yok. İlk sen ol!",
+  "boardPending": "Skorun doğrulandığında burada görünür.",
+  "boardJoin": "Sıralamaya girmek için bugünün bulmacasını çöz.",
+  "boardUpdated": "Güncellendi: {{time}}",
+  "boardOffline": "Çevrimdışı. Son güncelleme: {{time}}",
+  "boardRank": "{{rank}}. sıra",
+  "boardYou": "Sen",
+  "boardActions_one": "{{count}} hamle",
+  "boardActions_other": "{{count}} hamle"
 }

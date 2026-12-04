@@ -1,17 +1,14 @@
 import { getLinkingURL } from 'expo-linking';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dailyStatus } from '@/game/dailySeed';
 import { useBoardTheme } from '@/render/useBoardTheme';
-import {
-  selectDailySnapshotFor,
-  selectResumeTargetFor,
-  useGameStore,
-} from '@/state/gameStore';
+import { useAccountStore } from '@/state/accountStore';
+import { selectDailySnapshotFor, selectResumeTargetFor, useGameStore } from '@/state/gameStore';
 import {
   selectCoins,
   selectDailyHistory,
@@ -22,6 +19,8 @@ import {
   selectTutorialDone,
   useProgressStore,
 } from '@/state/progressStore';
+import { showSignInCard } from '@/ui/account/accountView';
+import { useAccountActions } from '@/ui/account/useAccountActions';
 import { Button } from '@/ui/Button';
 import { CoinBadge } from '@/ui/CoinBadge';
 import { DailyCard } from '@/ui/home/DailyCard';
@@ -32,8 +31,10 @@ import { HomeMenu } from '@/ui/home/HomeMenu';
 import { homePlayState, inProgressLevel } from '@/ui/home/homeModel';
 import { launchedIntoRoute } from '@/ui/home/launch';
 import { ResumeBanner } from '@/ui/home/ResumeBanner';
+import { SignInCard } from '@/ui/home/SignInCard';
 import { useEffectiveReducedMotion } from '@/ui/settings/useEffectiveReducedMotion';
 import { revealApp } from '@/ui/splash';
+import { Toast } from '@/ui/Toast';
 import { colors, fontSizes, spacing } from '@/ui/tokens';
 import { useToday } from '@/utils/useToday';
 
@@ -63,6 +64,8 @@ export default function Home() {
   const snapshot = useGameStore((s) => s.snapshot);
   const resumeTarget = useGameStore(selectResumeTargetFor(today));
   const dailySnapshot = useGameStore(selectDailySnapshotFor(today));
+  const accountStatus = useAccountStore((s) => s.status);
+  const signInCardDismissed = useAccountStore((s) => s.signInCardDismissed);
 
   const [startsInGame] = useState(
     () =>
@@ -90,6 +93,18 @@ export default function Home() {
 
   const [giftOpen, setGiftOpen] = useState(false);
   const closeGift = useCallback(() => setGiftOpen(false), []);
+
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
+  const showToast = useCallback(
+    (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text })),
+    [],
+  );
+  const account = useAccountActions(showToast);
+  const signInCard = useMemo(
+    () => showSignInCard({ status: accountStatus, level, dismissed: signInCardDismissed }),
+    [accountStatus, level, signInCardDismissed],
+  );
 
   const inProgress = inProgressLevel(snapshot, level);
   const { playResumes, bannerLevel } = homePlayState(inProgress, level);
@@ -151,6 +166,13 @@ export default function Home() {
               style={styles.play}
               testID="play"
             />
+            {signInCard ? (
+              <SignInCard
+                busy={accountStatus === 'signingIn'}
+                onSignIn={() => void account.signIn()}
+                onDismiss={() => useAccountStore.getState().dismissSignInCard()}
+              />
+            ) : null}
             <DailyCard status={status} streak={streak} onPress={() => router.push('/daily')} />
             <HomeMenu
               onLevels={() => router.push('/levels')}
@@ -168,6 +190,14 @@ export default function Home() {
           dayIndex={giftDayIndex}
           reducedMotion={reducedMotion}
           onClose={closeGift}
+        />
+      ) : null}
+      {toast !== null ? (
+        <Toast
+          id={toast.id}
+          text={toast.text}
+          bottom={insets.bottom + spacing.xl}
+          onDone={hideToast}
         />
       ) : null}
     </View>

@@ -40,5 +40,22 @@
   "resetConfirmBody": "Isso não pode ser desfeito.",
   "resetErase": "Apagar progresso",
   "resetKeep": "Manter progresso",
-  "resetDone": "Progresso apagado."
+  "resetDone": "Progresso apagado.",
+  "sectionAccount": "Conta",
+  "accountGuestNote": "Você pode jogar sem conta; seu progresso fica salvo neste celular.",
+  "signedInAs": "Conectado como",
+  "googleAccount": "Conta do Google",
+  "signOut": "Sair",
+  "signingOut": "Saindo…",
+  "deleteAccount": "Excluir conta e dados",
+  "accountLocalNote": "Sair ou excluir a conta mantém o progresso neste celular. Apagar progresso o remove.",
+  "deleteTitle": "Excluir conta e dados?",
+  "deleteBody": "Sua conta do Foldly e tudo o que está salvo com ela online serão excluídos.",
+  "deleteContinue": "Continuar",
+  "deleteConfirmTitle": "Tem certeza?",
+  "deleteConfirmBody": "Sua conta, seu jogo salvo na nuvem e todas as suas pontuações do ranking serão excluídos. Isso não pode ser desfeito. O progresso neste celular continua.",
+  "deleteConfirmBodyEmail": "A conta {{email}}, o jogo salvo na nuvem dela e todas as pontuações dela no ranking serão excluídos. Isso não pode ser desfeito. O progresso neste celular continua.",
+  "deleteForever": "Excluir para sempre",
+  "deleting": "Excluindo…",
+  "deleteKeep": "Manter conta"
 }

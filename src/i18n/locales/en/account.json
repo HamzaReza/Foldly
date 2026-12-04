@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Sign in with Google",
+  "signingIn": "Signing in…",
+  "benefit": "Back up your coins and progress, keep them on a new phone and join the daily leaderboard.",
+  "cardTitle": "Sign in to keep your coins and join the leaderboard",
+  "cardDismiss": "Close the sign-in card",
+  "signedIn": "Signed in. Your progress is backed up.",
+  "signedInAs": "Signed in as {{name}}. Your progress is backed up.",
+  "signedOut": "Signed out. Your progress stays on this phone.",
+  "signInCancelled": "Sign-in cancelled.",
+  "signInNoPlayServices": "Signing in needs Google Play services. Update them and try again.",
+  "signInNetwork": "No connection. Check your internet and try again.",
+  "signInFailed": "Couldn't sign in. Please try again later.",
+  "unavailable": "Sign-in isn't available right now.",
+  "deleted": "Your account and its online data were deleted. Progress on this phone stays.",
+  "deleteNetwork": "No connection, so nothing was deleted. Try again when you're online.",
+  "deleteRecentLogin": "For your security, sign out and sign in again, then delete your account.",
+  "deleteFailed": "Couldn't delete your account. Please try again later.",
+  "syncing": "Syncing…",
+  "syncError": "Couldn't sync. It will try again later.",
+  "lastSync": "Last synced {{time}}",
+  "notSynced": "Not synced yet"
+}

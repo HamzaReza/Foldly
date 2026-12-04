@@ -43,7 +43,6 @@
   "dayOpen": "{{date}}: non giocato",
   "dayToday": "{{date}}, oggi",
   "leaderboardTitle": "Classifica",
-  "leaderboardSoon": "La classifica arriverà con l’accesso. Qui vedrai i punteggi migliori di oggi.",
   "winTitle": "Puzzle del giorno risolto!",
   "practiceTitle": "Allenamento risolto",
   "practiceBody_one": "Non conta. Il tuo punteggio di oggi: {{count}} azione.",
@@ -61,5 +60,19 @@
   "rewardHints_many": "+{{count}} indizi",
   "rewardExtraPunches_one": "+{{count}} Foro extra",
   "rewardExtraPunches_other": "+{{count}} Fori extra",
-  "rewardExtraPunches_many": "+{{count}} Fori extra"
+  "rewardExtraPunches_many": "+{{count}} Fori extra",
+  "boardSignIn": "Accedi per mettere il tuo punteggio nella classifica di oggi.",
+  "boardLoading": "Caricamento della classifica…",
+  "boardError": "Impossibile caricare la classifica. Controlla la connessione.",
+  "boardRetry": "Riprova",
+  "boardEmpty": "Ancora nessun punteggio verificato oggi. Sii il primo!",
+  "boardPending": "Il tuo punteggio apparirà qui dopo la verifica.",
+  "boardJoin": "Risolvi il puzzle di oggi per entrare in classifica.",
+  "boardUpdated": "Aggiornato: {{time}}",
+  "boardOffline": "Offline. Ultimo aggiornamento: {{time}}",
+  "boardRank": "Posizione {{rank}}",
+  "boardYou": "Tu",
+  "boardActions_one": "{{count}} azione",
+  "boardActions_many": "{{count}} azioni",
+  "boardActions_other": "{{count}} azioni"
 }

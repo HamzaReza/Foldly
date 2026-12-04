@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Mit Google anmelden",
+  "signingIn": "Anmeldung…",
+  "benefit": "Sichere deine Münzen und deinen Fortschritt, nimm sie auf ein neues Handy mit und mach bei der Tagesbestenliste mit.",
+  "cardTitle": "Melde dich an, um deine Münzen zu behalten und in die Bestenliste zu kommen",
+  "cardDismiss": "Anmeldekarte schließen",
+  "signedIn": "Angemeldet. Dein Fortschritt ist gesichert.",
+  "signedInAs": "Angemeldet als {{name}}. Dein Fortschritt ist gesichert.",
+  "signedOut": "Abgemeldet. Dein Fortschritt bleibt auf diesem Handy.",
+  "signInCancelled": "Anmeldung abgebrochen.",
+  "signInNoPlayServices": "Für die Anmeldung werden die Google Play-Dienste benötigt. Aktualisiere sie und versuche es noch einmal.",
+  "signInNetwork": "Keine Verbindung. Prüfe dein Internet und versuche es noch einmal.",
+  "signInFailed": "Anmeldung fehlgeschlagen. Versuche es später noch einmal.",
+  "unavailable": "Die Anmeldung ist gerade nicht verfügbar.",
+  "deleted": "Dein Konto und seine Online-Daten wurden gelöscht. Der Fortschritt auf diesem Handy bleibt.",
+  "deleteNetwork": "Keine Verbindung, daher wurde nichts gelöscht. Versuche es, wenn du online bist.",
+  "deleteRecentLogin": "Zu deiner Sicherheit: Melde dich ab und wieder an und lösche dann dein Konto.",
+  "deleteFailed": "Dein Konto konnte nicht gelöscht werden. Versuche es später noch einmal.",
+  "syncing": "Wird synchronisiert…",
+  "syncError": "Synchronisierung fehlgeschlagen. Es wird später erneut versucht.",
+  "lastSync": "Zuletzt synchronisiert: {{time}}",
+  "notSynced": "Noch nicht synchronisiert"
+}

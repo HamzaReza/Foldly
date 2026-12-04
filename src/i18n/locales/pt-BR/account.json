@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Entrar com o Google",
+  "signingIn": "Entrando…",
+  "benefit": "Salve suas moedas e seu progresso, recupere-os em um celular novo e participe do ranking diário.",
+  "cardTitle": "Entre para manter suas moedas e participar do ranking",
+  "cardDismiss": "Fechar o cartão de login",
+  "signedIn": "Você entrou. Seu progresso está salvo.",
+  "signedInAs": "Você entrou como {{name}}. Seu progresso está salvo.",
+  "signedOut": "Você saiu. Seu progresso continua neste celular.",
+  "signInCancelled": "Login cancelado.",
+  "signInNoPlayServices": "Para entrar, é preciso ter o Google Play Services. Atualize-o e tente de novo.",
+  "signInNetwork": "Sem conexão. Verifique sua internet e tente de novo.",
+  "signInFailed": "Não foi possível entrar. Tente de novo mais tarde.",
+  "unavailable": "O login não está disponível agora.",
+  "deleted": "Sua conta e os dados online dela foram excluídos. O progresso neste celular continua.",
+  "deleteNetwork": "Sem conexão, então nada foi excluído. Tente de novo quando estiver online.",
+  "deleteRecentLogin": "Por segurança, saia e entre de novo, depois exclua sua conta.",
+  "deleteFailed": "Não foi possível excluir sua conta. Tente de novo mais tarde.",
+  "syncing": "Sincronizando…",
+  "syncError": "Não foi possível sincronizar. Uma nova tentativa será feita mais tarde.",
+  "lastSync": "Última sincronização: {{time}}",
+  "notSynced": "Ainda não sincronizado"
+}

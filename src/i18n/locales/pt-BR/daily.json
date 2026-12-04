@@ -43,7 +43,6 @@
   "dayOpen": "{{date}}: não jogado",
   "dayToday": "{{date}}, hoje",
   "leaderboardTitle": "Ranking",
-  "leaderboardSoon": "O ranking chega com o login. As melhores pontuações do dia vão aparecer aqui.",
   "winTitle": "Desafio diário resolvido!",
   "practiceTitle": "Treino resolvido",
   "practiceBody_one": "Não vale pontos. Sua pontuação de hoje: {{count}} ação.",
@@ -61,5 +60,19 @@
   "rewardHints_many": "+{{count}} dicas",
   "rewardExtraPunches_one": "+{{count}} Perfuração extra",
   "rewardExtraPunches_other": "+{{count}} Perfurações extras",
-  "rewardExtraPunches_many": "+{{count}} Perfurações extras"
+  "rewardExtraPunches_many": "+{{count}} Perfurações extras",
+  "boardSignIn": "Entre para colocar sua pontuação no ranking de hoje.",
+  "boardLoading": "Carregando o ranking…",
+  "boardError": "Não foi possível carregar o ranking. Verifique sua conexão.",
+  "boardRetry": "Tentar de novo",
+  "boardEmpty": "Ainda não há pontuações verificadas hoje. Seja o primeiro!",
+  "boardPending": "Sua pontuação aparece aqui quando for verificada.",
+  "boardJoin": "Resolva o desafio de hoje para entrar no ranking.",
+  "boardUpdated": "Atualizado: {{time}}",
+  "boardOffline": "Offline. Última atualização: {{time}}",
+  "boardRank": "Posição {{rank}}",
+  "boardYou": "Você",
+  "boardActions_one": "{{count}} ação",
+  "boardActions_many": "{{count}} ações",
+  "boardActions_other": "{{count}} ações"
 }

@@ -43,7 +43,6 @@
   "dayOpen": "{{date}}: sin jugar",
   "dayToday": "{{date}}, hoy",
   "leaderboardTitle": "Clasificación",
-  "leaderboardSoon": "La clasificación llegará con el inicio de sesión. Aquí verás las mejores puntuaciones del día.",
   "winTitle": "¡Desafío diario resuelto!",
   "practiceTitle": "Práctica resuelta",
   "practiceBody_one": "No puntúa. Tu resultado de hoy: {{count}} acción.",
@@ -61,5 +60,19 @@
   "rewardHints_many": "+{{count}} pistas",
   "rewardExtraPunches_one": "+{{count}} Perforación extra",
   "rewardExtraPunches_other": "+{{count}} Perforaciones extra",
-  "rewardExtraPunches_many": "+{{count}} Perforaciones extra"
+  "rewardExtraPunches_many": "+{{count}} Perforaciones extra",
+  "boardSignIn": "Inicia sesión para que tu puntuación aparezca en la clasificación de hoy.",
+  "boardLoading": "Cargando la clasificación…",
+  "boardError": "No se pudo cargar la clasificación. Revisa tu conexión.",
+  "boardRetry": "Reintentar",
+  "boardEmpty": "Aún no hay puntuaciones verificadas hoy. ¡Sé el primero!",
+  "boardPending": "Tu puntuación aparecerá aquí cuando se verifique.",
+  "boardJoin": "Resuelve el desafío de hoy para entrar en la clasificación.",
+  "boardUpdated": "Actualizado: {{time}}",
+  "boardOffline": "Sin conexión. Última actualización: {{time}}",
+  "boardRank": "Puesto {{rank}}",
+  "boardYou": "Tú",
+  "boardActions_one": "{{count}} acción",
+  "boardActions_many": "{{count}} acciones",
+  "boardActions_other": "{{count}} acciones"
 }

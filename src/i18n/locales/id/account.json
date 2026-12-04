@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Masuk dengan Google",
+  "signingIn": "Sedang masuk…",
+  "benefit": "Cadangkan koin dan progresmu, bawa ke ponsel baru, dan ikuti papan peringkat harian.",
+  "cardTitle": "Masuk untuk menyimpan koinmu dan ikut papan peringkat",
+  "cardDismiss": "Tutup kartu masuk",
+  "signedIn": "Berhasil masuk. Progresmu sudah dicadangkan.",
+  "signedInAs": "Masuk sebagai {{name}}. Progresmu sudah dicadangkan.",
+  "signedOut": "Berhasil keluar. Progresmu tetap ada di ponsel ini.",
+  "signInCancelled": "Masuk dibatalkan.",
+  "signInNoPlayServices": "Untuk masuk, perlu layanan Google Play. Perbarui lalu coba lagi.",
+  "signInNetwork": "Tidak ada koneksi. Periksa internetmu lalu coba lagi.",
+  "signInFailed": "Tidak bisa masuk. Coba lagi nanti.",
+  "unavailable": "Fitur masuk sedang tidak tersedia.",
+  "deleted": "Akunmu dan data online-nya sudah dihapus. Progres di ponsel ini tetap ada.",
+  "deleteNetwork": "Tidak ada koneksi, jadi tidak ada yang dihapus. Coba lagi saat online.",
+  "deleteRecentLogin": "Demi keamanan, keluar lalu masuk lagi, kemudian hapus akunmu.",
+  "deleteFailed": "Akunmu tidak bisa dihapus. Coba lagi nanti.",
+  "syncing": "Menyinkronkan…",
+  "syncError": "Gagal menyinkronkan. Akan dicoba lagi nanti.",
+  "lastSync": "Terakhir disinkronkan {{time}}",
+  "notSynced": "Belum disinkronkan"
+}

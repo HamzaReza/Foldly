@@ -29,7 +29,6 @@
   "dayOpen": "{{date}}：未プレイ",
   "dayToday": "{{date}}、今日",
   "leaderboardTitle": "ランキング",
-  "leaderboardSoon": "ランキングはサインイン機能と一緒に登場します。今日のベストスコアがここに表示されます。",
   "winTitle": "デイリークリア！",
   "practiceTitle": "練習クリア",
   "practiceBody_other": "記録されません。今日のスコア：{{count}} 手",
@@ -41,5 +40,17 @@
   "tryAgain": "もう一度挑戦",
   "stuckBody": "戻すか、やり直してください。",
   "rewardHints_other": "+{{count}} ヒント",
-  "rewardExtraPunches_other": "+{{count}} 追加パンチ"
+  "rewardExtraPunches_other": "+{{count}} 追加パンチ",
+  "boardSignIn": "ログインすると、今日のランキングにスコアが載ります。",
+  "boardLoading": "ランキングを読み込み中…",
+  "boardError": "ランキングを読み込めませんでした。接続を確認してください。",
+  "boardRetry": "再試行",
+  "boardEmpty": "今日はまだ確認済みのスコアがありません。一番乗りを目指そう！",
+  "boardPending": "スコアは確認後にここに表示されます。",
+  "boardJoin": "今日のパズルを解いてランキングに参加しよう。",
+  "boardUpdated": "更新: {{time}}",
+  "boardOffline": "オフライン。最終更新: {{time}}",
+  "boardRank": "{{rank}} 位",
+  "boardYou": "あなた",
+  "boardActions_other": "{{count}} 手"
 }

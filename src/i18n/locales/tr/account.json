@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Google ile giriş yap",
+  "signingIn": "Giriş yapılıyor…",
+  "benefit": "Jetonlarını ve ilerlemeni yedekle, yeni bir telefonda devam et ve günlük sıralamaya katıl.",
+  "cardTitle": "Jetonlarını korumak ve sıralamaya katılmak için giriş yap",
+  "cardDismiss": "Giriş kartını kapat",
+  "signedIn": "Giriş yapıldı. İlerlemen yedeklendi.",
+  "signedInAs": "{{name}} olarak giriş yapıldı. İlerlemen yedeklendi.",
+  "signedOut": "Çıkış yapıldı. İlerlemen bu telefonda kalır.",
+  "signInCancelled": "Giriş iptal edildi.",
+  "signInNoPlayServices": "Giriş için Google Play Hizmetleri gerekir. Güncelleyip tekrar dene.",
+  "signInNetwork": "Bağlantı yok. İnternetini kontrol edip tekrar dene.",
+  "signInFailed": "Giriş yapılamadı. Daha sonra tekrar dene.",
+  "unavailable": "Giriş şu anda kullanılamıyor.",
+  "deleted": "Hesabın ve çevrimiçi verileri silindi. Bu telefondaki ilerleme kalır.",
+  "deleteNetwork": "Bağlantı yok, bu yüzden hiçbir şey silinmedi. Çevrimiçi olduğunda tekrar dene.",
+  "deleteRecentLogin": "Güvenliğin için çıkış yapıp tekrar giriş yap, sonra hesabını sil.",
+  "deleteFailed": "Hesabın silinemedi. Daha sonra tekrar dene.",
+  "syncing": "Eşitleniyor…",
+  "syncError": "Eşitlenemedi. Daha sonra tekrar denenecek.",
+  "lastSync": "Son eşitleme: {{time}}",
+  "notSynced": "Henüz eşitlenmedi"
+}

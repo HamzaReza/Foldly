@@ -3,6 +3,7 @@
  * keys under the `<feature>.` namespace; `buildLocale` merges them into the core `../tr.json`
  * and refuses any key defined twice.
  */
+import account from './account.json';
 import album from './album.json';
 import daily from './daily.json';
 import home from './home.json';
@@ -10,4 +11,4 @@ import levels from './levels.json';
 import settings from './settings.json';
 import themes from './themes.json';
 
-export const TR_FEATURES = { album, daily, home, levels, settings, themes } as const;
+export const TR_FEATURES = { account, album, daily, home, levels, settings, themes } as const;

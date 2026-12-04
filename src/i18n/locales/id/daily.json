@@ -29,7 +29,6 @@
   "dayOpen": "{{date}}: tidak dimainkan",
   "dayToday": "{{date}}, hari ini",
   "leaderboardTitle": "Papan peringkat",
-  "leaderboardSoon": "Papan peringkat hadir bersama fitur masuk akun. Skor terbaik hari ini akan tampil di sini.",
   "winTitle": "Teka-teki harian selesai!",
   "practiceTitle": "Latihan selesai",
   "practiceBody_other": "Tidak dinilai. Skormu hari ini: {{count}} langkah.",
@@ -41,5 +40,17 @@
   "tryAgain": "Coba lagi",
   "stuckBody": "Urungkan atau Ulangi.",
   "rewardHints_other": "+{{count}} petunjuk",
-  "rewardExtraPunches_other": "+{{count}} Pons Ekstra"
+  "rewardExtraPunches_other": "+{{count}} Pons Ekstra",
+  "boardSignIn": "Masuk agar skormu tampil di papan peringkat hari ini.",
+  "boardLoading": "Memuat papan peringkat…",
+  "boardError": "Papan peringkat tidak bisa dimuat. Periksa koneksimu.",
+  "boardRetry": "Coba lagi",
+  "boardEmpty": "Belum ada skor terverifikasi hari ini. Jadilah yang pertama!",
+  "boardPending": "Skormu muncul di sini setelah diverifikasi.",
+  "boardJoin": "Selesaikan teka-teki hari ini untuk masuk papan peringkat.",
+  "boardUpdated": "Diperbarui {{time}}",
+  "boardOffline": "Offline. Terakhir diperbarui {{time}}",
+  "boardRank": "Peringkat {{rank}}",
+  "boardYou": "Kamu",
+  "boardActions_other": "{{count}} langkah"
 }

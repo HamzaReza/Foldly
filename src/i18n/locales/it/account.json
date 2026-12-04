@@ -1,0 +1,23 @@
+{
+  "signInGoogle": "Accedi con Google",
+  "signingIn": "Accesso in corso…",
+  "benefit": "Salva le tue monete e i tuoi progressi, ritrovali su un nuovo telefono ed entra nella classifica del giorno.",
+  "cardTitle": "Accedi per tenere le tue monete ed entrare in classifica",
+  "cardDismiss": "Chiudi la scheda di accesso",
+  "signedIn": "Accesso effettuato. I tuoi progressi sono salvati.",
+  "signedInAs": "Accesso effettuato come {{name}}. I tuoi progressi sono salvati.",
+  "signedOut": "Disconnesso. I tuoi progressi restano su questo telefono.",
+  "signInCancelled": "Accesso annullato.",
+  "signInNoPlayServices": "Per accedere servono i servizi Google Play. Aggiornali e riprova.",
+  "signInNetwork": "Nessuna connessione. Controlla Internet e riprova.",
+  "signInFailed": "Impossibile accedere. Riprova più tardi.",
+  "unavailable": "L’accesso non è disponibile al momento.",
+  "deleted": "Il tuo account e i suoi dati online sono stati eliminati. I progressi su questo telefono restano.",
+  "deleteNetwork": "Nessuna connessione, quindi non è stato eliminato nulla. Riprova quando sei online.",
+  "deleteRecentLogin": "Per sicurezza, esci e accedi di nuovo, poi elimina l’account.",
+  "deleteFailed": "Impossibile eliminare l’account. Riprova più tardi.",
+  "syncing": "Sincronizzazione…",
+  "syncError": "Sincronizzazione non riuscita. Verrà ritentata più tardi.",
+  "lastSync": "Ultima sincronizzazione: {{time}}",
+  "notSynced": "Non ancora sincronizzato"
+}

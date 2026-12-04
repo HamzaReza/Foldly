@@ -40,5 +40,22 @@
   "resetConfirmBody": "Bu geri alınamaz.",
   "resetErase": "İlerlemeyi sil",
   "resetKeep": "Kalsın",
-  "resetDone": "İlerleme sıfırlandı."
+  "resetDone": "İlerleme sıfırlandı.",
+  "sectionAccount": "Hesap",
+  "accountGuestNote": "Hesap olmadan da oynayabilirsin; ilerlemen bu telefonda kaydedilir.",
+  "signedInAs": "Giriş yapılan hesap",
+  "googleAccount": "Google hesabı",
+  "signOut": "Çıkış yap",
+  "signingOut": "Çıkış yapılıyor…",
+  "deleteAccount": "Hesabı ve verileri sil",
+  "accountLocalNote": "Çıkış yapmak veya hesabı silmek bu telefondaki ilerlemeyi korur. İlerlemeyi sıfırla onu siler.",
+  "deleteTitle": "Hesap ve veriler silinsin mi?",
+  "deleteBody": "Foldly hesabın ve onunla çevrimiçi kaydedilen her şey silinecek.",
+  "deleteContinue": "Devam",
+  "deleteConfirmTitle": "Emin misin?",
+  "deleteConfirmBody": "Hesabın, buluttaki kaydın ve sıralamadaki tüm skorların silinecek. Bu geri alınamaz. Bu telefondaki ilerleme kalır.",
+  "deleteConfirmBodyEmail": "{{email}} hesabı, buluttaki kaydı ve sıralamadaki tüm skorları silinecek. Bu geri alınamaz. Bu telefondaki ilerleme kalır.",
+  "deleteForever": "Kalıcı olarak sil",
+  "deleting": "Siliniyor…",
+  "deleteKeep": "Hesabı koru"
 }

@@ -29,7 +29,6 @@
   "dayOpen": "{{date}}: 플레이 안 함",
   "dayToday": "{{date}}, 오늘",
   "leaderboardTitle": "순위표",
-  "leaderboardSoon": "순위표는 로그인 기능과 함께 추가돼요. 오늘의 최고 점수가 여기에 표시돼요.",
   "winTitle": "일일 퍼즐 성공!",
   "practiceTitle": "연습 성공",
   "practiceBody_other": "기록되지 않아요. 오늘 점수: 조작 {{count}}회",
@@ -41,5 +40,17 @@
   "tryAgain": "다시 도전",
   "stuckBody": "되돌리거나 다시 시작하세요.",
   "rewardHints_other": "+{{count}} 힌트",
-  "rewardExtraPunches_other": "+{{count}} 추가 펀치"
+  "rewardExtraPunches_other": "+{{count}} 추가 펀치",
+  "boardSignIn": "로그인하면 오늘의 순위표에 점수가 올라가요.",
+  "boardLoading": "순위표 불러오는 중…",
+  "boardError": "순위표를 불러올 수 없어요. 연결을 확인하세요.",
+  "boardRetry": "다시 시도",
+  "boardEmpty": "오늘은 아직 확인된 점수가 없어요. 첫 번째가 되어 보세요!",
+  "boardPending": "점수는 확인된 뒤 여기에 표시돼요.",
+  "boardJoin": "오늘의 퍼즐을 풀고 순위표에 참여하세요.",
+  "boardUpdated": "업데이트: {{time}}",
+  "boardOffline": "오프라인. 마지막 업데이트: {{time}}",
+  "boardRank": "{{rank}}위",
+  "boardYou": "나",
+  "boardActions_other": "조작 {{count}}회"
 }

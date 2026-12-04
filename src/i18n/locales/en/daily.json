@@ -36,7 +36,6 @@
   "dayOpen": "{{date}}: not played",
   "dayToday": "{{date}}, today",
   "leaderboardTitle": "Leaderboard",
-  "leaderboardSoon": "The leaderboard arrives with sign-in. Today's best scores will show here.",
   "winTitle": "Daily solved!",
   "practiceTitle": "Practice solved",
   "practiceBody_one": "Not scored. Your score today: {{count}} action.",
@@ -51,5 +50,18 @@
   "rewardHints_one": "+{{count}} hint",
   "rewardHints_other": "+{{count}} hints",
   "rewardExtraPunches_one": "+{{count}} Extra Punch",
-  "rewardExtraPunches_other": "+{{count}} Extra Punches"
+  "rewardExtraPunches_other": "+{{count}} Extra Punches",
+  "boardSignIn": "Sign in to put your score on today's leaderboard.",
+  "boardLoading": "Loading the leaderboard…",
+  "boardError": "Couldn't load the leaderboard. Check your connection.",
+  "boardRetry": "Retry",
+  "boardEmpty": "No verified scores yet today. Be the first!",
+  "boardPending": "Your score shows here once it's verified.",
+  "boardJoin": "Solve today's puzzle to join the leaderboard.",
+  "boardUpdated": "Updated {{time}}",
+  "boardOffline": "Offline. Last updated {{time}}",
+  "boardRank": "Rank {{rank}}",
+  "boardYou": "You",
+  "boardActions_one": "{{count}} action",
+  "boardActions_other": "{{count}} actions"
 }

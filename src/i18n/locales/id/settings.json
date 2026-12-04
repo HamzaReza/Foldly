@@ -40,5 +40,22 @@
   "resetConfirmBody": "Ini tidak bisa dibatalkan.",
   "resetErase": "Hapus progres",
   "resetKeep": "Simpan progres",
-  "resetDone": "Progres direset."
+  "resetDone": "Progres direset.",
+  "sectionAccount": "Akun",
+  "accountGuestNote": "Kamu bisa bermain tanpa akun; progresmu disimpan di ponsel ini.",
+  "signedInAs": "Masuk sebagai",
+  "googleAccount": "Akun Google",
+  "signOut": "Keluar",
+  "signingOut": "Sedang keluar…",
+  "deleteAccount": "Hapus akun dan data",
+  "accountLocalNote": "Keluar atau menghapus akun tetap menyimpan progres di ponsel ini. Reset progres akan menghapusnya.",
+  "deleteTitle": "Hapus akun dan data?",
+  "deleteBody": "Akun Foldly-mu dan semua yang tersimpan online bersamanya akan dihapus.",
+  "deleteContinue": "Lanjut",
+  "deleteConfirmTitle": "Kamu yakin?",
+  "deleteConfirmBody": "Akunmu, simpanan cloud-mu, dan semua skormu di papan peringkat akan dihapus. Ini tidak bisa dibatalkan. Progres di ponsel ini tetap ada.",
+  "deleteConfirmBodyEmail": "Akun {{email}}, simpanan cloud-nya, dan semua skornya di papan peringkat akan dihapus. Ini tidak bisa dibatalkan. Progres di ponsel ini tetap ada.",
+  "deleteForever": "Hapus selamanya",
+  "deleting": "Menghapus…",
+  "deleteKeep": "Simpan akun"
 }
