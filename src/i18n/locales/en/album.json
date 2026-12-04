@@ -1,0 +1,19 @@
+{
+  "title": "Album",
+  "back": "Back",
+  "cards": "{{count}}/{{total}} cards",
+  "chapter": "Chapter {{chapter}}",
+  "rewardPending_one": "Collect all cards: +{{count}} coin and {{skin}} paper",
+  "rewardPending_other": "Collect all cards: +{{count}} coins and {{skin}} paper",
+  "rewardPendingCoins_one": "Collect all cards: +{{count}} coin",
+  "rewardPendingCoins_other": "Collect all cards: +{{count}} coins",
+  "rewardDone": "Chapter complete, reward collected",
+  "cardLabel": "Level {{level}}",
+  "cardStars_one": "{{count}} star",
+  "cardStars_other": "{{count}} stars",
+  "cardMissing": "card not collected yet",
+  "rewardTitle": "Chapter {{chapter}} album complete!",
+  "rewardCoins_one": "+{{count}} coin",
+  "rewardCoins_other": "+{{count}} coins",
+  "rewardSkin": "New paper unlocked: {{skin}}"
+}

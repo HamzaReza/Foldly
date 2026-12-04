@@ -1,0 +1,23 @@
+{
+  "title": "Livelli",
+  "back": "Indietro",
+  "chapter": "Capitolo {{chapter}}",
+  "range": "Livelli {{first}}–{{last}}",
+  "chapterOf": "Capitolo {{chapter}} di {{total}}",
+  "previousChapter": "Capitolo precedente",
+  "nextChapter": "Capitolo successivo",
+  "paper": "Carta: {{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_one": "{{count}} stella su {{max}} ottenuta",
+  "starsLabel_other": "{{count}} stelle su {{max}} ottenute",
+  "starsLabel_many": "{{count}} stelle su {{max}} ottenute",
+  "locked": "Raggiungi il livello {{level}} per aprire questo capitolo",
+  "tileLabel": "Livello {{level}}",
+  "tileStars_one": "{{count}} stella",
+  "tileStars_other": "{{count}} stelle",
+  "tileStars_many": "{{count}} stelle",
+  "tileUnsolved": "non ancora risolto",
+  "tileCurrent": "il prossimo da giocare",
+  "tileLocked": "bloccato",
+  "tileHard": "livello difficile"
+}

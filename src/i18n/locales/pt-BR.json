@@ -1,0 +1,143 @@
+{
+  "common": {
+    "close": "Fechar",
+    "coins_one": "{{count}} moeda",
+    "coins_other": "{{count}} moedas",
+    "coins_many": "{{count}} moedas"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Dobre, perfure, desdobre.",
+    "play": "Jogar",
+    "resume": "Continuar",
+    "levelLabel": "Nível {{level}}"
+  },
+  "hud": {
+    "pause": "Pausar",
+    "level": "Nível {{level}}",
+    "hard": "Nível difícil",
+    "coinBalance_one": "{{count}} moeda",
+    "coinBalance_other": "{{count}} moedas",
+    "coinBalance_many": "{{count}} moedas"
+  },
+  "minimap": {
+    "target": "Objetivo",
+    "now": "Agora",
+    "punches": "Perfurações {{used}}/{{cap}}",
+    "actions": "Ações {{count}}",
+    "actionsLimit": "Ações {{count}}/{{limit}}",
+    "pace_one": "Rumo a {{count}} estrela",
+    "pace_other": "Rumo a {{count}} estrelas",
+    "pace_many": "Rumo a {{count}} estrelas",
+    "punchesA11y": "{{used}} de {{cap}} perfurações usadas",
+    "actionsA11y_one": "{{count}} ação até agora",
+    "actionsA11y_other": "{{count}} ações até agora",
+    "actionsA11y_many": "{{count}} ações até agora"
+  },
+  "toolbar": {
+    "fold": "Dobrar",
+    "punch": "Perfurar",
+    "foldA11y": "Modo dobrar: toque em um vinco e depois em uma seta",
+    "punchA11y": "Modo perfurar: toque em um ponto para perfurar todas as camadas"
+  },
+  "actions": {
+    "undo": "Desfazer",
+    "hint": "Dica",
+    "restart": "Reiniciar",
+    "extraPunch": "+Perfurar",
+    "undoA11y": "Desfazer a última dobra ou perfuração",
+    "hintA11y_one": "Dica, resta {{count}}",
+    "hintA11y_other": "Dica, restam {{count}}",
+    "hintA11y_many": "Dica, restam {{count}}",
+    "hintPriceA11y": "Dica por {{price}} moedas",
+    "restartA11y": "Reiniciar o nível",
+    "extraPunchA11y_one": "Perfuração extra, você tem {{count}}",
+    "extraPunchA11y_other": "Perfuração extra, você tem {{count}}",
+    "extraPunchA11y_many": "Perfuração extra, você tem {{count}}",
+    "extraPunchPriceA11y": "Perfuração extra por {{price}} moedas",
+    "extraPunchLimit": "Você pode adicionar até {{count}} perfurações extras por nível.",
+    "extraPunchAdded": "Limite de perfurações aumentado para {{cap}}."
+  },
+  "fold": {
+    "right": "Dobrar a parte esquerda para a direita",
+    "left": "Dobrar a parte direita para a esquerda",
+    "down": "Dobrar a parte de cima para baixo",
+    "up": "Dobrar a parte de baixo para cima"
+  },
+  "a11y": {
+    "board": "Papel",
+    "creaseV": "Vinco vertical {{k}}, entre as colunas {{a}} e {{b}}",
+    "creaseH": "Vinco horizontal {{k}}, entre as linhas {{a}} e {{b}}",
+    "selected": "selecionado",
+    "cell_one": "Coluna {{x}}, linha {{y}}, {{count}} camada",
+    "cell_other": "Coluna {{x}}, linha {{y}}, {{count}} camadas",
+    "cell_many": "Coluna {{x}}, linha {{y}}, {{count}} camadas",
+    "cellHoled": "Coluna {{x}}, linha {{y}}, já perfurada",
+    "targetTitle": "Padrão objetivo",
+    "nowTitle": "Furos até agora",
+    "rowHoles_one": "Linha {{row}}: furo na coluna {{columns}}",
+    "rowHoles_other": "Linha {{row}}: furos nas colunas {{columns}}",
+    "rowHoles_many": "Linha {{row}}: furos nas colunas {{columns}}",
+    "rowEmpty": "Linha {{row}}: sem furos",
+    "wrongHoles_one": "{{count}} furo fora do objetivo",
+    "wrongHoles_other": "{{count}} furos fora do objetivo",
+    "wrongHoles_many": "{{count}} furos fora do objetivo",
+    "listSeparator": ", ",
+    "listLast": " e "
+  },
+  "pause": {
+    "title": "Pausado",
+    "resume": "Continuar",
+    "restart": "Reiniciar",
+    "home": "Início",
+    "sound": "Som",
+    "vibration": "Vibração"
+  },
+  "win": {
+    "title": "Resolvido!",
+    "next": "Próximo nível",
+    "replay": "Jogar de novo",
+    "home": "Início",
+    "actions_one": "{{count}} ação",
+    "actions_other": "{{count}} ações",
+    "actions_many": "{{count}} ações",
+    "coins_one": "+{{count}} moeda",
+    "coins_other": "+{{count}} moedas",
+    "coins_many": "+{{count}} moedas",
+    "stars_one": "{{count}} de 3 estrelas",
+    "stars_other": "{{count}} de 3 estrelas",
+    "stars_many": "{{count}} de 3 estrelas"
+  },
+  "stuck": {
+    "noPunchesTitle": "Acabaram as perfurações",
+    "noPunchesBody": "Desfaça, use uma Perfuração extra ou reinicie.",
+    "unsolvableTitle": "Não dá mais para resolver",
+    "unsolvableBody": "Desfaça, use uma Perfuração extra ou reinicie.",
+    "wrongHoleBody": "Tem um furo fora do padrão. Desfaça ou reinicie.",
+    "undo": "Desfazer",
+    "extraPunch": "Perfuração extra",
+    "restart": "Reiniciar"
+  },
+  "restart": {
+    "title": "Reiniciar o nível?",
+    "body": "As dicas usadas nesta tentativa não são devolvidas. As Perfurações extras que você adicionou continuam.",
+    "confirm": "Recomeçar",
+    "cancel": "Continuar jogando"
+  },
+  "hint": {
+    "searching": "Procurando uma dica…",
+    "exhausted": "Não dá mais para resolver. Desfaça ou reinicie.",
+    "capped": "Nenhuma dica encontrada."
+  },
+  "coins": {
+    "title": "Moedas insuficientes",
+    "body": "{{item}} custa {{price}} moedas. Você tem {{coins}}.",
+    "hint": "Uma dica",
+    "extraPunch": "Uma Perfuração extra"
+  },
+  "tutorial": {
+    "fold": "Dobre no vinco que brilha.",
+    "punch": "Perfure o ponto que brilha em todas as camadas.",
+    "undo": "Assim não dá. Toque em Desfazer."
+  }
+}

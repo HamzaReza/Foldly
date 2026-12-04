@@ -1,0 +1,143 @@
+{
+  "common": {
+    "close": "Fermer",
+    "coins_one": "{{count}} pièce",
+    "coins_other": "{{count}} pièces",
+    "coins_many": "{{count}} pièces"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Plie, perfore, déplie.",
+    "play": "Jouer",
+    "resume": "Reprendre",
+    "levelLabel": "Niveau {{level}}"
+  },
+  "hud": {
+    "pause": "Pause",
+    "level": "Niveau {{level}}",
+    "hard": "Niveau difficile",
+    "coinBalance_one": "{{count}} pièce",
+    "coinBalance_other": "{{count}} pièces",
+    "coinBalance_many": "{{count}} pièces"
+  },
+  "minimap": {
+    "target": "Objectif",
+    "now": "Actuel",
+    "punches": "Perforations {{used}}/{{cap}}",
+    "actions": "Actions {{count}}",
+    "actionsLimit": "Actions {{count}}/{{limit}}",
+    "pace_one": "En route pour {{count}} étoile",
+    "pace_other": "En route pour {{count}} étoiles",
+    "pace_many": "En route pour {{count}} étoiles",
+    "punchesA11y": "{{used}} perforations utilisées sur {{cap}}",
+    "actionsA11y_one": "{{count}} action jusqu’ici",
+    "actionsA11y_other": "{{count}} actions jusqu’ici",
+    "actionsA11y_many": "{{count}} actions jusqu’ici"
+  },
+  "toolbar": {
+    "fold": "Plier",
+    "punch": "Perforer",
+    "foldA11y": "Mode pliage : touche un pli, puis une flèche",
+    "punchA11y": "Mode perforation : touche un point pour perforer toutes les épaisseurs"
+  },
+  "actions": {
+    "undo": "Annuler",
+    "hint": "Indice",
+    "restart": "Recommencer",
+    "extraPunch": "+Perforer",
+    "undoA11y": "Annuler le dernier pliage ou la dernière perforation",
+    "hintA11y_one": "Indice, il en reste {{count}}",
+    "hintA11y_other": "Indice, il en reste {{count}}",
+    "hintA11y_many": "Indice, il en reste {{count}}",
+    "hintPriceA11y": "Indice pour {{price}} pièces",
+    "restartA11y": "Recommencer le niveau",
+    "extraPunchA11y_one": "Perforation bonus, tu en as {{count}}",
+    "extraPunchA11y_other": "Perforation bonus, tu en as {{count}}",
+    "extraPunchA11y_many": "Perforation bonus, tu en as {{count}}",
+    "extraPunchPriceA11y": "Perforation bonus pour {{price}} pièces",
+    "extraPunchLimit": "Tu peux ajouter jusqu’à {{count}} perforations bonus par niveau.",
+    "extraPunchAdded": "Limite de perforations portée à {{cap}}."
+  },
+  "fold": {
+    "right": "Plier la partie gauche vers la droite",
+    "left": "Plier la partie droite vers la gauche",
+    "down": "Plier la partie du haut vers le bas",
+    "up": "Plier la partie du bas vers le haut"
+  },
+  "a11y": {
+    "board": "Papier",
+    "creaseV": "Pli vertical {{k}}, entre les colonnes {{a}} et {{b}}",
+    "creaseH": "Pli horizontal {{k}}, entre les rangées {{a}} et {{b}}",
+    "selected": "sélectionné",
+    "cell_one": "Colonne {{x}}, rangée {{y}}, {{count}} épaisseur",
+    "cell_other": "Colonne {{x}}, rangée {{y}}, {{count}} épaisseurs",
+    "cell_many": "Colonne {{x}}, rangée {{y}}, {{count}} épaisseurs",
+    "cellHoled": "Colonne {{x}}, rangée {{y}}, déjà perforée",
+    "targetTitle": "Motif cible",
+    "nowTitle": "Trous actuels",
+    "rowHoles_one": "Rangée {{row}} : trou dans la colonne {{columns}}",
+    "rowHoles_other": "Rangée {{row}} : trous dans les colonnes {{columns}}",
+    "rowHoles_many": "Rangée {{row}} : trous dans les colonnes {{columns}}",
+    "rowEmpty": "Rangée {{row}} : aucun trou",
+    "wrongHoles_one": "{{count}} trou hors de l’objectif",
+    "wrongHoles_other": "{{count}} trous hors de l’objectif",
+    "wrongHoles_many": "{{count}} trous hors de l’objectif",
+    "listSeparator": ", ",
+    "listLast": " et "
+  },
+  "pause": {
+    "title": "Pause",
+    "resume": "Reprendre",
+    "restart": "Recommencer",
+    "home": "Accueil",
+    "sound": "Son",
+    "vibration": "Vibration"
+  },
+  "win": {
+    "title": "Réussi !",
+    "next": "Niveau suivant",
+    "replay": "Rejouer",
+    "home": "Accueil",
+    "actions_one": "{{count}} action",
+    "actions_other": "{{count}} actions",
+    "actions_many": "{{count}} actions",
+    "coins_one": "+{{count}} pièce",
+    "coins_other": "+{{count}} pièces",
+    "coins_many": "+{{count}} pièces",
+    "stars_one": "{{count}} étoile sur 3",
+    "stars_other": "{{count}} étoiles sur 3",
+    "stars_many": "{{count}} étoiles sur 3"
+  },
+  "stuck": {
+    "noPunchesTitle": "Plus de perforations",
+    "noPunchesBody": "Annule, prends une Perforation bonus ou recommence.",
+    "unsolvableTitle": "Impossible à résoudre d’ici",
+    "unsolvableBody": "Annule, prends une Perforation bonus ou recommence.",
+    "wrongHoleBody": "Un trou est hors du motif. Annule ou recommence.",
+    "undo": "Annuler",
+    "extraPunch": "Perforation bonus",
+    "restart": "Recommencer"
+  },
+  "restart": {
+    "title": "Recommencer le niveau ?",
+    "body": "Les indices utilisés pendant cet essai ne sont pas remboursés. Les Perforations bonus ajoutées restent.",
+    "confirm": "Recommencer",
+    "cancel": "Continuer"
+  },
+  "hint": {
+    "searching": "Recherche d’un indice…",
+    "exhausted": "Impossible à résoudre d’ici. Annule ou recommence.",
+    "capped": "Aucun indice trouvé."
+  },
+  "coins": {
+    "title": "Pas assez de pièces",
+    "body": "{{item}} coûte {{price}} pièces. Tu en as {{coins}}.",
+    "hint": "Un indice",
+    "extraPunch": "Une Perforation bonus"
+  },
+  "tutorial": {
+    "fold": "Plie le long du pli qui brille.",
+    "punch": "Perfore le point qui brille à travers toutes les épaisseurs.",
+    "undo": "Ça ne marchera pas. Touche Annuler."
+  }
+}

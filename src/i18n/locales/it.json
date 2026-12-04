@@ -1,0 +1,143 @@
+{
+  "common": {
+    "close": "Chiudi",
+    "coins_one": "{{count}} moneta",
+    "coins_other": "{{count}} monete",
+    "coins_many": "{{count}} monete"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Piega, fora, apri.",
+    "play": "Gioca",
+    "resume": "Riprendi",
+    "levelLabel": "Livello {{level}}"
+  },
+  "hud": {
+    "pause": "Pausa",
+    "level": "Livello {{level}}",
+    "hard": "Livello difficile",
+    "coinBalance_one": "{{count}} moneta",
+    "coinBalance_other": "{{count}} monete",
+    "coinBalance_many": "{{count}} monete"
+  },
+  "minimap": {
+    "target": "Obiettivo",
+    "now": "Ora",
+    "punches": "Fori {{used}}/{{cap}}",
+    "actions": "Azioni {{count}}",
+    "actionsLimit": "Azioni {{count}}/{{limit}}",
+    "pace_one": "In corsa per {{count}} stella",
+    "pace_other": "In corsa per {{count}} stelle",
+    "pace_many": "In corsa per {{count}} stelle",
+    "punchesA11y": "{{used}} fori usati su {{cap}}",
+    "actionsA11y_one": "{{count}} azione finora",
+    "actionsA11y_other": "{{count}} azioni finora",
+    "actionsA11y_many": "{{count}} azioni finora"
+  },
+  "toolbar": {
+    "fold": "Piega",
+    "punch": "Fora",
+    "foldA11y": "Modalità piega: tocca una piega, poi una freccia",
+    "punchA11y": "Modalità foro: tocca un punto per forare tutti gli strati"
+  },
+  "actions": {
+    "undo": "Annulla",
+    "hint": "Indizio",
+    "restart": "Ricomincia",
+    "extraPunch": "+Foro",
+    "undoA11y": "Annulla l’ultima piega o l’ultimo foro",
+    "hintA11y_one": "Indizio, te ne resta {{count}}",
+    "hintA11y_other": "Indizio, te ne restano {{count}}",
+    "hintA11y_many": "Indizio, te ne restano {{count}}",
+    "hintPriceA11y": "Indizio per {{price}} monete",
+    "restartA11y": "Ricomincia il livello",
+    "extraPunchA11y_one": "Foro extra, ne hai {{count}}",
+    "extraPunchA11y_other": "Foro extra, ne hai {{count}}",
+    "extraPunchA11y_many": "Foro extra, ne hai {{count}}",
+    "extraPunchPriceA11y": "Foro extra per {{price}} monete",
+    "extraPunchLimit": "Puoi aggiungere fino a {{count}} fori extra per livello.",
+    "extraPunchAdded": "Limite di fori portato a {{cap}}."
+  },
+  "fold": {
+    "right": "Piega la parte sinistra verso destra",
+    "left": "Piega la parte destra verso sinistra",
+    "down": "Piega la parte in alto verso il basso",
+    "up": "Piega la parte in basso verso l’alto"
+  },
+  "a11y": {
+    "board": "Carta",
+    "creaseV": "Piega verticale {{k}}, tra le colonne {{a}} e {{b}}",
+    "creaseH": "Piega orizzontale {{k}}, tra le righe {{a}} e {{b}}",
+    "selected": "selezionata",
+    "cell_one": "Colonna {{x}}, riga {{y}}, {{count}} strato",
+    "cell_other": "Colonna {{x}}, riga {{y}}, {{count}} strati",
+    "cell_many": "Colonna {{x}}, riga {{y}}, {{count}} strati",
+    "cellHoled": "Colonna {{x}}, riga {{y}}, già forata",
+    "targetTitle": "Schema obiettivo",
+    "nowTitle": "Buchi finora",
+    "rowHoles_one": "Riga {{row}}: buco nella colonna {{columns}}",
+    "rowHoles_other": "Riga {{row}}: buchi nelle colonne {{columns}}",
+    "rowHoles_many": "Riga {{row}}: buchi nelle colonne {{columns}}",
+    "rowEmpty": "Riga {{row}}: nessun buco",
+    "wrongHoles_one": "{{count}} buco fuori dall’obiettivo",
+    "wrongHoles_other": "{{count}} buchi fuori dall’obiettivo",
+    "wrongHoles_many": "{{count}} buchi fuori dall’obiettivo",
+    "listSeparator": ", ",
+    "listLast": " e "
+  },
+  "pause": {
+    "title": "In pausa",
+    "resume": "Riprendi",
+    "restart": "Ricomincia",
+    "home": "Home",
+    "sound": "Suono",
+    "vibration": "Vibrazione"
+  },
+  "win": {
+    "title": "Risolto!",
+    "next": "Livello successivo",
+    "replay": "Rigioca",
+    "home": "Home",
+    "actions_one": "{{count}} azione",
+    "actions_other": "{{count}} azioni",
+    "actions_many": "{{count}} azioni",
+    "coins_one": "+{{count}} moneta",
+    "coins_other": "+{{count}} monete",
+    "coins_many": "+{{count}} monete",
+    "stars_one": "{{count}} stella su 3",
+    "stars_other": "{{count}} stelle su 3",
+    "stars_many": "{{count}} stelle su 3"
+  },
+  "stuck": {
+    "noPunchesTitle": "Fori esauriti",
+    "noPunchesBody": "Annulla, usa un Foro extra o ricomincia.",
+    "unsolvableTitle": "Non si può più risolvere",
+    "unsolvableBody": "Annulla, usa un Foro extra o ricomincia.",
+    "wrongHoleBody": "C’è un buco fuori dallo schema. Annulla o ricomincia.",
+    "undo": "Annulla",
+    "extraPunch": "Foro extra",
+    "restart": "Ricomincia"
+  },
+  "restart": {
+    "title": "Ricominciare il livello?",
+    "body": "Gli indizi usati in questo tentativo non vengono rimborsati. I Fori extra aggiunti restano.",
+    "confirm": "Ricomincia",
+    "cancel": "Continua a giocare"
+  },
+  "hint": {
+    "searching": "Cerco un indizio…",
+    "exhausted": "Non si può più risolvere. Annulla o ricomincia.",
+    "capped": "Nessun indizio trovato."
+  },
+  "coins": {
+    "title": "Monete insufficienti",
+    "body": "{{item}} costa {{price}} monete. Ne hai {{coins}}.",
+    "hint": "Un indizio",
+    "extraPunch": "Un Foro extra"
+  },
+  "tutorial": {
+    "fold": "Piega lungo la linea che brilla.",
+    "punch": "Fora il punto che brilla attraverso tutti gli strati.",
+    "undo": "Così non va. Tocca Annulla."
+  }
+}

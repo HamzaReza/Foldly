@@ -1,0 +1,19 @@
+{
+  "title": "Album",
+  "back": "Zurück",
+  "cards": "{{count}}/{{total}} Karten",
+  "chapter": "Kapitel {{chapter}}",
+  "rewardPending_one": "Alle Karten sammeln: +{{count}} Münze und Papier „{{skin}}“",
+  "rewardPending_other": "Alle Karten sammeln: +{{count}} Münzen und Papier „{{skin}}“",
+  "rewardPendingCoins_one": "Alle Karten sammeln: +{{count}} Münze",
+  "rewardPendingCoins_other": "Alle Karten sammeln: +{{count}} Münzen",
+  "rewardDone": "Kapitel komplett, Belohnung abgeholt",
+  "cardLabel": "Level {{level}}",
+  "cardStars_one": "{{count}} Stern",
+  "cardStars_other": "{{count}} Sterne",
+  "cardMissing": "Karte noch nicht gesammelt",
+  "rewardTitle": "Album von Kapitel {{chapter}} komplett!",
+  "rewardCoins_one": "+{{count}} Münze",
+  "rewardCoins_other": "+{{count}} Münzen",
+  "rewardSkin": "Neues Papier freigeschaltet: {{skin}}"
+}

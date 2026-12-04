@@ -1,0 +1,19 @@
+{
+  "title": "レベル",
+  "back": "戻る",
+  "chapter": "チャプター {{chapter}}",
+  "range": "レベル {{first}}–{{last}}",
+  "chapterOf": "チャプター {{chapter}}/{{total}}",
+  "previousChapter": "前のチャプター",
+  "nextChapter": "次のチャプター",
+  "paper": "紙：{{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_other": "星 {{max}} 個中 {{count}} 個獲得",
+  "locked": "レベル {{level}} に到達するとこのチャプターが開きます",
+  "tileLabel": "レベル {{level}}",
+  "tileStars_other": "星 {{count}}",
+  "tileUnsolved": "未クリア",
+  "tileCurrent": "次にプレイ",
+  "tileLocked": "ロック中",
+  "tileHard": "難関レベル"
+}

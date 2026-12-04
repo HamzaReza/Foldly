@@ -1,0 +1,15 @@
+{
+  "title": "앨범",
+  "back": "뒤로",
+  "cards": "카드 {{count}}/{{total}}",
+  "chapter": "챕터 {{chapter}}",
+  "rewardPending_other": "카드를 모두 모으면: +{{count}} 코인, {{skin}} 종이",
+  "rewardPendingCoins_other": "카드를 모두 모으면: +{{count}} 코인",
+  "rewardDone": "챕터 완료, 보상 받음",
+  "cardLabel": "레벨 {{level}}",
+  "cardStars_other": "별 {{count}}개",
+  "cardMissing": "아직 모으지 않은 카드",
+  "rewardTitle": "챕터 {{chapter}} 앨범 완성!",
+  "rewardCoins_other": "+{{count}} 코인",
+  "rewardSkin": "새 종이 잠금 해제: {{skin}}"
+}

@@ -1,0 +1,131 @@
+{
+  "common": {
+    "close": "बंद करें",
+    "coins_one": "{{count}} सिक्का",
+    "coins_other": "{{count}} सिक्के"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "मोड़ो, पंच करो, खोलो।",
+    "play": "खेलें",
+    "resume": "जारी रखें",
+    "levelLabel": "लेवल {{level}}"
+  },
+  "hud": {
+    "pause": "रोकें",
+    "level": "लेवल {{level}}",
+    "hard": "कठिन लेवल",
+    "coinBalance_one": "{{count}} सिक्का",
+    "coinBalance_other": "{{count}} सिक्के"
+  },
+  "minimap": {
+    "target": "लक्ष्य",
+    "now": "अभी",
+    "punches": "पंच {{used}}/{{cap}}",
+    "actions": "चालें {{count}}",
+    "actionsLimit": "चालें {{count}}/{{limit}}",
+    "pace_one": "{{count}} स्टार की राह पर",
+    "pace_other": "{{count}} स्टार की राह पर",
+    "punchesA11y": "{{cap}} में से {{used}} पंच इस्तेमाल हुए",
+    "actionsA11y_one": "अब तक {{count}} चाल",
+    "actionsA11y_other": "अब तक {{count}} चालें"
+  },
+  "toolbar": {
+    "fold": "मोड़ें",
+    "punch": "पंच",
+    "foldA11y": "मोड़ने का मोड: किसी मोड़ रेखा पर टैप करें, फिर किसी तीर पर",
+    "punchA11y": "पंच मोड: किसी जगह पर टैप करें, हर परत में छेद होगा"
+  },
+  "actions": {
+    "undo": "वापस लें",
+    "hint": "हिंट",
+    "restart": "फिर से शुरू",
+    "extraPunch": "+पंच",
+    "undoA11y": "आख़िरी मोड़ या पंच वापस लें",
+    "hintA11y_one": "हिंट, {{count}} बाकी",
+    "hintA11y_other": "हिंट, {{count}} बाकी",
+    "hintPriceA11y": "{{price}} सिक्कों में हिंट",
+    "restartA11y": "लेवल फिर से शुरू करें",
+    "extraPunchA11y_one": "एक्स्ट्रा पंच, आपके पास {{count}}",
+    "extraPunchA11y_other": "एक्स्ट्रा पंच, आपके पास {{count}}",
+    "extraPunchPriceA11y": "{{price}} सिक्कों में एक्स्ट्रा पंच",
+    "extraPunchLimit": "हर लेवल में ज़्यादा से ज़्यादा {{count}} एक्स्ट्रा पंच जोड़ सकते हैं।",
+    "extraPunchAdded": "पंच की सीमा बढ़कर {{cap}} हो गई।"
+  },
+  "fold": {
+    "right": "बाएँ हिस्से को दाईं ओर मोड़ें",
+    "left": "दाएँ हिस्से को बाईं ओर मोड़ें",
+    "down": "ऊपरी हिस्से को नीचे मोड़ें",
+    "up": "निचले हिस्से को ऊपर मोड़ें"
+  },
+  "a11y": {
+    "board": "कागज़",
+    "creaseV": "खड़ी मोड़ रेखा {{k}}, कॉलम {{a}} और {{b}} के बीच",
+    "creaseH": "आड़ी मोड़ रेखा {{k}}, पंक्ति {{a}} और {{b}} के बीच",
+    "selected": "चुना गया",
+    "cell_one": "कॉलम {{x}}, पंक्ति {{y}}, {{count}} परत",
+    "cell_other": "कॉलम {{x}}, पंक्ति {{y}}, {{count}} परतें",
+    "cellHoled": "कॉलम {{x}}, पंक्ति {{y}}, पहले से पंच किया हुआ",
+    "targetTitle": "लक्ष्य पैटर्न",
+    "nowTitle": "अब तक के छेद",
+    "rowHoles_one": "पंक्ति {{row}}: कॉलम {{columns}} में छेद",
+    "rowHoles_other": "पंक्ति {{row}}: कॉलम {{columns}} में छेद",
+    "rowEmpty": "पंक्ति {{row}}: कोई छेद नहीं",
+    "wrongHoles_one": "लक्ष्य से बाहर {{count}} छेद",
+    "wrongHoles_other": "लक्ष्य से बाहर {{count}} छेद",
+    "listSeparator": ", ",
+    "listLast": " और "
+  },
+  "pause": {
+    "title": "रुका हुआ",
+    "resume": "जारी रखें",
+    "restart": "फिर से शुरू",
+    "home": "होम",
+    "sound": "आवाज़",
+    "vibration": "वाइब्रेशन"
+  },
+  "win": {
+    "title": "हल हो गया!",
+    "next": "अगला लेवल",
+    "replay": "फिर खेलें",
+    "home": "होम",
+    "actions_one": "{{count}} चाल",
+    "actions_other": "{{count}} चालें",
+    "coins_one": "+{{count}} सिक्का",
+    "coins_other": "+{{count}} सिक्के",
+    "stars_one": "3 में से {{count}} स्टार",
+    "stars_other": "3 में से {{count}} स्टार"
+  },
+  "stuck": {
+    "noPunchesTitle": "कोई पंच नहीं बचा",
+    "noPunchesBody": "वापस लें, एक्स्ट्रा पंच लें या फिर से शुरू करें।",
+    "unsolvableTitle": "यहाँ से हल नहीं हो सकता",
+    "unsolvableBody": "वापस लें, एक्स्ट्रा पंच लें या फिर से शुरू करें।",
+    "wrongHoleBody": "एक छेद पैटर्न से बाहर है। वापस लें या फिर से शुरू करें।",
+    "undo": "वापस लें",
+    "extraPunch": "एक्स्ट्रा पंच",
+    "restart": "फिर से शुरू"
+  },
+  "restart": {
+    "title": "लेवल फिर से शुरू करें?",
+    "body": "इस कोशिश में इस्तेमाल हुए हिंट वापस नहीं मिलेंगे। जोड़े गए एक्स्ट्रा पंच बने रहेंगे।",
+    "confirm": "नए सिरे से शुरू करें",
+    "cancel": "खेलते रहें"
+  },
+  "hint": {
+    "searching": "हिंट ढूँढ रहे हैं…",
+    "exhausted": "यहाँ से हल नहीं हो सकता। वापस लें या फिर से शुरू करें।",
+    "capped": "कोई हिंट नहीं मिला।"
+  },
+  "coins": {
+    "title": "सिक्के कम हैं",
+    "body": "{{item}} की कीमत {{price}} सिक्के है। आपके पास {{coins}} हैं।",
+    "hint": "एक हिंट",
+    "extraPunch": "एक एक्स्ट्रा पंच"
+  },
+  "tutorial": {
+    "fold": "चमकती मोड़ रेखा पर मोड़ें।",
+    "punch": "चमकती जगह पर पंच करें, ताकि हर परत में छेद हो।",
+    "undo": "ऐसे नहीं होगा। \"वापस लें\" पर टैप करें।"
+  }
+}

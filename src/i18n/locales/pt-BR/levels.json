@@ -1,0 +1,23 @@
+{
+  "title": "Níveis",
+  "back": "Voltar",
+  "chapter": "Capítulo {{chapter}}",
+  "range": "Níveis {{first}}–{{last}}",
+  "chapterOf": "Capítulo {{chapter}} de {{total}}",
+  "previousChapter": "Capítulo anterior",
+  "nextChapter": "Próximo capítulo",
+  "paper": "Papel: {{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_one": "{{count}} de {{max}} estrelas conquistadas",
+  "starsLabel_other": "{{count}} de {{max}} estrelas conquistadas",
+  "starsLabel_many": "{{count}} de {{max}} estrelas conquistadas",
+  "locked": "Chegue ao nível {{level}} para abrir este capítulo",
+  "tileLabel": "Nível {{level}}",
+  "tileStars_one": "{{count}} estrela",
+  "tileStars_other": "{{count}} estrelas",
+  "tileStars_many": "{{count}} estrelas",
+  "tileUnsolved": "ainda não resolvido",
+  "tileCurrent": "próximo a jogar",
+  "tileLocked": "bloqueado",
+  "tileHard": "nível difícil"
+}

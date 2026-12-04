@@ -1,0 +1,155 @@
+{
+  "common": {
+    "close": "Закрыть",
+    "coins_one": "{{count}} монета",
+    "coins_few": "{{count}} монеты",
+    "coins_many": "{{count}} монет",
+    "coins_other": "{{count}} монеты"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Сложи, пробей, разверни.",
+    "play": "Играть",
+    "resume": "Продолжить",
+    "levelLabel": "Уровень {{level}}"
+  },
+  "hud": {
+    "pause": "Пауза",
+    "level": "Уровень {{level}}",
+    "hard": "Сложный уровень",
+    "coinBalance_one": "{{count}} монета",
+    "coinBalance_few": "{{count}} монеты",
+    "coinBalance_many": "{{count}} монет",
+    "coinBalance_other": "{{count}} монеты"
+  },
+  "minimap": {
+    "target": "Цель",
+    "now": "Сейчас",
+    "punches": "Проколы {{used}}/{{cap}}",
+    "actions": "Ходы {{count}}",
+    "actionsLimit": "Ходы {{count}}/{{limit}}",
+    "pace_one": "Идёшь на {{count}} звезду",
+    "pace_few": "Идёшь на {{count}} звезды",
+    "pace_many": "Идёшь на {{count}} звёзд",
+    "pace_other": "Идёшь на {{count}} звезды",
+    "punchesA11y": "Использовано проколов: {{used}} из {{cap}}",
+    "actionsA11y_one": "Пока {{count}} ход",
+    "actionsA11y_few": "Пока {{count}} хода",
+    "actionsA11y_many": "Пока {{count}} ходов",
+    "actionsA11y_other": "Пока {{count}} хода"
+  },
+  "toolbar": {
+    "fold": "Сгиб",
+    "punch": "Прокол",
+    "foldA11y": "Режим сгиба: нажми на складку, затем на стрелку",
+    "punchA11y": "Режим прокола: нажми на клетку, чтобы пробить все слои"
+  },
+  "actions": {
+    "undo": "Отменить",
+    "hint": "Подсказка",
+    "restart": "Заново",
+    "extraPunch": "+Прокол",
+    "undoA11y": "Отменить последний сгиб или прокол",
+    "hintA11y_one": "Подсказка, осталась {{count}}",
+    "hintA11y_few": "Подсказка, осталось {{count}}",
+    "hintA11y_many": "Подсказка, осталось {{count}}",
+    "hintA11y_other": "Подсказка, осталось {{count}}",
+    "hintPriceA11y": "Подсказка, цена в монетах: {{price}}",
+    "restartA11y": "Начать уровень заново",
+    "extraPunchA11y_one": "Доп. прокол, в запасе: {{count}}",
+    "extraPunchA11y_few": "Доп. прокол, в запасе: {{count}}",
+    "extraPunchA11y_many": "Доп. прокол, в запасе: {{count}}",
+    "extraPunchA11y_other": "Доп. прокол, в запасе: {{count}}",
+    "extraPunchPriceA11y": "Доп. прокол, цена в монетах: {{price}}",
+    "extraPunchLimit": "За уровень можно добавить не больше {{count}} доп. проколов.",
+    "extraPunchAdded": "Лимит проколов увеличен до {{cap}}."
+  },
+  "fold": {
+    "right": "Сложить левую часть вправо",
+    "left": "Сложить правую часть влево",
+    "down": "Сложить верхнюю часть вниз",
+    "up": "Сложить нижнюю часть вверх"
+  },
+  "a11y": {
+    "board": "Бумага",
+    "creaseV": "Вертикальная складка {{k}}, между столбцами {{a}} и {{b}}",
+    "creaseH": "Горизонтальная складка {{k}}, между строками {{a}} и {{b}}",
+    "selected": "выбрано",
+    "cell_one": "Столбец {{x}}, строка {{y}}, {{count}} слой",
+    "cell_few": "Столбец {{x}}, строка {{y}}, {{count}} слоя",
+    "cell_many": "Столбец {{x}}, строка {{y}}, {{count}} слоёв",
+    "cell_other": "Столбец {{x}}, строка {{y}}, {{count}} слоя",
+    "cellHoled": "Столбец {{x}}, строка {{y}}, уже пробито",
+    "targetTitle": "Целевой узор",
+    "nowTitle": "Отверстия сейчас",
+    "rowHoles_one": "Строка {{row}}: отверстие в столбце {{columns}}",
+    "rowHoles_few": "Строка {{row}}: отверстия в столбцах {{columns}}",
+    "rowHoles_many": "Строка {{row}}: отверстия в столбцах {{columns}}",
+    "rowHoles_other": "Строка {{row}}: отверстия в столбцах {{columns}}",
+    "rowEmpty": "Строка {{row}}: нет отверстий",
+    "wrongHoles_one": "{{count}} отверстие вне цели",
+    "wrongHoles_few": "{{count}} отверстия вне цели",
+    "wrongHoles_many": "{{count}} отверстий вне цели",
+    "wrongHoles_other": "{{count}} отверстия вне цели",
+    "listSeparator": ", ",
+    "listLast": " и "
+  },
+  "pause": {
+    "title": "Пауза",
+    "resume": "Продолжить",
+    "restart": "Заново",
+    "home": "Меню",
+    "sound": "Звук",
+    "vibration": "Вибрация"
+  },
+  "win": {
+    "title": "Решено!",
+    "next": "Дальше",
+    "replay": "Ещё раз",
+    "home": "Меню",
+    "actions_one": "{{count}} ход",
+    "actions_few": "{{count}} хода",
+    "actions_many": "{{count}} ходов",
+    "actions_other": "{{count}} хода",
+    "coins_one": "+{{count}} монета",
+    "coins_few": "+{{count}} монеты",
+    "coins_many": "+{{count}} монет",
+    "coins_other": "+{{count}} монеты",
+    "stars_one": "{{count}} из 3 звёзд",
+    "stars_few": "{{count}} из 3 звёзд",
+    "stars_many": "{{count}} из 3 звёзд",
+    "stars_other": "{{count}} из 3 звёзд"
+  },
+  "stuck": {
+    "noPunchesTitle": "Проколы закончились",
+    "noPunchesBody": "Отмени ход, возьми доп. прокол или начни заново.",
+    "unsolvableTitle": "Отсюда не решить",
+    "unsolvableBody": "Отмени ход, возьми доп. прокол или начни заново.",
+    "wrongHoleBody": "Отверстие вне узора. Отмени ход или начни заново.",
+    "undo": "Отменить",
+    "extraPunch": "Доп. прокол",
+    "restart": "Заново"
+  },
+  "restart": {
+    "title": "Начать заново?",
+    "body": "Подсказки этой попытки не вернутся. Добавленные доп. проколы останутся.",
+    "confirm": "Начать заново",
+    "cancel": "Играть дальше"
+  },
+  "hint": {
+    "searching": "Ищем подсказку…",
+    "exhausted": "Отсюда не решить. Отмени ход или начни заново.",
+    "capped": "Подсказка не найдена."
+  },
+  "coins": {
+    "title": "Мало монет",
+    "body": "{{item}}: цена в монетах — {{price}}. У тебя {{coins}}.",
+    "hint": "Подсказка",
+    "extraPunch": "Доп. прокол"
+  },
+  "tutorial": {
+    "fold": "Сложи по светящейся складке.",
+    "punch": "Пробей светящуюся клетку через все слои.",
+    "undo": "Так не выйдет. Нажми «Отменить»."
+  }
+}

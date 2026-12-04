@@ -1,0 +1,19 @@
+{
+  "title": "एल्बम",
+  "back": "वापस",
+  "cards": "{{count}}/{{total}} कार्ड",
+  "chapter": "अध्याय {{chapter}}",
+  "rewardPending_one": "सभी कार्ड जमा करें: +{{count}} सिक्का और {{skin}} कागज़",
+  "rewardPending_other": "सभी कार्ड जमा करें: +{{count}} सिक्के और {{skin}} कागज़",
+  "rewardPendingCoins_one": "सभी कार्ड जमा करें: +{{count}} सिक्का",
+  "rewardPendingCoins_other": "सभी कार्ड जमा करें: +{{count}} सिक्के",
+  "rewardDone": "अध्याय पूरा, इनाम मिल गया",
+  "cardLabel": "लेवल {{level}}",
+  "cardStars_one": "{{count}} स्टार",
+  "cardStars_other": "{{count}} स्टार",
+  "cardMissing": "कार्ड अभी नहीं मिला",
+  "rewardTitle": "अध्याय {{chapter}} का एल्बम पूरा!",
+  "rewardCoins_one": "+{{count}} सिक्का",
+  "rewardCoins_other": "+{{count}} सिक्के",
+  "rewardSkin": "नया कागज़ अनलॉक हुआ: {{skin}}"
+}

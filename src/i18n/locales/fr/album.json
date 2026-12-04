@@ -1,0 +1,23 @@
+{
+  "title": "Album",
+  "back": "Retour",
+  "cards": "{{count}}/{{total}} cartes",
+  "chapter": "Chapitre {{chapter}}",
+  "rewardPending_one": "Toutes les cartes : +{{count}} pièce et le papier {{skin}}",
+  "rewardPending_other": "Toutes les cartes : +{{count}} pièces et le papier {{skin}}",
+  "rewardPending_many": "Toutes les cartes : +{{count}} pièces et le papier {{skin}}",
+  "rewardPendingCoins_one": "Toutes les cartes : +{{count}} pièce",
+  "rewardPendingCoins_other": "Toutes les cartes : +{{count}} pièces",
+  "rewardPendingCoins_many": "Toutes les cartes : +{{count}} pièces",
+  "rewardDone": "Chapitre terminé, récompense obtenue",
+  "cardLabel": "Niveau {{level}}",
+  "cardStars_one": "{{count}} étoile",
+  "cardStars_other": "{{count}} étoiles",
+  "cardStars_many": "{{count}} étoiles",
+  "cardMissing": "carte pas encore obtenue",
+  "rewardTitle": "Album du chapitre {{chapter}} complet !",
+  "rewardCoins_one": "+{{count}} pièce",
+  "rewardCoins_other": "+{{count}} pièces",
+  "rewardCoins_many": "+{{count}} pièces",
+  "rewardSkin": "Nouveau papier débloqué : {{skin}}"
+}

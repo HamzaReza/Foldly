@@ -1,0 +1,19 @@
+{
+  "title": "레벨",
+  "back": "뒤로",
+  "chapter": "챕터 {{chapter}}",
+  "range": "레벨 {{first}}–{{last}}",
+  "chapterOf": "챕터 {{chapter}}/{{total}}",
+  "previousChapter": "이전 챕터",
+  "nextChapter": "다음 챕터",
+  "paper": "종이: {{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_other": "별 {{max}}개 중 {{count}}개 획득",
+  "locked": "레벨 {{level}}에 도달하면 이 챕터가 열려요",
+  "tileLabel": "레벨 {{level}}",
+  "tileStars_other": "별 {{count}}개",
+  "tileUnsolved": "아직 못 풂",
+  "tileCurrent": "다음 플레이",
+  "tileLocked": "잠김",
+  "tileHard": "어려운 레벨"
+}

@@ -1,0 +1,131 @@
+{
+  "common": {
+    "close": "Kapat",
+    "coins_one": "{{count}} jeton",
+    "coins_other": "{{count}} jeton"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Katla, zımbala, aç.",
+    "play": "Oyna",
+    "resume": "Devam et",
+    "levelLabel": "Seviye {{level}}"
+  },
+  "hud": {
+    "pause": "Duraklat",
+    "level": "Seviye {{level}}",
+    "hard": "Zor seviye",
+    "coinBalance_one": "{{count}} jeton",
+    "coinBalance_other": "{{count}} jeton"
+  },
+  "minimap": {
+    "target": "Hedef",
+    "now": "Şimdi",
+    "punches": "Zımba {{used}}/{{cap}}",
+    "actions": "Hamle {{count}}",
+    "actionsLimit": "Hamle {{count}}/{{limit}}",
+    "pace_one": "{{count}} yıldız yolundasın",
+    "pace_other": "{{count}} yıldız yolundasın",
+    "punchesA11y": "{{cap}} zımbadan {{used}} tanesi kullanıldı",
+    "actionsA11y_one": "Şu ana kadar {{count}} hamle",
+    "actionsA11y_other": "Şu ana kadar {{count}} hamle"
+  },
+  "toolbar": {
+    "fold": "Katla",
+    "punch": "Zımba",
+    "foldA11y": "Katlama modu: bir kat izine, sonra bir oka dokun",
+    "punchA11y": "Zımba modu: tüm katmanları delmek için bir noktaya dokun"
+  },
+  "actions": {
+    "undo": "Geri al",
+    "hint": "İpucu",
+    "restart": "Yeniden",
+    "extraPunch": "+Zımba",
+    "undoA11y": "Son katlamayı veya zımbayı geri al",
+    "hintA11y_one": "İpucu, {{count}} kaldı",
+    "hintA11y_other": "İpucu, {{count}} kaldı",
+    "hintPriceA11y": "{{price}} jetona ipucu",
+    "restartA11y": "Seviyeyi yeniden başlat",
+    "extraPunchA11y_one": "Ekstra Zımba, {{count}} adet var",
+    "extraPunchA11y_other": "Ekstra Zımba, {{count}} adet var",
+    "extraPunchPriceA11y": "{{price}} jetona Ekstra Zımba",
+    "extraPunchLimit": "Her seviyede en fazla {{count}} Ekstra Zımba ekleyebilirsin.",
+    "extraPunchAdded": "Zımba sınırı {{cap}} oldu."
+  },
+  "fold": {
+    "right": "Sol kısmı sağa katla",
+    "left": "Sağ kısmı sola katla",
+    "down": "Üst kısmı aşağı katla",
+    "up": "Alt kısmı yukarı katla"
+  },
+  "a11y": {
+    "board": "Kâğıt",
+    "creaseV": "Dikey kat izi {{k}}, {{a}} ve {{b}} numaralı sütunlar arasında",
+    "creaseH": "Yatay kat izi {{k}}, {{a}} ve {{b}} numaralı satırlar arasında",
+    "selected": "seçili",
+    "cell_one": "Sütun {{x}}, satır {{y}}, {{count}} katman",
+    "cell_other": "Sütun {{x}}, satır {{y}}, {{count}} katman",
+    "cellHoled": "Sütun {{x}}, satır {{y}}, zaten delik",
+    "targetTitle": "Hedef desen",
+    "nowTitle": "Şu anki delikler",
+    "rowHoles_one": "Satır {{row}}: delik, sütun {{columns}}",
+    "rowHoles_other": "Satır {{row}}: delikler, sütun {{columns}}",
+    "rowEmpty": "Satır {{row}}: delik yok",
+    "wrongHoles_one": "Hedef dışında {{count}} delik",
+    "wrongHoles_other": "Hedef dışında {{count}} delik",
+    "listSeparator": ", ",
+    "listLast": " ve "
+  },
+  "pause": {
+    "title": "Duraklatıldı",
+    "resume": "Devam et",
+    "restart": "Yeniden",
+    "home": "Ana sayfa",
+    "sound": "Ses",
+    "vibration": "Titreşim"
+  },
+  "win": {
+    "title": "Çözüldü!",
+    "next": "Sonraki seviye",
+    "replay": "Tekrar oyna",
+    "home": "Ana sayfa",
+    "actions_one": "{{count}} hamle",
+    "actions_other": "{{count}} hamle",
+    "coins_one": "+{{count}} jeton",
+    "coins_other": "+{{count}} jeton",
+    "stars_one": "3 yıldızdan {{count}}",
+    "stars_other": "3 yıldızdan {{count}}"
+  },
+  "stuck": {
+    "noPunchesTitle": "Zımba kalmadı",
+    "noPunchesBody": "Geri al, Ekstra Zımba kullan ya da yeniden başla.",
+    "unsolvableTitle": "Buradan çözülemez",
+    "unsolvableBody": "Geri al, Ekstra Zımba kullan ya da yeniden başla.",
+    "wrongHoleBody": "Bir delik desenin dışında. Geri al ya da yeniden başla.",
+    "undo": "Geri al",
+    "extraPunch": "Ekstra Zımba",
+    "restart": "Yeniden"
+  },
+  "restart": {
+    "title": "Seviye yeniden başlasın mı?",
+    "body": "Bu denemede kullanılan ipuçları geri verilmez. Eklediğin Ekstra Zımbalar kalır.",
+    "confirm": "Baştan başla",
+    "cancel": "Oynamaya devam"
+  },
+  "hint": {
+    "searching": "İpucu aranıyor…",
+    "exhausted": "Buradan çözülemez. Geri al ya da yeniden başla.",
+    "capped": "İpucu bulunamadı."
+  },
+  "coins": {
+    "title": "Yeterli jeton yok",
+    "body": "{{item}}: {{price}} jeton. Sende {{coins}} var.",
+    "hint": "İpucu",
+    "extraPunch": "Ekstra Zımba"
+  },
+  "tutorial": {
+    "fold": "Parlayan kat izinden katla.",
+    "punch": "Parlayan noktayı tüm katmanlardan zımbala.",
+    "undo": "Bu olmaz. Geri al'a dokun."
+  }
+}

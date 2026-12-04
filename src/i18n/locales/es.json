@@ -1,0 +1,143 @@
+{
+  "common": {
+    "close": "Cerrar",
+    "coins_one": "{{count}} moneda",
+    "coins_other": "{{count}} monedas",
+    "coins_many": "{{count}} monedas"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Pliega, perfora, despliega.",
+    "play": "Jugar",
+    "resume": "Continuar",
+    "levelLabel": "Nivel {{level}}"
+  },
+  "hud": {
+    "pause": "Pausa",
+    "level": "Nivel {{level}}",
+    "hard": "Nivel difícil",
+    "coinBalance_one": "{{count}} moneda",
+    "coinBalance_other": "{{count}} monedas",
+    "coinBalance_many": "{{count}} monedas"
+  },
+  "minimap": {
+    "target": "Objetivo",
+    "now": "Ahora",
+    "punches": "Perforaciones {{used}}/{{cap}}",
+    "actions": "Acciones {{count}}",
+    "actionsLimit": "Acciones {{count}}/{{limit}}",
+    "pace_one": "Vas a por {{count}} estrella",
+    "pace_other": "Vas a por {{count}} estrellas",
+    "pace_many": "Vas a por {{count}} estrellas",
+    "punchesA11y": "{{used}} de {{cap}} perforaciones usadas",
+    "actionsA11y_one": "{{count}} acción hasta ahora",
+    "actionsA11y_other": "{{count}} acciones hasta ahora",
+    "actionsA11y_many": "{{count}} acciones hasta ahora"
+  },
+  "toolbar": {
+    "fold": "Plegar",
+    "punch": "Perforar",
+    "foldA11y": "Modo plegar: toca un pliegue y luego una flecha",
+    "punchA11y": "Modo perforar: toca un punto para perforar todas las capas"
+  },
+  "actions": {
+    "undo": "Deshacer",
+    "hint": "Pista",
+    "restart": "Reiniciar",
+    "extraPunch": "+Perforar",
+    "undoA11y": "Deshacer el último plegado o perforación",
+    "hintA11y_one": "Pista, te queda {{count}}",
+    "hintA11y_other": "Pista, te quedan {{count}}",
+    "hintA11y_many": "Pista, te quedan {{count}}",
+    "hintPriceA11y": "Pista por {{price}} monedas",
+    "restartA11y": "Reiniciar el nivel",
+    "extraPunchA11y_one": "Perforación extra, tienes {{count}}",
+    "extraPunchA11y_other": "Perforación extra, tienes {{count}}",
+    "extraPunchA11y_many": "Perforación extra, tienes {{count}}",
+    "extraPunchPriceA11y": "Perforación extra por {{price}} monedas",
+    "extraPunchLimit": "Puedes añadir hasta {{count}} perforaciones extra por nivel.",
+    "extraPunchAdded": "Límite de perforaciones subido a {{cap}}."
+  },
+  "fold": {
+    "right": "Pliega la parte izquierda hacia la derecha",
+    "left": "Pliega la parte derecha hacia la izquierda",
+    "down": "Pliega la parte de arriba hacia abajo",
+    "up": "Pliega la parte de abajo hacia arriba"
+  },
+  "a11y": {
+    "board": "Papel",
+    "creaseV": "Pliegue vertical {{k}}, entre las columnas {{a}} y {{b}}",
+    "creaseH": "Pliegue horizontal {{k}}, entre las filas {{a}} y {{b}}",
+    "selected": "seleccionado",
+    "cell_one": "Columna {{x}}, fila {{y}}, {{count}} capa",
+    "cell_other": "Columna {{x}}, fila {{y}}, {{count}} capas",
+    "cell_many": "Columna {{x}}, fila {{y}}, {{count}} capas",
+    "cellHoled": "Columna {{x}}, fila {{y}}, ya perforada",
+    "targetTitle": "Patrón objetivo",
+    "nowTitle": "Agujeros hasta ahora",
+    "rowHoles_one": "Fila {{row}}: agujero en la columna {{columns}}",
+    "rowHoles_other": "Fila {{row}}: agujeros en las columnas {{columns}}",
+    "rowHoles_many": "Fila {{row}}: agujeros en las columnas {{columns}}",
+    "rowEmpty": "Fila {{row}}: sin agujeros",
+    "wrongHoles_one": "{{count}} agujero fuera del objetivo",
+    "wrongHoles_other": "{{count}} agujeros fuera del objetivo",
+    "wrongHoles_many": "{{count}} agujeros fuera del objetivo",
+    "listSeparator": ", ",
+    "listLast": " y "
+  },
+  "pause": {
+    "title": "En pausa",
+    "resume": "Continuar",
+    "restart": "Reiniciar",
+    "home": "Inicio",
+    "sound": "Sonido",
+    "vibration": "Vibración"
+  },
+  "win": {
+    "title": "¡Resuelto!",
+    "next": "Siguiente nivel",
+    "replay": "Repetir",
+    "home": "Inicio",
+    "actions_one": "{{count}} acción",
+    "actions_other": "{{count}} acciones",
+    "actions_many": "{{count}} acciones",
+    "coins_one": "+{{count}} moneda",
+    "coins_other": "+{{count}} monedas",
+    "coins_many": "+{{count}} monedas",
+    "stars_one": "{{count}} de 3 estrellas",
+    "stars_other": "{{count}} de 3 estrellas",
+    "stars_many": "{{count}} de 3 estrellas"
+  },
+  "stuck": {
+    "noPunchesTitle": "No te quedan perforaciones",
+    "noPunchesBody": "Deshaz, usa una Perforación extra o reinicia.",
+    "unsolvableTitle": "Ya no se puede resolver",
+    "unsolvableBody": "Deshaz, usa una Perforación extra o reinicia.",
+    "wrongHoleBody": "Hay un agujero fuera del patrón. Deshaz o reinicia.",
+    "undo": "Deshacer",
+    "extraPunch": "Perforación extra",
+    "restart": "Reiniciar"
+  },
+  "restart": {
+    "title": "¿Reiniciar el nivel?",
+    "body": "Las pistas usadas en este intento no se devuelven. Las Perforaciones extra que añadiste se mantienen.",
+    "confirm": "Empezar de nuevo",
+    "cancel": "Seguir jugando"
+  },
+  "hint": {
+    "searching": "Buscando una pista…",
+    "exhausted": "Ya no se puede resolver. Deshaz o reinicia.",
+    "capped": "No se encontró ninguna pista."
+  },
+  "coins": {
+    "title": "No tienes monedas suficientes",
+    "body": "{{item}} cuesta {{price}} monedas. Tienes {{coins}}.",
+    "hint": "Una pista",
+    "extraPunch": "Una Perforación extra"
+  },
+  "tutorial": {
+    "fold": "Pliega por el pliegue que brilla.",
+    "punch": "Perfora el punto que brilla a través de todas las capas.",
+    "undo": "Así no funciona. Toca Deshacer."
+  }
+}

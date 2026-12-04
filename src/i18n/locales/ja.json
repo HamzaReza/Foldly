@@ -1,0 +1,119 @@
+{
+  "common": {
+    "close": "閉じる",
+    "coins_other": "{{count}} コイン"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "折って、パンチして、ひらこう。",
+    "play": "プレイ",
+    "resume": "続ける",
+    "levelLabel": "レベル {{level}}"
+  },
+  "hud": {
+    "pause": "一時停止",
+    "level": "レベル {{level}}",
+    "hard": "難関レベル",
+    "coinBalance_other": "{{count}} コイン"
+  },
+  "minimap": {
+    "target": "目標",
+    "now": "現在",
+    "punches": "パンチ {{used}}/{{cap}}",
+    "actions": "手数 {{count}}",
+    "actionsLimit": "手数 {{count}}/{{limit}}",
+    "pace_other": "このペースなら星{{count}}つ",
+    "punchesA11y": "パンチ {{cap}} 回中 {{used}} 回使用",
+    "actionsA11y_other": "ここまで {{count}} 手"
+  },
+  "toolbar": {
+    "fold": "折る",
+    "punch": "パンチ",
+    "foldA11y": "折りモード：折り目をタップしてから矢印をタップ",
+    "punchA11y": "パンチモード：場所をタップすると、すべての層に穴があきます"
+  },
+  "actions": {
+    "undo": "戻す",
+    "hint": "ヒント",
+    "restart": "やり直し",
+    "extraPunch": "+パンチ",
+    "undoA11y": "最後の折りまたはパンチを戻す",
+    "hintA11y_other": "ヒント、残り {{count}}",
+    "hintPriceA11y": "ヒント（{{price}} コイン）",
+    "restartA11y": "レベルをやり直す",
+    "extraPunchA11y_other": "追加パンチ、{{count}} 個所持",
+    "extraPunchPriceA11y": "追加パンチ（{{price}} コイン）",
+    "extraPunchLimit": "追加パンチは1レベルにつき {{count}} 回までです。",
+    "extraPunchAdded": "パンチの上限が {{cap}} になりました。"
+  },
+  "fold": {
+    "right": "左側を右へ折る",
+    "left": "右側を左へ折る",
+    "down": "上側を下へ折る",
+    "up": "下側を上へ折る"
+  },
+  "a11y": {
+    "board": "紙",
+    "creaseV": "縦の折り目 {{k}}、{{a}} 列目と {{b}} 列目の間",
+    "creaseH": "横の折り目 {{k}}、{{a}} 行目と {{b}} 行目の間",
+    "selected": "選択中",
+    "cell_other": "{{x}} 列目、{{y}} 行目、{{count}} 層",
+    "cellHoled": "{{x}} 列目、{{y}} 行目、パンチ済み",
+    "targetTitle": "目標パターン",
+    "nowTitle": "現在の穴",
+    "rowHoles_other": "{{row}} 行目：{{columns}} 列目に穴",
+    "rowEmpty": "{{row}} 行目：穴なし",
+    "wrongHoles_other": "目標外の穴 {{count}} 個",
+    "listSeparator": "、",
+    "listLast": "、"
+  },
+  "pause": {
+    "title": "一時停止中",
+    "resume": "続ける",
+    "restart": "やり直し",
+    "home": "ホーム",
+    "sound": "サウンド",
+    "vibration": "振動"
+  },
+  "win": {
+    "title": "クリア！",
+    "next": "次のレベル",
+    "replay": "もう一度",
+    "home": "ホーム",
+    "actions_other": "{{count}} 手",
+    "coins_other": "+{{count}} コイン",
+    "stars_other": "星 {{count}}/3"
+  },
+  "stuck": {
+    "noPunchesTitle": "パンチが残っていません",
+    "noPunchesBody": "戻す、追加パンチ、やり直しのどれかを選んでください。",
+    "unsolvableTitle": "ここからは解けません",
+    "unsolvableBody": "戻す、追加パンチ、やり直しのどれかを選んでください。",
+    "wrongHoleBody": "パターンの外に穴があります。戻すか、やり直してください。",
+    "undo": "戻す",
+    "extraPunch": "追加パンチ",
+    "restart": "やり直し"
+  },
+  "restart": {
+    "title": "レベルをやり直しますか？",
+    "body": "今回使ったヒントは戻りません。追加したパンチはそのまま残ります。",
+    "confirm": "最初から",
+    "cancel": "プレイを続ける"
+  },
+  "hint": {
+    "searching": "ヒントを探しています…",
+    "exhausted": "ここからは解けません。戻すか、やり直してください。",
+    "capped": "ヒントが見つかりませんでした。"
+  },
+  "coins": {
+    "title": "コインが足りません",
+    "body": "{{item}}には {{price}} コイン必要です。所持：{{coins}}",
+    "hint": "ヒント",
+    "extraPunch": "追加パンチ"
+  },
+  "tutorial": {
+    "fold": "光っている折り目で折りましょう。",
+    "punch": "光っている場所をパンチして、すべての層に穴をあけましょう。",
+    "undo": "それではうまくいきません。「戻す」をタップしましょう。"
+  }
+}

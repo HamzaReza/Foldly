@@ -1,0 +1,119 @@
+{
+  "common": {
+    "close": "Tutup",
+    "coins_other": "{{count}} koin"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Lipat, pons, buka.",
+    "play": "Main",
+    "resume": "Lanjutkan",
+    "levelLabel": "Level {{level}}"
+  },
+  "hud": {
+    "pause": "Jeda",
+    "level": "Level {{level}}",
+    "hard": "Level sulit",
+    "coinBalance_other": "{{count}} koin"
+  },
+  "minimap": {
+    "target": "Target",
+    "now": "Sekarang",
+    "punches": "Pons {{used}}/{{cap}}",
+    "actions": "Langkah {{count}}",
+    "actionsLimit": "Langkah {{count}}/{{limit}}",
+    "pace_other": "Menuju {{count}} bintang",
+    "punchesA11y": "{{used}} dari {{cap}} pons terpakai",
+    "actionsA11y_other": "Sejauh ini {{count}} langkah"
+  },
+  "toolbar": {
+    "fold": "Lipat",
+    "punch": "Pons",
+    "foldA11y": "Mode lipat: ketuk garis lipat, lalu panah",
+    "punchA11y": "Mode pons: ketuk satu titik untuk melubangi semua lapisan"
+  },
+  "actions": {
+    "undo": "Urungkan",
+    "hint": "Petunjuk",
+    "restart": "Ulangi",
+    "extraPunch": "+Pons",
+    "undoA11y": "Urungkan lipatan atau pons terakhir",
+    "hintA11y_other": "Petunjuk, sisa {{count}}",
+    "hintPriceA11y": "Petunjuk seharga {{price}} koin",
+    "restartA11y": "Ulangi level",
+    "extraPunchA11y_other": "Pons Ekstra, punya {{count}}",
+    "extraPunchPriceA11y": "Pons Ekstra seharga {{price}} koin",
+    "extraPunchLimit": "Kamu bisa menambah hingga {{count}} Pons Ekstra per level.",
+    "extraPunchAdded": "Batas pons naik jadi {{cap}}."
+  },
+  "fold": {
+    "right": "Lipat bagian kiri ke kanan",
+    "left": "Lipat bagian kanan ke kiri",
+    "down": "Lipat bagian atas ke bawah",
+    "up": "Lipat bagian bawah ke atas"
+  },
+  "a11y": {
+    "board": "Kertas",
+    "creaseV": "Garis lipat vertikal {{k}}, di antara kolom {{a}} dan {{b}}",
+    "creaseH": "Garis lipat horizontal {{k}}, di antara baris {{a}} dan {{b}}",
+    "selected": "dipilih",
+    "cell_other": "Kolom {{x}}, baris {{y}}, {{count}} lapisan",
+    "cellHoled": "Kolom {{x}}, baris {{y}}, sudah berlubang",
+    "targetTitle": "Pola target",
+    "nowTitle": "Lubang saat ini",
+    "rowHoles_other": "Baris {{row}}: lubang di kolom {{columns}}",
+    "rowEmpty": "Baris {{row}}: tidak ada lubang",
+    "wrongHoles_other": "{{count}} lubang di luar target",
+    "listSeparator": ", ",
+    "listLast": " dan "
+  },
+  "pause": {
+    "title": "Dijeda",
+    "resume": "Lanjutkan",
+    "restart": "Ulangi",
+    "home": "Beranda",
+    "sound": "Suara",
+    "vibration": "Getar"
+  },
+  "win": {
+    "title": "Selesai!",
+    "next": "Level berikutnya",
+    "replay": "Main lagi",
+    "home": "Beranda",
+    "actions_other": "{{count}} langkah",
+    "coins_other": "+{{count}} koin",
+    "stars_other": "{{count}} dari 3 bintang"
+  },
+  "stuck": {
+    "noPunchesTitle": "Pons habis",
+    "noPunchesBody": "Urungkan, Pons Ekstra, atau Ulangi.",
+    "unsolvableTitle": "Tak bisa diselesaikan dari sini",
+    "unsolvableBody": "Urungkan, Pons Ekstra, atau Ulangi.",
+    "wrongHoleBody": "Ada lubang di luar pola. Urungkan atau Ulangi.",
+    "undo": "Urungkan",
+    "extraPunch": "Pons Ekstra",
+    "restart": "Ulangi"
+  },
+  "restart": {
+    "title": "Ulangi level?",
+    "body": "Petunjuk yang dipakai di percobaan ini tidak dikembalikan. Pons Ekstra yang kamu tambahkan tetap ada.",
+    "confirm": "Mulai ulang",
+    "cancel": "Lanjut main"
+  },
+  "hint": {
+    "searching": "Mencari petunjuk…",
+    "exhausted": "Tak bisa diselesaikan dari sini. Urungkan atau ulangi.",
+    "capped": "Petunjuk tidak ditemukan."
+  },
+  "coins": {
+    "title": "Koin tidak cukup",
+    "body": "{{item}} seharga {{price}} koin. Kamu punya {{coins}}.",
+    "hint": "Petunjuk",
+    "extraPunch": "Pons Ekstra"
+  },
+  "tutorial": {
+    "fold": "Lipat di garis lipat yang menyala.",
+    "punch": "Pons titik yang menyala menembus semua lapisan.",
+    "undo": "Itu tidak akan berhasil. Ketuk Urungkan."
+  }
+}

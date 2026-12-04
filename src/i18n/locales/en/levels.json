@@ -1,0 +1,21 @@
+{
+  "title": "Levels",
+  "back": "Back",
+  "chapter": "Chapter {{chapter}}",
+  "range": "Levels {{first}}–{{last}}",
+  "chapterOf": "Chapter {{chapter}} of {{total}}",
+  "previousChapter": "Previous chapter",
+  "nextChapter": "Next chapter",
+  "paper": "Paper: {{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_one": "{{count}} of {{max}} stars earned",
+  "starsLabel_other": "{{count}} of {{max}} stars earned",
+  "locked": "Reach level {{level}} to open this chapter",
+  "tileLabel": "Level {{level}}",
+  "tileStars_one": "{{count}} star",
+  "tileStars_other": "{{count}} stars",
+  "tileUnsolved": "not solved yet",
+  "tileCurrent": "next to play",
+  "tileLocked": "locked",
+  "tileHard": "hard level"
+}

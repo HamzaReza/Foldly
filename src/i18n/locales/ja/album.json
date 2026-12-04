@@ -1,0 +1,15 @@
+{
+  "title": "アルバム",
+  "back": "戻る",
+  "cards": "カード {{count}}/{{total}}",
+  "chapter": "チャプター {{chapter}}",
+  "rewardPending_other": "全カード収集で +{{count}} コインと紙「{{skin}}」",
+  "rewardPendingCoins_other": "全カード収集で +{{count}} コイン",
+  "rewardDone": "チャプター完了、報酬受け取り済み",
+  "cardLabel": "レベル {{level}}",
+  "cardStars_other": "星 {{count}}",
+  "cardMissing": "未収集のカード",
+  "rewardTitle": "チャプター {{chapter}} のアルバム完成！",
+  "rewardCoins_other": "+{{count}} コイン",
+  "rewardSkin": "新しい紙を解放：{{skin}}"
+}

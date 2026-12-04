@@ -1,0 +1,21 @@
+{
+  "title": "लेवल",
+  "back": "वापस",
+  "chapter": "अध्याय {{chapter}}",
+  "range": "लेवल {{first}}–{{last}}",
+  "chapterOf": "अध्याय {{chapter}}/{{total}}",
+  "previousChapter": "पिछला अध्याय",
+  "nextChapter": "अगला अध्याय",
+  "paper": "कागज़: {{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_one": "{{max}} में से {{count}} स्टार मिले",
+  "starsLabel_other": "{{max}} में से {{count}} स्टार मिले",
+  "locked": "यह अध्याय खोलने के लिए लेवल {{level}} तक पहुँचें",
+  "tileLabel": "लेवल {{level}}",
+  "tileStars_one": "{{count}} स्टार",
+  "tileStars_other": "{{count}} स्टार",
+  "tileUnsolved": "अभी हल नहीं हुआ",
+  "tileCurrent": "अगला लेवल",
+  "tileLocked": "लॉक है",
+  "tileHard": "कठिन लेवल"
+}

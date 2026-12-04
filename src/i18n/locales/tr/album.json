@@ -1,0 +1,19 @@
+{
+  "title": "Albüm",
+  "back": "Geri",
+  "cards": "{{count}}/{{total}} kart",
+  "chapter": "Bölüm {{chapter}}",
+  "rewardPending_one": "Tüm kartları topla: +{{count}} jeton ve {{skin}} kâğıdı",
+  "rewardPending_other": "Tüm kartları topla: +{{count}} jeton ve {{skin}} kâğıdı",
+  "rewardPendingCoins_one": "Tüm kartları topla: +{{count}} jeton",
+  "rewardPendingCoins_other": "Tüm kartları topla: +{{count}} jeton",
+  "rewardDone": "Bölüm tamam, ödül alındı",
+  "cardLabel": "Seviye {{level}}",
+  "cardStars_one": "{{count}} yıldız",
+  "cardStars_other": "{{count}} yıldız",
+  "cardMissing": "kart henüz toplanmadı",
+  "rewardTitle": "Bölüm {{chapter}} albümü tamam!",
+  "rewardCoins_one": "+{{count}} jeton",
+  "rewardCoins_other": "+{{count}} jeton",
+  "rewardSkin": "Yeni kâğıt açıldı: {{skin}}"
+}

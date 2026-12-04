@@ -1,0 +1,23 @@
+{
+  "title": "Álbum",
+  "back": "Voltar",
+  "cards": "{{count}}/{{total}} cartas",
+  "chapter": "Capítulo {{chapter}}",
+  "rewardPending_one": "Junte todas as cartas: +{{count}} moeda e o papel {{skin}}",
+  "rewardPending_other": "Junte todas as cartas: +{{count}} moedas e o papel {{skin}}",
+  "rewardPending_many": "Junte todas as cartas: +{{count}} moedas e o papel {{skin}}",
+  "rewardPendingCoins_one": "Junte todas as cartas: +{{count}} moeda",
+  "rewardPendingCoins_other": "Junte todas as cartas: +{{count}} moedas",
+  "rewardPendingCoins_many": "Junte todas as cartas: +{{count}} moedas",
+  "rewardDone": "Capítulo completo, recompensa coletada",
+  "cardLabel": "Nível {{level}}",
+  "cardStars_one": "{{count}} estrela",
+  "cardStars_other": "{{count}} estrelas",
+  "cardStars_many": "{{count}} estrelas",
+  "cardMissing": "carta ainda não coletada",
+  "rewardTitle": "Álbum do capítulo {{chapter}} completo!",
+  "rewardCoins_one": "+{{count}} moeda",
+  "rewardCoins_other": "+{{count}} moedas",
+  "rewardCoins_many": "+{{count}} moedas",
+  "rewardSkin": "Novo papel desbloqueado: {{skin}}"
+}

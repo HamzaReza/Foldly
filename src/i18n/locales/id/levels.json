@@ -1,0 +1,19 @@
+{
+  "title": "Level",
+  "back": "Kembali",
+  "chapter": "Bab {{chapter}}",
+  "range": "Level {{first}}–{{last}}",
+  "chapterOf": "Bab {{chapter}} dari {{total}}",
+  "previousChapter": "Bab sebelumnya",
+  "nextChapter": "Bab berikutnya",
+  "paper": "Kertas: {{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_other": "{{count}} dari {{max}} bintang didapat",
+  "locked": "Capai level {{level}} untuk membuka bab ini",
+  "tileLabel": "Level {{level}}",
+  "tileStars_other": "{{count}} bintang",
+  "tileUnsolved": "belum selesai",
+  "tileCurrent": "berikutnya",
+  "tileLocked": "terkunci",
+  "tileHard": "level sulit"
+}

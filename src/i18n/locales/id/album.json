@@ -1,0 +1,15 @@
+{
+  "title": "Album",
+  "back": "Kembali",
+  "cards": "{{count}}/{{total}} kartu",
+  "chapter": "Bab {{chapter}}",
+  "rewardPending_other": "Kumpulkan semua kartu: +{{count}} koin dan kertas {{skin}}",
+  "rewardPendingCoins_other": "Kumpulkan semua kartu: +{{count}} koin",
+  "rewardDone": "Bab selesai, hadiah sudah diambil",
+  "cardLabel": "Level {{level}}",
+  "cardStars_other": "{{count}} bintang",
+  "cardMissing": "kartu belum terkumpul",
+  "rewardTitle": "Album Bab {{chapter}} lengkap!",
+  "rewardCoins_other": "+{{count}} koin",
+  "rewardSkin": "Kertas baru terbuka: {{skin}}"
+}

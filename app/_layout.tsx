@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { initI18n } from '@/i18n';
+import { syncLayoutDirection } from '@/i18n/layoutDirection';
 import { initAudio, setSoundEnabled, shutdownAudio } from '@/services/audio';
 import { flushSnapshotOnBackground } from '@/state/gameStore';
 import { waitForStoresHydrated } from '@/state/hydration';
@@ -21,10 +22,19 @@ void SplashScreen.preventAutoHideAsync();
 /** The first screen hides the splash once laid out; this is only the safety net (spec §10). */
 const SPLASH_SAFETY_MS = 1500;
 
-async function bootstrap(): Promise<void> {
+/** Resolves false when the app is reloading to switch its layout direction (spec §18). */
+async function bootstrap(): Promise<boolean> {
   await waitForStoresHydrated();
-  await initI18n(useSettingsStore.getState().language);
+  const lng = await initI18n(useSettingsStore.getState().language);
+  if (await syncLayoutDirection(lng)) return false;
   useProgressStore.getState().touchOpen(Date.now());
+  return true;
+}
+
+/** Applies a language change; switching to or from Arabic reloads the app to flip the layout. */
+async function changeLanguage(language: string): Promise<void> {
+  const lng = await initI18n(language);
+  await syncLayoutDirection(lng);
 }
 
 export default function RootLayout() {
@@ -36,9 +46,13 @@ export default function RootLayout() {
     let active = true;
     const safety = setTimeout(revealApp, SPLASH_SAFETY_MS);
     bootstrap()
-      .catch((error: unknown) => logger.error('Startup failed', error))
-      .finally(() => {
-        if (active) setReady(true);
+      .catch((error: unknown) => {
+        logger.error('Startup failed', error);
+        return true;
+      })
+      .then((start) => {
+        // While a direction reload is under way the splash stays up and nothing renders.
+        if (active && start) setReady(true);
       });
     return () => {
       active = false;
@@ -60,7 +74,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!ready) return;
-    initI18n(language).catch((error: unknown) => logger.error('Language change failed', error));
+    changeLanguage(language).catch((error: unknown) =>
+      logger.error('Language change failed', error),
+    );
   }, [language, ready]);
 
   if (!ready) return null;

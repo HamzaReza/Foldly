@@ -1,0 +1,119 @@
+{
+  "common": {
+    "close": "닫기",
+    "coins_other": "코인 {{count}}개"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "접고, 뚫고, 펼쳐요.",
+    "play": "플레이",
+    "resume": "이어하기",
+    "levelLabel": "레벨 {{level}}"
+  },
+  "hud": {
+    "pause": "일시정지",
+    "level": "레벨 {{level}}",
+    "hard": "어려운 레벨",
+    "coinBalance_other": "코인 {{count}}개"
+  },
+  "minimap": {
+    "target": "목표",
+    "now": "현재",
+    "punches": "펀치 {{used}}/{{cap}}",
+    "actions": "조작 {{count}}",
+    "actionsLimit": "조작 {{count}}/{{limit}}",
+    "pace_other": "이대로면 별 {{count}}개",
+    "punchesA11y": "펀치 {{cap}}개 중 {{used}}개 사용",
+    "actionsA11y_other": "지금까지 조작 {{count}}회"
+  },
+  "toolbar": {
+    "fold": "접기",
+    "punch": "펀치",
+    "foldA11y": "접기 모드: 접는 선을 누른 다음 화살표를 누르세요",
+    "punchA11y": "펀치 모드: 위치를 누르면 모든 겹에 구멍이 뚫려요"
+  },
+  "actions": {
+    "undo": "되돌리기",
+    "hint": "힌트",
+    "restart": "다시 시작",
+    "extraPunch": "+펀치",
+    "undoA11y": "마지막 접기나 펀치 되돌리기",
+    "hintA11y_other": "힌트, {{count}}개 남음",
+    "hintPriceA11y": "힌트, 코인 {{price}}개",
+    "restartA11y": "레벨 다시 시작",
+    "extraPunchA11y_other": "추가 펀치, {{count}}개 보유",
+    "extraPunchPriceA11y": "추가 펀치, 코인 {{price}}개",
+    "extraPunchLimit": "추가 펀치는 레벨당 최대 {{count}}개까지 쓸 수 있어요.",
+    "extraPunchAdded": "펀치 한도가 {{cap}}개로 늘었어요."
+  },
+  "fold": {
+    "right": "왼쪽 부분을 오른쪽으로 접기",
+    "left": "오른쪽 부분을 왼쪽으로 접기",
+    "down": "위쪽 부분을 아래로 접기",
+    "up": "아래쪽 부분을 위로 접기"
+  },
+  "a11y": {
+    "board": "종이",
+    "creaseV": "세로 접는 선 {{k}}, {{a}}열과 {{b}}열 사이",
+    "creaseH": "가로 접는 선 {{k}}, {{a}}행과 {{b}}행 사이",
+    "selected": "선택됨",
+    "cell_other": "{{x}}열, {{y}}행, {{count}}겹",
+    "cellHoled": "{{x}}열, {{y}}행, 이미 뚫림",
+    "targetTitle": "목표 패턴",
+    "nowTitle": "현재 구멍",
+    "rowHoles_other": "{{row}}행: {{columns}}열에 구멍",
+    "rowEmpty": "{{row}}행: 구멍 없음",
+    "wrongHoles_other": "목표 밖 구멍 {{count}}개",
+    "listSeparator": ", ",
+    "listLast": ", "
+  },
+  "pause": {
+    "title": "일시정지됨",
+    "resume": "이어하기",
+    "restart": "다시 시작",
+    "home": "홈",
+    "sound": "소리",
+    "vibration": "진동"
+  },
+  "win": {
+    "title": "성공!",
+    "next": "다음 레벨",
+    "replay": "다시 하기",
+    "home": "홈",
+    "actions_other": "조작 {{count}}회",
+    "coins_other": "+{{count}} 코인",
+    "stars_other": "별 3개 중 {{count}}개"
+  },
+  "stuck": {
+    "noPunchesTitle": "남은 펀치가 없어요",
+    "noPunchesBody": "되돌리거나, 추가 펀치를 쓰거나, 다시 시작하세요.",
+    "unsolvableTitle": "여기서는 풀 수 없어요",
+    "unsolvableBody": "되돌리거나, 추가 펀치를 쓰거나, 다시 시작하세요.",
+    "wrongHoleBody": "패턴 밖에 구멍이 있어요. 되돌리거나 다시 시작하세요.",
+    "undo": "되돌리기",
+    "extraPunch": "추가 펀치",
+    "restart": "다시 시작"
+  },
+  "restart": {
+    "title": "레벨을 다시 시작할까요?",
+    "body": "이번 시도에서 쓴 힌트는 돌려받을 수 없어요. 추가한 펀치는 그대로 남아요.",
+    "confirm": "처음부터",
+    "cancel": "계속하기"
+  },
+  "hint": {
+    "searching": "힌트를 찾는 중…",
+    "exhausted": "여기서는 풀 수 없어요. 되돌리거나 다시 시작하세요.",
+    "capped": "힌트를 찾지 못했어요."
+  },
+  "coins": {
+    "title": "코인이 부족해요",
+    "body": "{{item}}에는 코인 {{price}}개가 필요해요. 보유: {{coins}}개",
+    "hint": "힌트",
+    "extraPunch": "추가 펀치"
+  },
+  "tutorial": {
+    "fold": "빛나는 접는 선을 따라 접어요.",
+    "punch": "빛나는 곳을 펀치해서 모든 겹을 뚫어요.",
+    "undo": "그렇게는 안 돼요. 되돌리기를 누르세요."
+  }
+}

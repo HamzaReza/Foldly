@@ -1,0 +1,131 @@
+{
+  "common": {
+    "close": "Schließen",
+    "coins_one": "{{count}} Münze",
+    "coins_other": "{{count}} Münzen"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Falten, stanzen, entfalten.",
+    "play": "Spielen",
+    "resume": "Weiter",
+    "levelLabel": "Level {{level}}"
+  },
+  "hud": {
+    "pause": "Pause",
+    "level": "Level {{level}}",
+    "hard": "Schweres Level",
+    "coinBalance_one": "{{count}} Münze",
+    "coinBalance_other": "{{count}} Münzen"
+  },
+  "minimap": {
+    "target": "Ziel",
+    "now": "Jetzt",
+    "punches": "Stanzer {{used}}/{{cap}}",
+    "actions": "Züge {{count}}",
+    "actionsLimit": "Züge {{count}}/{{limit}}",
+    "pace_one": "Auf Kurs für {{count}} Stern",
+    "pace_other": "Auf Kurs für {{count}} Sterne",
+    "punchesA11y": "{{used}} von {{cap}} Stanzern benutzt",
+    "actionsA11y_one": "Bisher {{count}} Zug",
+    "actionsA11y_other": "Bisher {{count}} Züge"
+  },
+  "toolbar": {
+    "fold": "Falten",
+    "punch": "Stanzen",
+    "foldA11y": "Faltmodus: Tippe auf einen Falz, dann auf einen Pfeil",
+    "punchA11y": "Stanzmodus: Tippe auf eine Stelle, um durch alle Lagen zu stanzen"
+  },
+  "actions": {
+    "undo": "Zurück",
+    "hint": "Tipp",
+    "restart": "Neustart",
+    "extraPunch": "+Stanzer",
+    "undoA11y": "Letztes Falten oder Stanzen zurücknehmen",
+    "hintA11y_one": "Tipp, noch {{count}}",
+    "hintA11y_other": "Tipp, noch {{count}}",
+    "hintPriceA11y": "Tipp für {{price}} Münzen",
+    "restartA11y": "Level neu starten",
+    "extraPunchA11y_one": "Extra-Stanzer, {{count}} vorhanden",
+    "extraPunchA11y_other": "Extra-Stanzer, {{count}} vorhanden",
+    "extraPunchPriceA11y": "Extra-Stanzer für {{price}} Münzen",
+    "extraPunchLimit": "Du kannst pro Level bis zu {{count}} Extra-Stanzer nutzen.",
+    "extraPunchAdded": "Stanzer-Limit auf {{cap}} erhöht."
+  },
+  "fold": {
+    "right": "Linken Teil nach rechts falten",
+    "left": "Rechten Teil nach links falten",
+    "down": "Oberen Teil nach unten falten",
+    "up": "Unteren Teil nach oben falten"
+  },
+  "a11y": {
+    "board": "Papier",
+    "creaseV": "Senkrechter Falz {{k}}, zwischen Spalte {{a}} und {{b}}",
+    "creaseH": "Waagerechter Falz {{k}}, zwischen Zeile {{a}} und {{b}}",
+    "selected": "ausgewählt",
+    "cell_one": "Spalte {{x}}, Zeile {{y}}, {{count}} Lage",
+    "cell_other": "Spalte {{x}}, Zeile {{y}}, {{count}} Lagen",
+    "cellHoled": "Spalte {{x}}, Zeile {{y}}, schon gestanzt",
+    "targetTitle": "Zielmuster",
+    "nowTitle": "Bisherige Löcher",
+    "rowHoles_one": "Zeile {{row}}: Loch in Spalte {{columns}}",
+    "rowHoles_other": "Zeile {{row}}: Löcher in Spalte {{columns}}",
+    "rowEmpty": "Zeile {{row}}: keine Löcher",
+    "wrongHoles_one": "{{count}} Loch außerhalb des Ziels",
+    "wrongHoles_other": "{{count}} Löcher außerhalb des Ziels",
+    "listSeparator": ", ",
+    "listLast": " und "
+  },
+  "pause": {
+    "title": "Pause",
+    "resume": "Weiter",
+    "restart": "Neustart",
+    "home": "Startseite",
+    "sound": "Sound",
+    "vibration": "Vibration"
+  },
+  "win": {
+    "title": "Gelöst!",
+    "next": "Nächstes Level",
+    "replay": "Nochmal",
+    "home": "Startseite",
+    "actions_one": "{{count}} Zug",
+    "actions_other": "{{count}} Züge",
+    "coins_one": "+{{count}} Münze",
+    "coins_other": "+{{count}} Münzen",
+    "stars_one": "{{count}} von 3 Sternen",
+    "stars_other": "{{count}} von 3 Sternen"
+  },
+  "stuck": {
+    "noPunchesTitle": "Keine Stanzer mehr",
+    "noPunchesBody": "Zurück, Extra-Stanzer oder Neustart.",
+    "unsolvableTitle": "So nicht mehr lösbar",
+    "unsolvableBody": "Zurück, Extra-Stanzer oder Neustart.",
+    "wrongHoleBody": "Ein Loch liegt außerhalb des Musters. Zurück oder Neustart.",
+    "undo": "Zurück",
+    "extraPunch": "Extra-Stanzer",
+    "restart": "Neustart"
+  },
+  "restart": {
+    "title": "Level neu starten?",
+    "body": "Tipps aus diesem Versuch gibt es nicht zurück. Hinzugefügte Extra-Stanzer bleiben.",
+    "confirm": "Neu starten",
+    "cancel": "Weiterspielen"
+  },
+  "hint": {
+    "searching": "Suche einen Tipp …",
+    "exhausted": "So nicht mehr lösbar. Nimm zurück oder starte neu.",
+    "capped": "Kein Tipp gefunden."
+  },
+  "coins": {
+    "title": "Nicht genug Münzen",
+    "body": "{{item}} kostet {{price}} Münzen. Du hast {{coins}}.",
+    "hint": "Ein Tipp",
+    "extraPunch": "Ein Extra-Stanzer"
+  },
+  "tutorial": {
+    "fold": "Falte entlang des leuchtenden Falzes.",
+    "punch": "Stanze die leuchtende Stelle durch alle Lagen.",
+    "undo": "Das klappt nicht. Tippe auf Zurück."
+  }
+}

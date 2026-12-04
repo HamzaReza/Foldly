@@ -82,15 +82,7 @@
     "restart": "Restart",
     "home": "Home",
     "sound": "Sound",
-    "vibration": "Vibration",
-    "reducedMotion": "Reduced motion",
-    "quality": "Performance",
-    "system": "System",
-    "on": "On",
-    "off": "Off",
-    "auto": "Auto",
-    "high": "High",
-    "low": "Low"
+    "vibration": "Vibration"
   },
   "win": {
     "title": "Solved!",

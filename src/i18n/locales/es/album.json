@@ -1,0 +1,23 @@
+{
+  "title": "Álbum",
+  "back": "Atrás",
+  "cards": "{{count}}/{{total}} cartas",
+  "chapter": "Capítulo {{chapter}}",
+  "rewardPending_one": "Reúne todas las cartas: +{{count}} moneda y el papel {{skin}}",
+  "rewardPending_other": "Reúne todas las cartas: +{{count}} monedas y el papel {{skin}}",
+  "rewardPending_many": "Reúne todas las cartas: +{{count}} monedas y el papel {{skin}}",
+  "rewardPendingCoins_one": "Reúne todas las cartas: +{{count}} moneda",
+  "rewardPendingCoins_other": "Reúne todas las cartas: +{{count}} monedas",
+  "rewardPendingCoins_many": "Reúne todas las cartas: +{{count}} monedas",
+  "rewardDone": "Capítulo completo, recompensa recogida",
+  "cardLabel": "Nivel {{level}}",
+  "cardStars_one": "{{count}} estrella",
+  "cardStars_other": "{{count}} estrellas",
+  "cardStars_many": "{{count}} estrellas",
+  "cardMissing": "carta aún no conseguida",
+  "rewardTitle": "¡Álbum del capítulo {{chapter}} completo!",
+  "rewardCoins_one": "+{{count}} moneda",
+  "rewardCoins_other": "+{{count}} monedas",
+  "rewardCoins_many": "+{{count}} monedas",
+  "rewardSkin": "Nuevo papel desbloqueado: {{skin}}"
+}

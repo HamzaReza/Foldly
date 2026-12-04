@@ -1,0 +1,23 @@
+{
+  "title": "Album",
+  "back": "Indietro",
+  "cards": "{{count}}/{{total}} carte",
+  "chapter": "Capitolo {{chapter}}",
+  "rewardPending_one": "Raccogli tutte le carte: +{{count}} moneta e la carta {{skin}}",
+  "rewardPending_other": "Raccogli tutte le carte: +{{count}} monete e la carta {{skin}}",
+  "rewardPending_many": "Raccogli tutte le carte: +{{count}} monete e la carta {{skin}}",
+  "rewardPendingCoins_one": "Raccogli tutte le carte: +{{count}} moneta",
+  "rewardPendingCoins_other": "Raccogli tutte le carte: +{{count}} monete",
+  "rewardPendingCoins_many": "Raccogli tutte le carte: +{{count}} monete",
+  "rewardDone": "Capitolo completato, premio riscosso",
+  "cardLabel": "Livello {{level}}",
+  "cardStars_one": "{{count}} stella",
+  "cardStars_other": "{{count}} stelle",
+  "cardStars_many": "{{count}} stelle",
+  "cardMissing": "carta non ancora raccolta",
+  "rewardTitle": "Album del capitolo {{chapter}} completato!",
+  "rewardCoins_one": "+{{count}} moneta",
+  "rewardCoins_other": "+{{count}} monete",
+  "rewardCoins_many": "+{{count}} monete",
+  "rewardSkin": "Nuova carta sbloccata: {{skin}}"
+}

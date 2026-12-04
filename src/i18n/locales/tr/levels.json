@@ -1,0 +1,21 @@
+{
+  "title": "Seviyeler",
+  "back": "Geri",
+  "chapter": "Bölüm {{chapter}}",
+  "range": "Seviye {{first}}–{{last}}",
+  "chapterOf": "Bölüm {{chapter}}/{{total}}",
+  "previousChapter": "Önceki bölüm",
+  "nextChapter": "Sonraki bölüm",
+  "paper": "Kâğıt: {{skin}}",
+  "stars": "{{stars}}/{{max}}",
+  "starsLabel_one": "{{max}} yıldızdan {{count}} kazanıldı",
+  "starsLabel_other": "{{max}} yıldızdan {{count}} kazanıldı",
+  "locked": "Bu bölümü açmak için {{level}}. seviyeye ulaş",
+  "tileLabel": "Seviye {{level}}",
+  "tileStars_one": "{{count}} yıldız",
+  "tileStars_other": "{{count}} yıldız",
+  "tileUnsolved": "henüz çözülmedi",
+  "tileCurrent": "sıradaki",
+  "tileLocked": "kilitli",
+  "tileHard": "zor seviye"
+}
