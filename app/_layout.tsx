@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { initI18n } from '@/i18n';
 import { syncLayoutDirection } from '@/i18n/layoutDirection';
 import { initAudio, setSoundEnabled, shutdownAudio } from '@/services/audio';
+import { initFirebase } from '@/services/cloud';
 import { flushSnapshotOnBackground } from '@/state/gameStore';
 import { waitForStoresHydrated } from '@/state/hydration';
 import { useProgressStore } from '@/state/progressStore';
@@ -25,6 +26,8 @@ const SPLASH_SAFETY_MS = 1500;
 /** Resolves false when the app is reloading to switch its layout direction (spec §18). */
 async function bootstrap(): Promise<boolean> {
   await waitForStoresHydrated();
+  // Synchronous and offline: sign-in state and sync arrive later, never blocking the first screen.
+  initFirebase();
   const lng = await initI18n(useSettingsStore.getState().language);
   if (await syncLayoutDirection(lng)) return false;
   useProgressStore.getState().touchOpen(Date.now());

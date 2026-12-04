@@ -1,8 +1,8 @@
 /**
  * Player progress (spec §19), pure. Every function takes a state and returns the next one, so a
  * spend and its grant always land in one store update. Fields of §19 that belong to later phases
- * (VIP daily claim, Starter Pack timer, ads, notifications, review, cloud sync, processed
- * transactions) are added by a version bump in `migrations.ts` when their phase lands.
+ * (VIP daily claim, Starter Pack timer, ads, notifications, review) are added by a version bump in
+ * `migrations.ts` when their phase lands.
  */
 import {
   coinUnlockCheck,
@@ -38,7 +38,7 @@ import {
 import { localDateKey } from '@/utils/date';
 import type { Stars } from '@shared/fold';
 
-export const PROGRESS_VERSION = 2;
+export const PROGRESS_VERSION = 3;
 
 export interface Entitlements {
   noAds: boolean;
@@ -81,6 +81,8 @@ export interface ProgressState {
   entitlements: Entitlements;
   /** Guided levels 1–5 completed. */
   tutorialDone: boolean;
+  /** Store transactions already granted on this account (Phase 4 fills it; synced, spec §20.3). */
+  processedTransactions: string[];
 }
 
 export function createDefaultProgress(now: number): ProgressState {
@@ -109,6 +111,7 @@ export function createDefaultProgress(now: number): ProgressState {
     activeShape: DEFAULT_HOLE_SHAPE_ID,
     entitlements: { noAds: false, vip: false },
     tutorialDone: false,
+    processedTransactions: [],
   };
 }
 
@@ -231,6 +234,19 @@ export function applyDailyWin(state: ProgressState, win: DailyWinInput): DailyOu
   };
   if (chest !== null) next = grantReward(next, chest);
   return { state: next, scored: true, coins, streak, chest };
+}
+
+/**
+ * The server accepted the daily of `dateKey` (spec §20.5): its history entry becomes verified.
+ * Unchanged (same reference) when there is no entry or it is already verified.
+ */
+export function markDailyVerified(state: ProgressState, dateKey: string): ProgressState {
+  const record = state.dailyHistory[dateKey];
+  if (record === undefined || record.verified) return state;
+  return {
+    ...state,
+    dailyHistory: { ...state.dailyHistory, [dateKey]: { ...record, verified: true } },
+  };
 }
 
 /** The daily gift can be claimed once per local date, and never on a date before the last claim. */

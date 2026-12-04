@@ -10,6 +10,8 @@
  *   giftDayIndex, lastGiftDate and entitlements. A v1 save has none of them, so each takes its
  *   default; the v1 fields carry over unchanged. Chapter albums a v1 player already completed are
  *   rewarded on their next win (`grantAlbumRewards` is idempotent).
+ * - progress v3 (Phase 3): adds processedTransactions (store transactions already granted, synced
+ *   with the cloud save so a purchase is never granted twice); a v2 save has none.
  * - settings v2 (Phase 2): adds highContrast (off).
  * - game v2 (Phase 2): the numbered-level snapshot is unchanged; adds `daily` (the daily puzzle in
  *   progress, kept apart so a daily never overwrites a level in progress), `lastPlayed` (which of
@@ -103,6 +105,14 @@ const dailyHistoryRecord = (value: unknown): Record<string, DailyRecord> => {
   return out;
 };
 
+/** Processed store transaction ids: non-empty strings, unique, in stored order. */
+const transactionList = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+  const out = new Set<string>();
+  for (const id of value) if (typeof id === 'string' && id.length > 0) out.add(id);
+  return [...out];
+};
+
 const idList = (value: unknown, isKnown: (id: unknown) => boolean, required: string): string[] => {
   const out: string[] = [required];
   if (Array.isArray(value)) {
@@ -160,6 +170,7 @@ export function migrateProgress(persisted: unknown, _version: number, now: numbe
       vip: bool(entitlements.vip, defaults.entitlements.vip),
     },
     tutorialDone: bool(input.tutorialDone, defaults.tutorialDone),
+    processedTransactions: transactionList(input.processedTransactions),
   };
 }
 

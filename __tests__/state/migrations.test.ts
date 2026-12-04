@@ -74,7 +74,7 @@ describe('progress migration', () => {
   });
 });
 
-describe('progress v1 → v2', () => {
+describe('progress v1 → v3', () => {
   /** Exactly what a Phase 1 build persisted (progress v1). */
   const V1 = {
     schemaVersion: 1,
@@ -95,12 +95,12 @@ describe('progress v1 → v2', () => {
     tutorialDone: true,
   };
 
-  test('keeps every v1 field and adds the Phase 2 fields with their defaults', () => {
+  test('keeps every v1 field and adds the Phase 2 and 3 fields with their defaults', () => {
     const out = migrateProgress(V1, 1, NOW);
-    expect(PROGRESS_VERSION).toBe(2);
+    expect(PROGRESS_VERSION).toBe(3);
     expect(out).toEqual({
       ...V1,
-      schemaVersion: 2,
+      schemaVersion: 3,
       albumRewards: [],
       streak: 0,
       bestStreak: 0,
@@ -109,6 +109,7 @@ describe('progress v1 → v2', () => {
       giftDayIndex: 0,
       lastGiftDate: null,
       entitlements: { noAds: false, vip: false },
+      processedTransactions: [],
     });
   });
 
@@ -274,5 +275,17 @@ describe('game snapshot migration', () => {
       attemptExtraPunches: 0,
       log: [],
     });
+  });
+});
+
+describe('progress v2 → v3', () => {
+  test('a v2 save gets no processed transactions; a v3 list keeps unique non-empty ids', () => {
+    const v2 = { ...createDefaultProgress(NOW), schemaVersion: 2 } as Record<string, unknown>;
+    delete v2.processedTransactions;
+    expect(migrateProgress(v2, 2, NOW).processedTransactions).toEqual([]);
+    expect(
+      migrateProgress({ ...v2, processedTransactions: ['GPA.1', '', 7, 'GPA.2', 'GPA.1'] }, 3, NOW)
+        .processedTransactions,
+    ).toEqual(['GPA.1', 'GPA.2']);
   });
 });

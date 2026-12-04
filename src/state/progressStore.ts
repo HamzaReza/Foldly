@@ -23,6 +23,7 @@ import {
   canClaimGift,
   claimGift,
   createDefaultProgress,
+  markDailyVerified,
   PROGRESS_VERSION,
   resetProgress,
   spendExtraPunch,
@@ -64,11 +65,14 @@ export interface ProgressActions {
   /** Pays for one hint; returns null (and changes nothing) when neither stock nor coins cover it. */
   payHint: () => SpendOutcome | null;
   payExtraPunch: (usedThisLevel: number) => ExtraPunchSpend;
+  /** The leaderboard accepted the daily of `dateKey` (spec §20.5): its record becomes verified. */
+  markDailyVerified: (dateKey: string) => void;
 }
 
 export type ProgressStore = ProgressState & ProgressActions;
 
-const pickProgress = (s: ProgressState): ProgressState => ({
+/** The persisted fields of the store (no actions); also what the cloud save reads. */
+export const pickProgress = (s: ProgressState): ProgressState => ({
   schemaVersion: s.schemaVersion,
   installDate: s.installDate,
   lastOpenAt: s.lastOpenAt,
@@ -93,6 +97,7 @@ const pickProgress = (s: ProgressState): ProgressState => ({
   activeShape: s.activeShape,
   entitlements: s.entitlements,
   tutorialDone: s.tutorialDone,
+  processedTransactions: s.processedTransactions,
 });
 
 export const useProgressStore = create<ProgressStore>()(
@@ -147,6 +152,11 @@ export const useProgressStore = create<ProgressStore>()(
           const outcome = spendExtraPunch(pickProgress(get()), usedThisLevel);
           if (typeof outcome !== 'string') set(outcome.state);
           return outcome;
+        },
+        markDailyVerified: (dateKey) => {
+          const current = pickProgress(get());
+          const next = markDailyVerified(current, dateKey);
+          if (next !== current) set({ dailyHistory: next.dailyHistory });
         },
       };
     },
