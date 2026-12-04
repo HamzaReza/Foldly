@@ -4,8 +4,9 @@ Android-only paper-folding logic puzzle (Expo, React Native). Fold a gridded she
 creases, punch through every layer at once, and make the unfolded hole pattern match the target
 in as few punches as the level allows.
 
-Status: **Phase 1 (playable core)**. Home and the play screen only: no level select, album,
-daily, shop, themes, settings screen, Firebase, purchases or ads yet.
+Status: **Phase 2 (content and meta), in progress**. The shared data layer for chapters, album,
+daily puzzle, streak, gifts, skins and hole shapes is in place (see "Phase 2 contract"); the
+Phase 2 screens build on it. No shop, Firebase, purchases or ads yet.
 
 ## Setup
 
@@ -70,6 +71,111 @@ Functions get identical results.
   the system touch-feedback switch does not silence them; the in-game Vibration toggle decides.
 
 See `docs/DECISIONS.md` for every deviation from the spec.
+
+## i18n convention
+
+- English lives in the core `src/i18n/locales/en.json` (play screen, HUD, overlays) plus one file
+  per feature in `src/i18n/locales/en/<feature>.json`: `home`, `levels`, `album`, `daily`,
+  `themes`, `settings`. A feature file's keys land under its file name: `daily.json`'s
+  `"title"` is `t('daily.title')`. A feature may extend a namespace the core file already has
+  (`home.json` adds to `home.*`).
+- Each screen edits only its own feature file. A new feature file is added to the import list in
+  `src/i18n/locales/en/index.ts`.
+- `buildLocale` (`src/i18n/buildLocale.ts`) merges them and throws on any key defined twice, so
+  two screens can never overwrite each other's text (`__tests__/i18n/locales.test.ts` checks it).
+- Counted strings use i18next plural suffixes, always at least `_one` and `_other`, called with
+  `t('daily.streak', { count })`. Never build a plural from two strings in code.
+- Skin and hole-shape names: `themes.skins.<SkinId>`, `themes.shapes.<HoleShapeId>`.
+- Other languages mirror this layout (`locales/<lng>.json` + `locales/<lng>/<feature>.json` +
+  `locales/<lng>/index.ts`) and ship once listed in `LOCALES` in `src/i18n/index.ts`. The parity
+  test then checks each against English: same keys, the language's own plural categories, no
+  empty values, same placeholders.
+- Numbers interpolated into strings are formatted with `Intl.NumberFormat` automatically; numbers
+  shown outside `t` use `formatNumber(value, i18n.language)` (`src/i18n/numbers.ts`).
+- Hermes has no `Intl.PluralRules`; `src/i18n/pluralRules.ts` supplies it for the 13 languages.
+- RTL (Arabic): chrome uses `start`/`end` and mirrors direction-carrying icons; anything placed in
+  canvas coordinates sits in a `direction: 'ltr'` view. Switching to or from Arabic reloads the
+  app (`src/i18n/layoutDirection.ts`).
+
+## Phase 2 contract
+
+Shared data and logic for the Phase 2 screens. Screens read the stores through these selectors and
+change them only through these actions; all rules live in the pure functions (tested), never in a
+component.
+
+**Rules for selectors.** `useProgressStore(selectX)` with a selector that returns a primitive or a
+stored reference. Never select a freshly built object or array (Zustand 5 re-renders forever);
+select the raw fields and derive with the pure helpers inside `useMemo`. Pass `useToday()` to the
+`…For(today)` factories.
+
+**Today.** `src/utils/useToday.ts`: `useToday()` returns the local `YYYY-MM-DD` key and updates
+at midnight and on returning to the foreground. Pure date helpers in `src/utils/date.ts`:
+`localDateKey(now)`, `isDateKey`, `addDays`, `daysBetween`, `msUntilNextLocalMidnight`.
+
+**Progress store** (`src/state/progressStore.ts`, model and pure functions in
+`src/state/progressModel.ts`, persisted v2):
+
+| Selector                                                                                                                   | Returns                                                 |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `selectLevel`                                                                                                              | next level to play                                      |
+| `selectCoins`, `selectHints`, `selectExtraPunches`                                                                         | balances                                                |
+| `selectStars`, `selectAlbum`, `selectAlbumRewards`                                                                         | stored records (best stars, cards, paid chapters)       |
+| `selectStarsFor(level)`, `selectHasCard(level)`, `selectChapterOpen(chapter)`                                              | one level / chapter                                     |
+| `selectStreakFor(today)`, `selectBestStreak`, `selectLastDailyDate`, `selectDailyHistory`, `selectDailyRecordFor(dateKey)` | daily and streak (shown streak is 0 after a missed day) |
+| `selectGiftClaimableFor(today)`, `selectGiftDayIndex`                                                                      | daily gift                                              |
+| `selectOwnedSkins`, `selectActiveSkin`, `selectOwnedShapes`, `selectActiveShape`, `selectIsVip`, `selectEntitlements`      | cosmetics                                               |
+| `selectTutorialDone`                                                                                                       | guided levels done                                      |
+
+| Action (on `useProgressStore.getState()`)                   | Does, in one atomic update                                                                                                           | Returns                                                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `recordWin({ level, stars, hard })`                         | best stars, album card, coins, completed-chapter album rewards, next level                                                           | `WinOutcome` (`coins`, `previousStars`, `albumRewards[]`)                                   |
+| `recordDailyWin({ dateKey, actions, stars })`               | first win of a date: history, streak, daily coins, day-7 chest; otherwise practice (no change)                                       | `DailyOutcome` (`scored`, `coins`, `streak`, `chest`)                                       |
+| `claimGift(today)`                                          | grants the gift of the current cycle day and moves the cycle on                                                                      | `GiftOutcome` (`reward`, `dayIndex`) or `null`                                              |
+| `unlockSkin(id)`, `unlockShape(id)`                         | spends coins and adds the item; refuses by itself                                                                                    | `{ ok: true, price }` or `{ ok: false, reason: 'owned' \| 'notForSale' \| 'insufficient' }` |
+| `setActiveSkin(id)`, `setActiveShape(id)`                   | selects a usable item                                                                                                                | `false` when not usable                                                                     |
+| `resetProgress(now)`                                        | Settings → Reset progress; keeps install data, entitlements, Starter Pack skin (also call `useGameStore.getState().clearSnapshot()`) | –                                                                                           |
+| `payHint()`, `payExtraPunch(used)`, `touchOpen`, `markSeen` | unchanged from Phase 1                                                                                                               |                                                                                             |
+
+**Settings store** (`src/state/settingsStore.ts`, v2): selectors `selectSound`, `selectVibration`,
+`selectHighContrast`, `selectReducedMotion`, `selectQuality`, `selectAutoQualityDowngraded`,
+`selectLanguage`; actions `setSound`, `setVibration`, `setHighContrast`, `setReducedMotion`,
+`setQuality`, `markAutoQualityDowngraded`, `setLanguage` (`'system'` or a language tag; the root
+layout re-runs `initI18n` when it changes).
+
+**Pure game meta** (no React, all tested):
+
+- `src/game/chapters.ts`: `LEVELS_PER_CHAPTER` (30), `BASE_CHAPTER_COUNT` (10), `chapterOf`,
+  `chapterFirstLevel`, `chapterLastLevel`, `chapterLevels`, `chapterSkin`, `visibleChapterCount(level)`,
+  `isLevelUnlocked(n, level)`, `isChapterOpen(c, level)`, `isAlbumChapterComplete`,
+  `albumChapterReward`, `pendingAlbumChapters`, `chapterSummary(chapter, progress)` (header data
+  for a level-select page or album section).
+- `src/game/dailySeed.ts`: `getDailyLevel(dateKey)` (cached `generateDailyLevel`),
+  `isDailyScorable`, `nextStreak`, `displayStreak`, `dailyStatus(history, today)` (`open`/`done`),
+  `chestCountdown(state, today)`, `chestFor(streak)`, `DailyRecord`.
+- `src/config/economy.ts`: `ECONOMY`, `winCoins`, `winReward`, `streakBonus`, `dailyCoins`,
+  `STREAK_CHEST`, `streakChest`, `daysToNextChest`, `giftReward(index)`, `nextGiftIndex`,
+  `GIFT_CYCLE_LENGTH`, `albumChapterCoins`, `coinUnlockCheck`, `Reward`.
+- `src/state/progressModel.ts`: the pure versions of every action above (`applyWin`,
+  `applyDailyWin`, `claimGift`, `canClaimGift`, `unlockSkin`, `unlockShape`, `activateSkin`,
+  `activateShape`, `grantAlbumRewards`, `grantReward`, `resetProgress`).
+
+**Cosmetics:**
+
+- `src/render/skins.ts`: `SKINS`, `SKIN_IDS` (display order), `SkinId`, `PaperSkin` (front, back,
+  backHatch, edge, crease, accent, background gradient, noise, foldShade, highContrast),
+  `skinCoinPrice`, `isSkinUsable(id, owned, vip)`, `resolveBoardSkin(active, owned, vip, highContrast)`.
+- `src/render/holeShapes.ts`: `HOLE_SHAPES`, `HOLE_SHAPE_IDS`, `HoleShapeId`, `holeShapeCoinPrice`,
+  `isHoleShapeUsable`, `resolveHoleShape`, `addHoleShape(builder, shape, cx, cy, rx, ry)` (a
+  worklet; for previews and album cards build a path with `Skia.PathBuilder.Make()`, as
+  `src/render/Minimap.tsx` does).
+- `src/render/useBoardTheme.ts`: `useBoardTheme()` → `{ skin, shape }` for the board (active
+  choices when usable, high contrast applied). The play screen already uses it.
+
+**Left to the screens.** The play screen and its saved game (`gameStore`, v1) still know only
+numbered levels: playing the daily (its level from `getDailyLevel`, `recordDailyWin` on the win,
+practice afterwards) and resuming it after a kill are part of the Daily screen's work; a new
+snapshot field needs a `GAME_VERSION` bump with a migration in `src/state/migrations.ts`. The win
+overlay does not show `WinOutcome.albumRewards` yet.
 
 ## Resolved versions
 
