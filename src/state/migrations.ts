@@ -6,20 +6,32 @@
  * Version history
  * - progress v1, settings v1, game v1: first release (Phase 1). Version 0 means "written before
  *   versioning", which is read field by field like any other input.
+ * - progress v2 (Phase 2): adds albumRewards, streak, bestStreak, lastDailyDate, dailyHistory,
+ *   giftDayIndex, lastGiftDate and entitlements. A v1 save has none of them, so each takes its
+ *   default; the v1 fields carry over unchanged. Chapter albums a v1 player already completed are
+ *   rewarded on their next win (`grantAlbumRewards` is idempotent).
+ * - settings v2 (Phase 2): adds highContrast (off).
+ * - game v2 (Phase 2): the numbered-level snapshot is unchanged; adds `daily` (the daily puzzle in
+ *   progress, kept apart so a daily never overwrites a level in progress), `lastPlayed` (which of
+ *   the two a cold start resumes) and `dailyReplays` (scored daily replays for the Phase 3
+ *   leaderboard and the share text). A v1 save keeps its snapshot, has no daily, last played
+ *   `level`, and no replays.
  */
 import { MAX_GRID } from '@shared/fold';
 import type { ReplayAction, Stars } from '@shared/fold';
 
 import type { GameSnapshot } from '@/game/controller';
+import { normaliseGiftIndex } from '@/config/economy';
+import type { DailyRecord } from '@/game/dailySeed';
 import { isHoleShapeId } from '@/render/holeShapes';
-import { isSkinId } from '@/render/skins';
+import { isSkinId, SKINS } from '@/render/skins';
+import { isDateKey } from '@/utils/date';
 
 import { createDefaultProgress, PROGRESS_VERSION, type ProgressState } from './progressModel';
 import { DEFAULT_SETTINGS, type SettingsState } from './settingsModel';
 
 type UnknownRecord = Record<string, unknown>;
 
-const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 /** A level log longer than this is not a real game (the counter would be absurd). */
 export const MAX_LOGGED_ACTIONS = 2000;
 
@@ -66,6 +78,31 @@ const albumRecord = (value: unknown): Record<number, true> => {
   return out;
 };
 
+const dateOrNull = (value: unknown): string | null => (isDateKey(value) ? value : null);
+
+/** Chapter numbers (positive integers), unique, ascending. */
+const chapterList = (value: unknown): number[] => {
+  if (!Array.isArray(value)) return [];
+  const out = new Set<number>();
+  for (const c of value) if (typeof c === 'number' && Number.isInteger(c) && c >= 1) out.add(c);
+  return [...out].sort((a, b) => a - b);
+};
+
+const dailyHistoryRecord = (value: unknown): Record<string, DailyRecord> => {
+  const input = asRecord(value);
+  const out: Record<string, DailyRecord> = {};
+  for (const key of Object.keys(input)) {
+    if (!isDateKey(key)) continue;
+    const entry = asRecord(input[key]);
+    const actions = entry.actions;
+    const stars = entry.stars;
+    if (typeof actions !== 'number' || !Number.isInteger(actions) || actions < 1) continue;
+    if (stars !== 1 && stars !== 2 && stars !== 3) continue;
+    out[key] = { actions, stars, verified: entry.verified === true };
+  }
+  return out;
+};
+
 const idList = (value: unknown, isKnown: (id: unknown) => boolean, required: string): string[] => {
   const out: string[] = [required];
   if (Array.isArray(value)) {
@@ -79,10 +116,11 @@ export function migrateProgress(persisted: unknown, _version: number, now: numbe
   const defaults = createDefaultProgress(now);
   const ownedSkins = idList(input.ownedSkins, isSkinId, defaults.activeSkin);
   const ownedShapes = idList(input.ownedShapes, isHoleShapeId, defaults.activeShape);
+  // A VIP skin is never in ownedSkins; it stays selected and the board falls back to Notebook
+  // while VIP is inactive (resolveBoardSkin).
   const activeSkin =
-    typeof input.activeSkin === 'string' &&
-    ownedSkins.includes(input.activeSkin) &&
-    isSkinId(input.activeSkin)
+    isSkinId(input.activeSkin) &&
+    (ownedSkins.includes(input.activeSkin) || SKINS[input.activeSkin].unlock.kind === 'vip')
       ? input.activeSkin
       : defaults.activeSkin;
   const activeShape =
@@ -91,25 +129,36 @@ export function migrateProgress(persisted: unknown, _version: number, now: numbe
     isHoleShapeId(input.activeShape)
       ? input.activeShape
       : defaults.activeShape;
+  const lastDailyDate = dateOrNull(input.lastDailyDate);
+  const streak = lastDailyDate === null ? 0 : count(input.streak, defaults.streak);
+  const entitlements = asRecord(input.entitlements);
   return {
     schemaVersion: PROGRESS_VERSION,
-    installDate:
-      typeof input.installDate === 'string' && DATE_KEY.test(input.installDate)
-        ? input.installDate
-        : defaults.installDate,
+    installDate: isDateKey(input.installDate) ? input.installDate : defaults.installDate,
     lastOpenAt: time(input.lastOpenAt, defaults.lastOpenAt),
     lastSeenAt: time(input.lastSeenAt, defaults.lastSeenAt),
     sessionCount: count(input.sessionCount, defaults.sessionCount),
     level: Math.max(1, count(input.level, defaults.level)),
     stars: starsRecord(input.stars),
     album: albumRecord(input.album),
+    albumRewards: chapterList(input.albumRewards),
     coins: count(input.coins, defaults.coins),
     hints: count(input.hints, defaults.hints),
     extraPunches: count(input.extraPunches, defaults.extraPunches),
+    streak,
+    bestStreak: Math.max(streak, count(input.bestStreak, defaults.bestStreak)),
+    lastDailyDate,
+    dailyHistory: dailyHistoryRecord(input.dailyHistory),
+    giftDayIndex: normaliseGiftIndex(count(input.giftDayIndex, defaults.giftDayIndex)),
+    lastGiftDate: dateOrNull(input.lastGiftDate),
     ownedSkins,
     activeSkin,
     ownedShapes,
     activeShape,
+    entitlements: {
+      noAds: bool(entitlements.noAds, defaults.entitlements.noAds),
+      vip: bool(entitlements.vip, defaults.entitlements.vip),
+    },
     tutorialDone: bool(input.tutorialDone, defaults.tutorialDone),
   };
 }
@@ -119,6 +168,7 @@ export function migrateSettings(persisted: unknown, _version: number): SettingsS
   return {
     sound: bool(input.sound, DEFAULT_SETTINGS.sound),
     vibration: bool(input.vibration, DEFAULT_SETTINGS.vibration),
+    highContrast: bool(input.highContrast, DEFAULT_SETTINGS.highContrast),
     reducedMotion: oneOf(
       input.reducedMotion,
       ['system', 'on', 'off'],
@@ -168,22 +218,81 @@ function replayEntry(value: unknown): ReplayAction | null {
 export function sanitizeSnapshot(value: unknown): GameSnapshot | null {
   if (!isRecord(value)) return null;
   const level = count(value.level, 0);
-  if (level < 1 || !Array.isArray(value.log) || value.log.length > MAX_LOGGED_ACTIONS) return null;
-  const log: ReplayAction[] = [];
-  for (const raw of value.log) {
-    const entry = replayEntry(raw);
-    if (entry === null) return null;
-    log.push(entry);
-  }
+  if (level < 1) return null;
+  const log = actionLog(value.log);
+  if (log === null) return null;
   const extraPunches = count(value.extraPunches, 0);
   const attemptExtraPunches = Math.min(count(value.attemptExtraPunches, 0), extraPunches);
   return { level, extraPunches, attemptExtraPunches, log };
 }
 
+/** The daily puzzle in progress: its date and the action log (no Extra Punches in the Daily). */
+export interface DailySnapshot {
+  dateKey: string;
+  log: ReplayAction[];
+}
+
+export type LastPlayed = 'level' | 'daily';
+
+/** Scored daily replays kept on the device (newest dates first to survive pruning). */
+export const DAILY_REPLAYS_KEPT = 7;
+
 export interface GamePersisted {
+  /** The numbered level in progress. */
   snapshot: GameSnapshot | null;
+  /** The daily puzzle in progress. */
+  daily: DailySnapshot | null;
+  /** Which of the two the player touched last (a cold start resumes it). */
+  lastPlayed: LastPlayed;
+  /** The scored attempt's action log per date (`['h']` marks a hint), newest `DAILY_REPLAYS_KEPT`. */
+  dailyReplays: Record<string, ReplayAction[]>;
+}
+
+/** A well-formed action log, or null (any bad entry or an absurd length rejects all of it). */
+function actionLog(value: unknown): ReplayAction[] | null {
+  if (!Array.isArray(value) || value.length > MAX_LOGGED_ACTIONS) return null;
+  const log: ReplayAction[] = [];
+  for (const raw of value) {
+    const entry = replayEntry(raw);
+    if (entry === null) return null;
+    log.push(entry);
+  }
+  return log;
+}
+
+export function sanitizeDailySnapshot(value: unknown): DailySnapshot | null {
+  if (!isRecord(value) || !isDateKey(value.dateKey)) return null;
+  const log = actionLog(value.log);
+  return log === null ? null : { dateKey: value.dateKey, log };
+}
+
+/** Keeps the newest `DAILY_REPLAYS_KEPT` dates. */
+export function pruneDailyReplays(
+  replays: Record<string, ReplayAction[]>,
+): Record<string, ReplayAction[]> {
+  const keys = Object.keys(replays).sort().slice(-DAILY_REPLAYS_KEPT);
+  const out: Record<string, ReplayAction[]> = {};
+  for (const key of keys) out[key] = replays[key]!;
+  return out;
+}
+
+function dailyReplaysRecord(value: unknown): Record<string, ReplayAction[]> {
+  const input = asRecord(value);
+  const out: Record<string, ReplayAction[]> = {};
+  for (const key of Object.keys(input)) {
+    if (!isDateKey(key)) continue;
+    const log = actionLog(input[key]);
+    if (log !== null && log.length > 0) out[key] = log;
+  }
+  return pruneDailyReplays(out);
 }
 
 export function migrateGame(persisted: unknown, _version: number): GamePersisted {
-  return { snapshot: sanitizeSnapshot(asRecord(persisted).snapshot) };
+  const input = asRecord(persisted);
+  return {
+    snapshot: sanitizeSnapshot(input.snapshot),
+    daily: sanitizeDailySnapshot(input.daily),
+    lastPlayed: oneOf(input.lastPlayed, ['level', 'daily'], 'level'),
+    dailyReplays: dailyReplaysRecord(input.dailyReplays),
+  };
 }

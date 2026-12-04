@@ -3,10 +3,14 @@ export type QualitySetting = 'auto' | 'high' | 'low';
 /** `'system'` follows the device language; anything else is a language tag. */
 export type LanguagePreference = 'system' | string;
 
-/** Spec §19 settings that Phase 1 uses (colour aids and the language picker arrive with Settings). */
+/**
+ * Spec §19 settings. Colour-blind shape cues (back hatch, X on wrong holes, outlined targets) are
+ * always on; `highContrast` adds stronger edges, creases and hatching on top.
+ */
 export interface SettingsState {
   sound: boolean;
   vibration: boolean;
+  highContrast: boolean;
   reducedMotion: ReducedMotionSetting;
   quality: QualitySetting;
   /**
@@ -17,11 +21,12 @@ export interface SettingsState {
   language: LanguagePreference;
 }
 
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 export const DEFAULT_SETTINGS: SettingsState = {
   sound: true,
   vibration: true,
+  highContrast: false,
   reducedMotion: 'system',
   quality: 'auto',
   autoQualityDowngraded: false,

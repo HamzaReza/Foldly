@@ -1,19 +1,43 @@
+/**
+ * The persisted player progress (spec §19). Actions wrap the pure functions in `progressModel.ts`,
+ * so every spend and its grant (unlocks, gifts, daily rewards) is one atomic `set`. Read it with
+ * the narrow selectors below; derive lists and summaries with the pure helpers in `useMemo`, never
+ * in a selector (a selector that builds a new object or array re-renders on every store change).
+ */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { STORAGE_KEYS } from '@/config/constants';
+import { isChapterOpen } from '@/game/chapters';
+import { displayStreak, type DailyRecord } from '@/game/dailySeed';
+import type { HoleShapeId } from '@/render/holeShapes';
+import type { SkinId } from '@/render/skins';
+import type { Stars } from '@shared/fold';
 
 import { migrateProgress } from './migrations';
 import {
+  activateShape,
+  activateSkin,
+  applyDailyWin,
   applyWin,
+  canClaimGift,
+  claimGift,
   createDefaultProgress,
   PROGRESS_VERSION,
+  resetProgress,
   spendExtraPunch,
   spendHint,
   touchOpen,
+  unlockShape,
+  unlockSkin,
+  type DailyOutcome,
+  type DailyWinInput,
+  type Entitlements,
   type ExtraPunchSpend,
+  type GiftOutcome,
   type ProgressState,
   type SpendOutcome,
+  type UnlockOutcome,
   type WinInput,
   type WinOutcome,
 } from './progressModel';
@@ -23,7 +47,20 @@ export interface ProgressActions {
   /** A new session started (cold launch). */
   touchOpen: (now: number) => void;
   markSeen: (now: number) => void;
+  /** Level win: stars, album card, coins, completed-album rewards and the next level. */
   recordWin: (win: WinInput) => WinOutcome;
+  /** Daily win: scored once per date (history, streak, coins, day-7 chest), else practice. */
+  recordDailyWin: (win: DailyWinInput) => DailyOutcome;
+  /** Claims today's gift; null (no change) when already claimed today. */
+  claimGift: (today: string) => GiftOutcome | null;
+  /** Buys a skin with coins; refuses owned, not-for-sale and unaffordable skins itself. */
+  unlockSkin: (id: SkinId) => UnlockOutcome;
+  unlockShape: (id: HoleShapeId) => UnlockOutcome;
+  /** Selects a usable skin; false (no change) otherwise. */
+  setActiveSkin: (id: SkinId) => boolean;
+  setActiveShape: (id: HoleShapeId) => boolean;
+  /** Settings → Reset progress (after the double confirmation). Keeps purchases. */
+  resetProgress: (now: number) => void;
   /** Pays for one hint; returns null (and changes nothing) when neither stock nor coins cover it. */
   payHint: () => SpendOutcome | null;
   payExtraPunch: (usedThisLevel: number) => ExtraPunchSpend;
@@ -40,38 +77,79 @@ const pickProgress = (s: ProgressState): ProgressState => ({
   level: s.level,
   stars: s.stars,
   album: s.album,
+  albumRewards: s.albumRewards,
   coins: s.coins,
   hints: s.hints,
   extraPunches: s.extraPunches,
+  streak: s.streak,
+  bestStreak: s.bestStreak,
+  lastDailyDate: s.lastDailyDate,
+  dailyHistory: s.dailyHistory,
+  giftDayIndex: s.giftDayIndex,
+  lastGiftDate: s.lastGiftDate,
   ownedSkins: s.ownedSkins,
   activeSkin: s.activeSkin,
   ownedShapes: s.ownedShapes,
   activeShape: s.activeShape,
+  entitlements: s.entitlements,
   tutorialDone: s.tutorialDone,
 });
 
 export const useProgressStore = create<ProgressStore>()(
   persist<ProgressStore, [], [], ProgressState>(
-    (set, get) => ({
-      ...createDefaultProgress(Date.now()),
-      touchOpen: (now) => set(touchOpen(pickProgress(get()), now)),
-      markSeen: (now) => set({ lastSeenAt: now }),
-      recordWin: (win) => {
-        const outcome = applyWin(pickProgress(get()), win);
+    (set, get) => {
+      /** Runs a pure update on the current state and stores its result. */
+      const apply = <R extends { state: ProgressState }>(
+        update: (state: ProgressState) => R,
+      ): R => {
+        const outcome = update(pickProgress(get()));
         set(outcome.state);
         return outcome;
-      },
-      payHint: () => {
-        const outcome = spendHint(pickProgress(get()));
-        if (outcome !== null) set(outcome.state);
-        return outcome;
-      },
-      payExtraPunch: (usedThisLevel) => {
-        const outcome = spendExtraPunch(pickProgress(get()), usedThisLevel);
-        if (typeof outcome !== 'string') set(outcome.state);
-        return outcome;
-      },
-    }),
+      };
+      return {
+        ...createDefaultProgress(Date.now()),
+        touchOpen: (now) => set(touchOpen(pickProgress(get()), now)),
+        markSeen: (now) => set({ lastSeenAt: now }),
+        recordWin: (win) => apply((s) => applyWin(s, win)),
+        recordDailyWin: (win) => apply((s) => applyDailyWin(s, win)),
+        claimGift: (today) => {
+          const outcome = claimGift(pickProgress(get()), today);
+          if (outcome !== null) set(outcome.state);
+          return outcome;
+        },
+        unlockSkin: (id) => {
+          const outcome = unlockSkin(pickProgress(get()), id);
+          if (outcome.ok) set(outcome.state);
+          return outcome;
+        },
+        unlockShape: (id) => {
+          const outcome = unlockShape(pickProgress(get()), id);
+          if (outcome.ok) set(outcome.state);
+          return outcome;
+        },
+        setActiveSkin: (id) => {
+          const next = activateSkin(pickProgress(get()), id);
+          if (next !== null) set(next);
+          return next !== null;
+        },
+        setActiveShape: (id) => {
+          const next = activateShape(pickProgress(get()), id);
+          if (next !== null) set(next);
+          return next !== null;
+        },
+        resetProgress: (now) => set(resetProgress(pickProgress(get()), now)),
+        payHint: () => {
+          const outcome = spendHint(pickProgress(get()));
+          if (outcome !== null) set(outcome.state);
+          return outcome;
+        },
+        payExtraPunch: (usedThisLevel) => {
+          const outcome = spendExtraPunch(pickProgress(get()), usedThisLevel);
+          if (typeof outcome !== 'string') set(outcome.state);
+          return outcome;
+        },
+      };
+    },
     {
       name: STORAGE_KEYS.progress,
       version: PROGRESS_VERSION,
@@ -85,3 +163,61 @@ export const useProgressStore = create<ProgressStore>()(
     },
   ),
 );
+
+/*
+ * Narrow selectors. Plain ones return a stored value (primitives, or the stored object/array
+ * itself, whose reference only changes when it changes). The `…For(x)` factories take an
+ * argument and return a primitive or a stored reference: `useProgressStore(selectStarsFor(n))`.
+ */
+export const selectLevel = (s: ProgressStore): number => s.level;
+export const selectCoins = (s: ProgressStore): number => s.coins;
+export const selectHints = (s: ProgressStore): number => s.hints;
+export const selectExtraPunches = (s: ProgressStore): number => s.extraPunches;
+export const selectStars = (s: ProgressStore): Readonly<Record<number, Stars>> => s.stars;
+export const selectAlbum = (s: ProgressStore): Readonly<Record<number, true>> => s.album;
+export const selectAlbumRewards = (s: ProgressStore): readonly number[] => s.albumRewards;
+export const selectBestStreak = (s: ProgressStore): number => s.bestStreak;
+export const selectLastDailyDate = (s: ProgressStore): string | null => s.lastDailyDate;
+export const selectDailyHistory = (s: ProgressStore): Readonly<Record<string, DailyRecord>> =>
+  s.dailyHistory;
+export const selectGiftDayIndex = (s: ProgressStore): number => s.giftDayIndex;
+export const selectOwnedSkins = (s: ProgressStore): readonly string[] => s.ownedSkins;
+export const selectActiveSkin = (s: ProgressStore): string => s.activeSkin;
+export const selectOwnedShapes = (s: ProgressStore): readonly string[] => s.ownedShapes;
+export const selectActiveShape = (s: ProgressStore): string => s.activeShape;
+export const selectEntitlements = (s: ProgressStore): Entitlements => s.entitlements;
+export const selectIsVip = (s: ProgressStore): boolean => s.entitlements.vip;
+export const selectTutorialDone = (s: ProgressStore): boolean => s.tutorialDone;
+
+/** Best stars on a level, or undefined when not solved. */
+export const selectStarsFor =
+  (level: number) =>
+  (s: ProgressStore): Stars | undefined =>
+    s.stars[level];
+
+export const selectHasCard =
+  (level: number) =>
+  (s: ProgressStore): boolean =>
+    s.album[level] === true;
+
+export const selectChapterOpen =
+  (chapter: number) =>
+  (s: ProgressStore): boolean =>
+    isChapterOpen(chapter, s.level);
+
+/** The streak to show today (0 once a day was missed). Pass `useToday()`. */
+export const selectStreakFor =
+  (today: string) =>
+  (s: ProgressStore): number =>
+    displayStreak(s, today);
+
+/** The scored daily of a date, or undefined (today's: done when defined). */
+export const selectDailyRecordFor =
+  (dateKey: string) =>
+  (s: ProgressStore): DailyRecord | undefined =>
+    s.dailyHistory[dateKey];
+
+export const selectGiftClaimableFor =
+  (today: string) =>
+  (s: ProgressStore): boolean =>
+    canClaimGift(s, today);

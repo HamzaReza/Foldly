@@ -17,6 +17,7 @@ import { createPersistStorage } from './storage';
 export interface SettingsActions {
   setSound: (sound: boolean) => void;
   setVibration: (vibration: boolean) => void;
+  setHighContrast: (highContrast: boolean) => void;
   setReducedMotion: (reducedMotion: ReducedMotionSetting) => void;
   /** An explicit choice; also clears the automatic downgrade so `auto` measures afresh. */
   setQuality: (quality: QualitySetting) => void;
@@ -30,6 +31,7 @@ export type SettingsStore = SettingsState & SettingsActions;
 const pickSettings = (state: SettingsState): SettingsState => ({
   sound: state.sound,
   vibration: state.vibration,
+  highContrast: state.highContrast,
   reducedMotion: state.reducedMotion,
   quality: state.quality,
   autoQualityDowngraded: state.autoQualityDowngraded,
@@ -42,6 +44,7 @@ export const useSettingsStore = create<SettingsStore>()(
       ...DEFAULT_SETTINGS,
       setSound: (sound) => set({ sound }),
       setVibration: (vibration) => set({ vibration }),
+      setHighContrast: (highContrast) => set({ highContrast }),
       setReducedMotion: (reducedMotion) => set({ reducedMotion }),
       setQuality: (quality) => set({ quality, autoQualityDowngraded: false }),
       markAutoQualityDowngraded: () => {
@@ -62,3 +65,12 @@ export const useSettingsStore = create<SettingsStore>()(
     },
   ),
 );
+
+/** Narrow selectors: each returns one stored value, so a component re-renders only for it. */
+export const selectSound = (s: SettingsStore): boolean => s.sound;
+export const selectVibration = (s: SettingsStore): boolean => s.vibration;
+export const selectHighContrast = (s: SettingsStore): boolean => s.highContrast;
+export const selectReducedMotion = (s: SettingsStore): ReducedMotionSetting => s.reducedMotion;
+export const selectQuality = (s: SettingsStore): QualitySetting => s.quality;
+export const selectAutoQualityDowngraded = (s: SettingsStore): boolean => s.autoQualityDowngraded;
+export const selectLanguage = (s: SettingsStore): LanguagePreference => s.language;

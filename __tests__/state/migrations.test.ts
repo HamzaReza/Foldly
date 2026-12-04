@@ -8,6 +8,7 @@ import {
 import { createDefaultProgress, PROGRESS_VERSION } from '../../src/state/progressModel';
 import {
   DEFAULT_SETTINGS,
+  SETTINGS_VERSION,
   effectiveQuality,
   effectiveReducedMotion,
 } from '../../src/state/settingsModel';
@@ -65,11 +66,111 @@ describe('progress migration', () => {
     expect([out.coins, out.hints, out.extraPunches]).toEqual([100, 2, 1]);
     expect(out.stars).toEqual({ 1: 3 });
     expect(out.album).toEqual({ 1: true });
-    expect(out.ownedSkins).toEqual(['notebook']);
+    expect(out.ownedSkins).toEqual(['notebook', 'kraft']);
     expect(out.activeSkin).toBe('notebook');
     expect(out.ownedShapes).toEqual(['circle']);
     expect(out.activeShape).toBe('circle');
     expect(out.tutorialDone).toBe(false);
+  });
+});
+
+describe('progress v1 → v2', () => {
+  /** Exactly what a Phase 1 build persisted (progress v1). */
+  const V1 = {
+    schemaVersion: 1,
+    installDate: '2026-11-20',
+    lastOpenAt: NOW - 3_600_000,
+    lastSeenAt: NOW - 3_500_000,
+    sessionCount: 14,
+    level: 37,
+    stars: { 1: 3, 2: 2, 36: 1 },
+    album: { 1: true, 2: true, 36: true },
+    coins: 412,
+    hints: 2,
+    extraPunches: 0,
+    ownedSkins: ['notebook'],
+    activeSkin: 'notebook',
+    ownedShapes: ['circle'],
+    activeShape: 'circle',
+    tutorialDone: true,
+  };
+
+  test('keeps every v1 field and adds the Phase 2 fields with their defaults', () => {
+    const out = migrateProgress(V1, 1, NOW);
+    expect(PROGRESS_VERSION).toBe(2);
+    expect(out).toEqual({
+      ...V1,
+      schemaVersion: 2,
+      albumRewards: [],
+      streak: 0,
+      bestStreak: 0,
+      lastDailyDate: null,
+      dailyHistory: {},
+      giftDayIndex: 0,
+      lastGiftDate: null,
+      entitlements: { noAds: false, vip: false },
+    });
+  });
+
+  test('a valid v2 state round-trips through JSON unchanged', () => {
+    const v2 = {
+      ...migrateProgress(V1, 1, NOW),
+      albumRewards: [1],
+      streak: 3,
+      bestStreak: 5,
+      lastDailyDate: '2026-12-03',
+      dailyHistory: { '2026-12-03': { actions: 7, stars: 3, verified: true } },
+      giftDayIndex: 4,
+      lastGiftDate: '2026-12-04',
+      ownedSkins: ['notebook', 'kraft', 'aurora'],
+      activeSkin: 'aurora',
+      ownedShapes: ['circle', 'heart'],
+      activeShape: 'heart',
+      entitlements: { noAds: true, vip: true },
+    };
+    expect(migrateProgress(JSON.parse(JSON.stringify(v2)), 2, NOW)).toEqual(v2);
+  });
+
+  test('bad Phase 2 fields fall back one by one', () => {
+    const out = migrateProgress(
+      {
+        ...V1,
+        albumRewards: [2, 2, 0, 'x', 1.5, 1],
+        streak: 4,
+        bestStreak: 2,
+        lastDailyDate: '2026-12-03',
+        dailyHistory: {
+          '2026-12-01': { actions: 9, stars: 2, verified: 'yes' },
+          '2026-12-02': { actions: 0, stars: 2 },
+          '2026-12-03': { actions: 5, stars: 4 },
+          yesterday: { actions: 5, stars: 1 },
+        },
+        giftDayIndex: 9,
+        lastGiftDate: '2026-13-01',
+        entitlements: { noAds: 1, vip: true },
+      },
+      2,
+      NOW,
+    );
+    expect(out.albumRewards).toEqual([1, 2]);
+    expect([out.streak, out.bestStreak]).toEqual([4, 4]);
+    expect(out.dailyHistory).toEqual({ '2026-12-01': { actions: 9, stars: 2, verified: false } });
+    expect(out.giftDayIndex).toBe(2);
+    expect(out.lastGiftDate).toBeNull();
+    expect(out.entitlements).toEqual({ noAds: false, vip: true });
+  });
+
+  test('a streak without a last daily date is dropped', () => {
+    expect(migrateProgress({ ...V1, streak: 6 }, 1, NOW).streak).toBe(0);
+  });
+
+  test('the VIP skin stays selected without being owned; unknown or unowned skins do not', () => {
+    expect(migrateProgress({ ...V1, activeSkin: 'gold' }, 2, NOW).activeSkin).toBe('gold');
+    expect(migrateProgress({ ...V1, activeSkin: 'kraft' }, 2, NOW).activeSkin).toBe('notebook');
+    expect(
+      migrateProgress({ ...V1, ownedShapes: ['circle', 'moon'], activeShape: 'moon' }, 2, NOW)
+        .ownedShapes,
+    ).toEqual(['circle']);
   });
 });
 
@@ -79,18 +180,32 @@ describe('settings migration', () => {
     const valid = {
       sound: false,
       vibration: false,
+      highContrast: true,
       reducedMotion: 'on',
       quality: 'low',
       autoQualityDowngraded: true,
       language: 'en',
     } as const;
-    expect(migrateSettings(valid, 1)).toEqual(valid);
+    expect(migrateSettings(valid, 2)).toEqual(valid);
     expect(
       migrateSettings(
         { sound: 'no', reducedMotion: 'sometimes', quality: 'ultra', language: '' },
         1,
       ),
     ).toEqual(DEFAULT_SETTINGS);
+  });
+
+  test('settings v1 → v2 adds high contrast (off) and keeps the rest', () => {
+    const v1 = {
+      sound: false,
+      vibration: true,
+      reducedMotion: 'off',
+      quality: 'high',
+      autoQualityDowngraded: false,
+      language: 'system',
+    };
+    expect(SETTINGS_VERSION).toBe(2);
+    expect(migrateSettings(v1, 1)).toEqual({ ...v1, highContrast: false });
   });
 
   test('effective quality and reduced motion', () => {
@@ -112,7 +227,12 @@ describe('game snapshot migration', () => {
       log: [['f', 0, 2, 1], ['p', 1, 0], ['u'], ['h']],
     };
     expect(sanitizeSnapshot(snapshot)).toEqual(snapshot);
-    expect(migrateGame({ snapshot }, 1)).toEqual({ snapshot });
+    expect(migrateGame({ snapshot }, 1)).toEqual({
+      snapshot,
+      daily: null,
+      lastPlayed: 'level',
+      dailyReplays: {},
+    });
   });
 
   test('a snapshot saved before attempt tracking counts no Extra Punch this attempt', () => {
@@ -139,7 +259,12 @@ describe('game snapshot migration', () => {
       },
     ];
     for (const value of bad) expect(sanitizeSnapshot(value)).toBeNull();
-    expect(migrateGame(undefined, 0)).toEqual({ snapshot: null });
+    expect(migrateGame(undefined, 0)).toEqual({
+      snapshot: null,
+      daily: null,
+      lastPlayed: 'level',
+      dailyReplays: {},
+    });
   });
 
   test('a bad extraPunches count becomes 0 (restore clamps it to the per-level maximum)', () => {
