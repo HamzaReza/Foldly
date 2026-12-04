@@ -1,0 +1,139 @@
+{
+  "common": {
+    "close": "Close",
+    "coins_one": "{{count}} coin",
+    "coins_other": "{{count}} coins"
+  },
+  "home": {
+    "title": "Foldly",
+    "tagline": "Fold, punch, unfold.",
+    "play": "Play",
+    "resume": "Resume",
+    "levelLabel": "Level {{level}}"
+  },
+  "hud": {
+    "pause": "Pause",
+    "level": "Level {{level}}",
+    "hard": "Hard level",
+    "coinBalance_one": "{{count}} coin",
+    "coinBalance_other": "{{count}} coins"
+  },
+  "minimap": {
+    "target": "Target",
+    "now": "Now",
+    "punches": "Punches {{used}}/{{cap}}",
+    "actions": "Actions {{count}}",
+    "actionsLimit": "Actions {{count}}/{{limit}}",
+    "pace_one": "On pace for {{count}} star",
+    "pace_other": "On pace for {{count}} stars",
+    "punchesA11y": "{{used}} of {{cap}} punches used",
+    "actionsA11y_one": "{{count}} action so far",
+    "actionsA11y_other": "{{count}} actions so far"
+  },
+  "toolbar": {
+    "fold": "Fold",
+    "punch": "Punch",
+    "foldA11y": "Fold mode: tap a crease, then an arrow",
+    "punchA11y": "Punch mode: tap a spot to punch through every layer"
+  },
+  "actions": {
+    "undo": "Undo",
+    "hint": "Hint",
+    "restart": "Restart",
+    "extraPunch": "+Punch",
+    "undoA11y": "Undo the last fold or punch",
+    "hintA11y_one": "Hint, {{count}} left",
+    "hintA11y_other": "Hint, {{count}} left",
+    "hintPriceA11y": "Hint for {{price}} coins",
+    "restartA11y": "Restart the level",
+    "extraPunchA11y_one": "Extra punch, {{count}} owned",
+    "extraPunchA11y_other": "Extra punch, {{count}} owned",
+    "extraPunchPriceA11y": "Extra punch for {{price}} coins",
+    "extraPunchLimit": "You can add up to {{count}} extra punches per level.",
+    "extraPunchAdded": "Punch cap raised to {{cap}}."
+  },
+  "fold": {
+    "right": "Fold the left part over to the right",
+    "left": "Fold the right part over to the left",
+    "down": "Fold the top part down",
+    "up": "Fold the bottom part up"
+  },
+  "a11y": {
+    "board": "Paper",
+    "creaseV": "Vertical crease {{k}}, between columns {{a}} and {{b}}",
+    "creaseH": "Horizontal crease {{k}}, between rows {{a}} and {{b}}",
+    "selected": "selected",
+    "cell_one": "Column {{x}}, row {{y}}, {{count}} layer",
+    "cell_other": "Column {{x}}, row {{y}}, {{count}} layers",
+    "cellHoled": "Column {{x}}, row {{y}}, already punched",
+    "targetTitle": "Target pattern",
+    "nowTitle": "Holes so far",
+    "rowHoles_one": "Row {{row}}: hole in column {{columns}}",
+    "rowHoles_other": "Row {{row}}: holes in columns {{columns}}",
+    "rowEmpty": "Row {{row}}: no holes",
+    "wrongHoles_one": "{{count}} hole outside the target",
+    "wrongHoles_other": "{{count}} holes outside the target",
+    "listSeparator": ", ",
+    "listLast": " and "
+  },
+  "pause": {
+    "title": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "home": "Home",
+    "sound": "Sound",
+    "vibration": "Vibration",
+    "reducedMotion": "Reduced motion",
+    "quality": "Performance",
+    "system": "System",
+    "on": "On",
+    "off": "Off",
+    "auto": "Auto",
+    "high": "High",
+    "low": "Low"
+  },
+  "win": {
+    "title": "Solved!",
+    "next": "Next level",
+    "replay": "Replay",
+    "home": "Home",
+    "actions_one": "{{count}} action",
+    "actions_other": "{{count}} actions",
+    "coins_one": "+{{count}} coin",
+    "coins_other": "+{{count}} coins",
+    "stars_one": "{{count}} of 3 stars",
+    "stars_other": "{{count}} of 3 stars"
+  },
+  "stuck": {
+    "noPunchesTitle": "No punches left",
+    "noPunchesBody": "Undo, Extra Punch, or Restart.",
+    "unsolvableTitle": "Can't be solved from here",
+    "unsolvableBody": "Undo, Extra Punch or Restart.",
+    "wrongHoleBody": "A hole is outside the pattern. Undo or Restart.",
+    "undo": "Undo",
+    "extraPunch": "Extra Punch",
+    "restart": "Restart"
+  },
+  "restart": {
+    "title": "Restart level?",
+    "body": "Hints used on this try are not refunded. Extra Punches you added stay.",
+    "confirm": "Start over",
+    "cancel": "Keep playing"
+  },
+  "hint": {
+    "searching": "Looking for a hint…",
+    "exhausted": "Can't be solved from here. Undo or restart.",
+    "capped": "No hint found."
+  },
+  "coins": {
+    "title": "Not enough coins",
+    "body": "{{item}} costs {{price}} coins. You have {{coins}}.",
+    "hint": "A hint",
+    "extraPunch": "An Extra Punch"
+  },
+  "tutorial": {
+    "fold": "Fold along the glowing crease.",
+    "punch": "Punch the glowing spot through every layer.",
+    "undo": "That won't work. Tap Undo."
+  }
+}

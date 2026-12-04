@@ -62,7 +62,10 @@
     "format": "prettier --write .",
     "calibrate": "tsx scripts/calibrate.ts",
     "gen:levels": "tsx scripts/generate-levels.ts",
-    "doctor": "npx expo-doctor"
+    "doctor": "npx expo-doctor",
+    "postinstall": "patch-package",
+    "gen:sounds": "node scripts/generate-sounds.mjs",
+    "export:android": "expo export --platform android"
   },
   "private": true
 }

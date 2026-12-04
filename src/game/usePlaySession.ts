@@ -1,0 +1,816 @@
+/**
+ * One level of play (spec §11): owns the pure controller game, the input gate (queue length 1
+ * while an animation runs), the hint and stuck searches, and the win flow. Every committed action
+ * updates React state once, persists the debounced snapshot and starts one UI-thread animation;
+ * sounds start at the matching animation moment and haptics stay on the tap (spec §17).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { ECONOMY } from '@/config/economy';
+import { makeConfetti, MAX_CONFETTI } from '@/render/Confetti';
+import {
+  BOARD_MODE_FOLD,
+  BOARD_MODE_PUNCH,
+  useBoardAnimator,
+  type GuideMark,
+} from '@/render/boardValues';
+import {
+  cellHit,
+  computePlayLayout,
+  creaseHit,
+  decodeCrease,
+  encodeCrease,
+  NO_CREASE,
+  type Insets,
+  type PlayLayout,
+} from '@/render/layout';
+import { buildFoldStep, buildGeometry, type Particle } from '@/render/scene';
+import {
+  FOLD_MS,
+  FOLD_SOUND_START_MS,
+  PARTICLE_MS,
+  punchTimeline,
+  scaled,
+  UNFOLD_STEP_MS,
+  WIN_HOLD_MS,
+} from '@/render/timings';
+import { playSound } from '@/services/audio';
+import { hapticCrease, hapticError, hapticFold, hapticPunch, hapticWin } from '@/services/haptics';
+import { useGameStore } from '@/state/gameStore';
+import { useProgressStore } from '@/state/progressStore';
+import {
+  createState,
+  foldState,
+  type FoldAction,
+  type GameAction,
+  type Level,
+  type Side,
+  type Stars,
+} from '@shared/fold';
+
+import {
+  addExtraPunch,
+  canAddExtraPunch,
+  createGame,
+  currentStars,
+  foldsOnBoard,
+  fold,
+  InputGate,
+  punch,
+  punchRefusal,
+  quickStuckReason,
+  recordHint,
+  restart,
+  restoreGame,
+  snapshotOf,
+  undo,
+  usedPowerUp,
+  actionCount,
+  type Game,
+  type GameInput,
+  type StuckReason,
+} from './controller';
+import {
+  hintFromResult,
+  repeatHint,
+  startSlicedSearch,
+  type ShownHint,
+  type SlicedSearch,
+} from './hints';
+import { getLevel, prefetchLevel } from './levels';
+import {
+  modeFor,
+  preselectedCrease,
+  tutorialView,
+  type PlayMode,
+  type TutorialView,
+} from './playView';
+import { isTutorialLevel, type TutorialCaption } from './tutorial';
+
+export type { PlayMode } from './playView';
+
+export type { StuckReason } from './controller';
+
+export interface StuckState {
+  kind: 'stuck';
+  reason: StuckReason;
+}
+
+export type PlayOverlay =
+  | { kind: 'none' }
+  | { kind: 'pause' }
+  | StuckState
+  | {
+      kind: 'coins';
+      item: 'hint' | 'extraPunch';
+      price: number;
+      /** The stuck overlay it was opened from; closing the coins dialog returns to it. */
+      back: StuckState | null;
+    }
+  | { kind: 'win'; stars: Stars; coins: number; actions: number }
+  /** Restart after a hint or Extra Punch in this attempt; Cancel returns to `back`. */
+  | { kind: 'confirmRestart'; back: PlayOverlay };
+
+export type ToastKey =
+  | 'hint.searching'
+  | 'hint.exhausted'
+  | 'hint.capped'
+  | 'actions.extraPunchLimit'
+  | 'actions.extraPunchAdded';
+
+export interface Toast {
+  id: number;
+  key: ToastKey;
+  params?: Record<string, number>;
+}
+
+export interface PlaySessionOptions {
+  width: number;
+  height: number;
+  insets: Insets;
+  reducedMotion: boolean;
+  high: boolean;
+  /** The level to open (resumes its snapshot when one matches). */
+  initialLevel: number;
+}
+
+const PARTICLES_HIGH = 8;
+const PARTICLES_LOW = 5;
+
+const holesOf = (g: Game): number[] => Array.from(g.state.holed);
+
+function particlesFor(count: number, cell: number, seed: number): Particle[] {
+  const out: Particle[] = [];
+  let s = seed >>> 0;
+  const rand = (): number => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * (i + rand() * 0.6)) / count;
+    const speed = cell * (0.35 + 0.35 * rand());
+    out.push({
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed * 0.6,
+      radius: Math.max(1.5, cell * (0.06 + 0.03 * rand())),
+    });
+  }
+  return out;
+}
+
+interface OpeningState {
+  game: Game;
+  view: TutorialView;
+  mode: PlayMode;
+  /** Level 1 pre-selects the correct crease (spec §11). */
+  selected: number;
+}
+
+function openingState(levelNumber: number, resume: boolean): OpeningState {
+  const level = getLevel(levelNumber);
+  const snapshot = useGameStore.getState().snapshot;
+  const restored = resume && snapshot !== null ? restoreGame(levelNumber, level, snapshot) : null;
+  const game = restored ?? createGame(levelNumber, level);
+  const view = tutorialView(game);
+  return {
+    game,
+    view,
+    mode: modeFor(game, view) ?? 'fold',
+    selected: preselectedCrease(game, view),
+  };
+}
+
+export function usePlaySession(options: PlaySessionOptions) {
+  const { width, height, insets, reducedMotion, high, initialLevel } = options;
+  const animator = useBoardAnimator();
+  const [gate] = useState(() => new InputGate());
+  const [opening] = useState(() => openingState(initialLevel, true));
+  const epoch = useRef(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const searches = useRef<SlicedSearch[]>([]);
+  /** The last paid hint and the board it was for (states are immutable, so identity is exact). */
+  const lastHint = useRef<ShownHint | null>(null);
+
+  const [game, setGame] = useState<Game>(opening.game);
+  const gameRef = useRef(game);
+  const [mode, setModeState] = useState<PlayMode>(opening.mode);
+  const [selected, setSelectedState] = useState(opening.selected);
+  const [guide, setGuideState] = useState<GuideMark | null>(opening.view.guide);
+  const [caption, setCaption] = useState<TutorialCaption | null>(opening.view.caption);
+  const [overlay, setOverlay] = useState<PlayOverlay>({ kind: 'none' });
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [hintBusy, setHintBusy] = useState(false);
+
+  const optionsRef = useRef({ width, height, insets, reducedMotion, high });
+  useEffect(() => {
+    optionsRef.current = { width, height, insets, reducedMotion, high };
+  }, [width, height, insets, reducedMotion, high]);
+
+  const layoutFor = useCallback(
+    (level: Level): PlayLayout =>
+      computePlayLayout(
+        optionsRef.current.width,
+        optionsRef.current.height,
+        optionsRef.current.insets,
+        level.w,
+        level.h,
+      ),
+    [],
+  );
+  const layout = useMemo(
+    () => computePlayLayout(width, height, insets, game.level.w, game.level.h),
+    [width, height, insets, game.level.w, game.level.h],
+  );
+  const layoutRef = useRef(layout);
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
+
+  const later = useCallback((ms: number, run: () => void) => {
+    timers.current.push(setTimeout(run, ms));
+  }, []);
+
+  /** Stops timers, searches and animations of the previous action or level. */
+  const cancelPending = useCallback(() => {
+    epoch.current += 1;
+    for (const t of timers.current) clearTimeout(t);
+    timers.current = [];
+    for (const s of searches.current) s.cancel();
+    searches.current = [];
+    setHintBusy(false);
+  }, []);
+
+  const showToast = useCallback((key: ToastKey, params?: Record<string, number>) => {
+    setToast((prev) => ({ id: (prev?.id ?? 0) + 1, key, params }));
+  }, []);
+
+  const setSelected = useCallback(
+    (code: number) => {
+      setSelectedState(code);
+      animator.setSelected(code);
+    },
+    [animator],
+  );
+
+  const setGuide = useCallback(
+    (mark: GuideMark | null) => {
+      setGuideState(mark);
+      animator.setGuide(mark);
+    },
+    [animator],
+  );
+
+  const setMode = useCallback(
+    (next: PlayMode) => {
+      setModeState(next);
+      animator.setMode(next === 'fold' ? BOARD_MODE_FOLD : BOARD_MODE_PUNCH);
+    },
+    [animator],
+  );
+
+  /** Guided levels always show the guide for the next solver action; others clear it. */
+  const applyView = useCallback(
+    (view: TutorialView) => {
+      setCaption(view.caption);
+      setGuide(view.guide);
+    },
+    [setGuide],
+  );
+
+  const commit = useCallback((next: Game) => {
+    gameRef.current = next;
+    setGame(next);
+    if (next.won) useGameStore.getState().clearSnapshot();
+    else useGameStore.getState().saveSnapshot(snapshotOf(next));
+  }, []);
+
+  /** Refreshes the guide and caption, and moves the toolbar to the mode the next step needs. */
+  const afterAction = useCallback(
+    (g: Game) => {
+      const view = tutorialView(g);
+      applyView(view);
+      const next = modeFor(g, view);
+      if (next !== null) setMode(next);
+    },
+    [applyView, setMode],
+  );
+
+  /** Shows a game on the board: the resting stack plus the guide and selection. */
+  const presentGame = useCallback(
+    (g: Game, nextLayout: PlayLayout) => {
+      layoutRef.current = nextLayout;
+      animator.showStatic(buildGeometry(g.state, nextLayout), holesOf(g));
+    },
+    [animator],
+  );
+
+  const openLevel = useCallback(
+    (levelNumber: number, resume: boolean) => {
+      cancelPending();
+      gate.reset();
+      animator.cancelAll();
+      animator.setBusy(false);
+      const next = openingState(levelNumber, resume);
+      commit(next.game);
+      presentGame(next.game, layoutFor(next.game.level));
+      setOverlay({ kind: 'none' });
+      setMode(next.mode);
+      applyView(next.view);
+      setSelected(next.selected);
+    },
+    [
+      animator,
+      applyView,
+      cancelPending,
+      commit,
+      gate,
+      layoutFor,
+      presentGame,
+      setMode,
+      setSelected,
+    ],
+  );
+
+  // Mount: the opening state is already in React state; mirror it onto the board's shared values.
+  useEffect(() => {
+    presentGame(opening.game, layoutFor(opening.game.level));
+    animator.setGuide(opening.view.guide);
+    animator.setSelected(opening.selected);
+    animator.setMode(opening.mode === 'fold' ? BOARD_MODE_FOLD : BOARD_MODE_PUNCH);
+    if (!opening.game.won) useGameStore.getState().saveSnapshot(snapshotOf(opening.game));
+    return cancelPending;
+  }, [animator, cancelPending, layoutFor, opening, presentGame]);
+
+  // The window or insets changed (portrait-locked, so rarely): redraw the resting stack.
+  useEffect(() => {
+    if (gate.isBusy) return;
+    const g = gameRef.current;
+    animator.showStatic(buildGeometry(g.state, layout), holesOf(g));
+  }, [layout, animator, gate]);
+
+  const processRef = useRef<(input: GameInput) => void>(() => undefined);
+
+  const submit = useCallback(
+    (input: GameInput) => {
+      const now = gate.submit(input);
+      if (now !== null) processRef.current(now);
+    },
+    [gate],
+  );
+
+  const endAnimation = useCallback(() => {
+    animator.setBusy(false);
+    const next = gate.finish();
+    if (next !== null) processRef.current(next);
+  }, [animator, gate]);
+
+  const beginAnimation = useCallback(() => {
+    gate.start();
+    animator.setBusy(true);
+  }, [animator, gate]);
+
+  /** Background proof after a punch: shows the stuck overlay only when exhausted (never guesses). */
+  const checkStuck = useCallback((g: Game) => {
+    if (g.won) return;
+    const quick = quickStuckReason(g);
+    if (quick !== null) {
+      setOverlay({ kind: 'stuck', reason: quick });
+      return;
+    }
+    const token = epoch.current;
+    const search = startSlicedSearch(g);
+    searches.current.push(search);
+    search.promise.then((result) => {
+      if (result === null || token !== epoch.current) return;
+      if (result.status === 'exhausted') setOverlay({ kind: 'stuck', reason: 'unsolvable' });
+    });
+  }, []);
+
+  const doFold = useCallback(
+    (action: FoldAction) => {
+      const g = gameRef.current;
+      const next = fold(g, action);
+      if (next === null) {
+        hapticError();
+        playSound('error');
+        return;
+      }
+      cancelPending();
+      const token = epoch.current;
+      const { reducedMotion: reduced } = optionsRef.current;
+      const currentLayout = layoutRef.current;
+      hapticFold();
+      later(scaled(FOLD_SOUND_START_MS, reduced), () => playSound('fold'));
+      setSelected(NO_CREASE);
+      commit(next);
+      afterAction(next);
+      beginAnimation();
+      const step = buildFoldStep(g.state, action, next.state, currentLayout);
+      animator
+        .playFolds([step], holesOf(next), {
+          fade: reduced,
+          reverse: false,
+          stepMs: scaled(FOLD_MS, reduced),
+        })
+        .then(() => {
+          if (token !== epoch.current) return;
+          animator.showStatic(step.to, holesOf(next));
+          endAnimation();
+        });
+    },
+    [
+      afterAction,
+      animator,
+      beginAnimation,
+      cancelPending,
+      commit,
+      endAnimation,
+      later,
+      setSelected,
+    ],
+  );
+
+  const startWin = useCallback(
+    (g: Game) => {
+      const token = epoch.current;
+      const { reducedMotion: reduced } = optionsRef.current;
+      const currentLayout = layoutRef.current;
+      const stars = currentStars(g);
+      const outcome = useProgressStore
+        .getState()
+        .recordWin({ level: g.levelNumber, stars, hard: g.level.hard });
+      hapticWin();
+      setGuide(null);
+      setCaption(null);
+      prefetchLevel(g.levelNumber + 1);
+      const holes = holesOf(g);
+      const steps = foldsOnBoard(g).map((f) =>
+        buildFoldStep(f.before, f.action, foldState(f.before, f.action), currentLayout),
+      );
+      const stepMs = scaled(UNFOLD_STEP_MS, reduced);
+      steps.forEach((_, i) => later(i * stepMs, () => playSound('unfold')));
+      const reveal =
+        steps.length > 0
+          ? animator.playFolds(steps, holes, { fade: reduced, reverse: true, stepMs })
+          : Promise.resolve(true);
+      reveal
+        .then(() => {
+          if (token !== epoch.current) return false;
+          const flat = buildGeometry(createState(g.level.w, g.level.h), currentLayout);
+          animator.showStatic(flat, holes);
+          playSound('win');
+          // The revealed pattern stays up for WIN_HOLD_MS before the overlay covers it, with
+          // confetti popping from behind the sheet (none in reduced motion: a plain hold).
+          if (reduced) {
+            return new Promise<boolean>((resolve) => later(WIN_HOLD_MS, () => resolve(true)));
+          }
+          const count = optionsRef.current.high ? MAX_CONFETTI : MAX_CONFETTI / 2;
+          const sheet = {
+            x: flat.ox,
+            y: flat.oy,
+            width: flat.w * flat.c,
+            height: flat.h * flat.c,
+          };
+          return animator.playConfetti(
+            makeConfetti(count, sheet, WIN_HOLD_MS, g.levelNumber),
+            WIN_HOLD_MS,
+          );
+        })
+        .then(() => {
+          if (token !== epoch.current) return;
+          setOverlay({ kind: 'win', stars, coins: outcome.coins, actions: actionCount(g) });
+        });
+    },
+    [animator, later, setGuide],
+  );
+
+  const doPunch = useCallback(
+    (x: number, y: number) => {
+      const g = gameRef.current;
+      const refusal = punchRefusal(g, x, y);
+      if (refusal === 'won') return;
+      if (refusal !== null) {
+        animator.shakeCell(x, y);
+        hapticError();
+        playSound('error');
+        if (refusal === 'cap') {
+          setOverlay({ kind: 'stuck', reason: quickStuckReason(g) ?? 'noPunches' });
+        }
+        return;
+      }
+      const outcome = punch(g, x, y);
+      if (outcome === null) return;
+      cancelPending();
+      const token = epoch.current;
+      const { reducedMotion: reduced, high: hi } = optionsRef.current;
+      const currentLayout = layoutRef.current;
+      const timeline = punchTimeline(reduced);
+      const geo = buildGeometry(g.state, currentLayout);
+      const c = currentLayout.cell;
+      const particles = reduced
+        ? []
+        : particlesFor(
+            hi ? PARTICLES_HIGH : PARTICLES_LOW,
+            c,
+            outcome.game.punches * 97 + x * 13 + y,
+          );
+      commit(outcome.game);
+      afterAction(outcome.game);
+      beginAnimation();
+      later(timeline.contact, () => {
+        hapticPunch();
+        playSound('punch');
+        if (particles.length > 0) playSound('chips');
+      });
+      animator
+        .playPunch({
+          kind: 'punch',
+          geo,
+          before: holesOf(g),
+          after: holesOf(outcome.game),
+          cx: geo.ox + (x + 0.5) * c,
+          cy: geo.oy + (y + 0.5) * c,
+          contact: timeline.contact,
+          lift: timeline.lift,
+          end: timeline.end,
+          particleMs: scaled(PARTICLE_MS, reduced),
+          particles,
+        })
+        .then((finished) => {
+          if (token !== epoch.current || !finished) return;
+          if (outcome.game.won) {
+            startWin(outcome.game);
+            return;
+          }
+          endAnimation();
+          checkStuck(outcome.game);
+        });
+    },
+    [
+      afterAction,
+      animator,
+      beginAnimation,
+      cancelPending,
+      checkStuck,
+      commit,
+      endAnimation,
+      later,
+      startWin,
+    ],
+  );
+
+  const doUndo = useCallback(() => {
+    const g = gameRef.current;
+    const result = undo(g);
+    if (result === null) {
+      hapticError();
+      playSound('error');
+      return;
+    }
+    cancelPending();
+    const token = epoch.current;
+    const { reducedMotion: reduced } = optionsRef.current;
+    const currentLayout = layoutRef.current;
+    playSound('undo');
+    setSelected(NO_CREASE);
+    setOverlay((o) => (o.kind === 'stuck' ? { kind: 'none' } : o));
+    commit(result.game);
+    afterAction(result.game);
+    const { undone } = result;
+    if (undone.action.t !== 'fold') {
+      animator.showStatic(buildGeometry(result.game.state, currentLayout), holesOf(result.game));
+      return;
+    }
+    beginAnimation();
+    const step = buildFoldStep(undone.before, undone.action, g.state, currentLayout);
+    animator
+      .playFolds([step], holesOf(result.game), {
+        fade: reduced,
+        reverse: true,
+        stepMs: scaled(FOLD_MS, reduced),
+      })
+      .then(() => {
+        if (token !== epoch.current) return;
+        animator.showStatic(step.from, holesOf(result.game));
+        endAnimation();
+      });
+  }, [afterAction, animator, beginAnimation, cancelPending, commit, endAnimation, setSelected]);
+
+  /** Shows a hinted action: the toolbar mode, the crease selection and the guide. */
+  const showHint = useCallback(
+    (action: GameAction) => {
+      playSound('tap');
+      if (action.t === 'fold') {
+        const code = encodeCrease({ axis: action.axis, k: action.k });
+        setMode('fold');
+        setSelected(code);
+        setGuide({ kind: 'fold', crease: code, side: action.side });
+      } else {
+        setMode('punch');
+        setGuide({ kind: 'punch', x: action.x, y: action.y });
+      }
+    },
+    [setGuide, setMode, setSelected],
+  );
+
+  const doHint = useCallback(() => {
+    const g = gameRef.current;
+    if (g.won) return;
+    // Same board as the last paid hint (nothing changed, or Undo came back to it): show that
+    // hint again for free instead of charging twice for the same answer.
+    const repeat = repeatHint(lastHint.current, g);
+    if (repeat !== null) {
+      showHint(repeat);
+      return;
+    }
+    const progress = useProgressStore.getState();
+    if (progress.hints === 0 && progress.coins < ECONOMY.hintCost) {
+      setOverlay({ kind: 'coins', item: 'hint', price: ECONOMY.hintCost, back: null });
+      return;
+    }
+    const token = epoch.current;
+    setHintBusy(true);
+    showToast('hint.searching');
+    const search = startSlicedSearch(g);
+    searches.current.push(search);
+    search.promise.then((result) => {
+      if (result === null || token !== epoch.current) return;
+      setHintBusy(false);
+      const hint = hintFromResult(result);
+      if (hint.kind !== 'action') {
+        showToast(hint.kind === 'exhausted' ? 'hint.exhausted' : 'hint.capped');
+        return;
+      }
+      // Charged only now that a hint was found.
+      if (useProgressStore.getState().payHint() === null) {
+        setOverlay({ kind: 'coins', item: 'hint', price: ECONOMY.hintCost, back: null });
+        return;
+      }
+      setToast(null);
+      const next = recordHint(gameRef.current);
+      commit(next);
+      lastHint.current = { state: next.state, action: hint.action };
+      showHint(hint.action);
+    });
+  }, [commit, showHint, showToast]);
+
+  const selectCrease = useCallback(
+    (code: number) => {
+      setSelected(code);
+      hapticCrease();
+      playSound('crease');
+    },
+    [setSelected],
+  );
+
+  const handleTap = useCallback(
+    (x: number, y: number) => {
+      const g = gameRef.current;
+      const currentLayout = layoutRef.current;
+      if (g.won) return;
+      if (mode === 'fold') {
+        const crease = creaseHit(currentLayout, g.state.w, g.state.h, x, y);
+        if (crease !== null) selectCrease(encodeCrease(crease));
+        return;
+      }
+      const cell = cellHit(currentLayout, g.state.w, g.state.h, x, y);
+      if (cell !== null) doPunch(cell.x, cell.y);
+    },
+    [doPunch, mode, selectCrease],
+  );
+
+  useEffect(() => {
+    processRef.current = (input: GameInput) => {
+      switch (input.kind) {
+        case 'fold':
+          doFold(input.action);
+          break;
+        case 'punch':
+          doPunch(input.x, input.y);
+          break;
+        case 'tap':
+          handleTap(input.x, input.y);
+          break;
+        case 'undo':
+          doUndo();
+          break;
+        case 'hint':
+          doHint();
+          break;
+      }
+    };
+  }, [doFold, doPunch, doUndo, doHint, handleTap]);
+
+  const foldSide = useCallback(
+    (side: Side) => {
+      const crease = decodeCrease(selected);
+      if (crease === null) return;
+      submit({ kind: 'fold', action: { t: 'fold', axis: crease.axis, k: crease.k, side } });
+    },
+    [selected, submit],
+  );
+
+  const onBoardTap = useCallback((x: number, y: number) => submit({ kind: 'tap', x, y }), [submit]);
+
+  const requestUndo = useCallback(() => submit({ kind: 'undo' }), [submit]);
+  const requestPunch = useCallback(
+    (x: number, y: number) => submit({ kind: 'punch', x, y }),
+    [submit],
+  );
+  const requestHint = useCallback(() => {
+    if (hintBusy) return;
+    submit({ kind: 'hint' });
+  }, [hintBusy, submit]);
+
+  const extraPunch = useCallback(() => {
+    const g = gameRef.current;
+    if (!canAddExtraPunch(g)) {
+      showToast('actions.extraPunchLimit', { count: ECONOMY.extraPunchesPerLevelMax });
+      return;
+    }
+    const paid = useProgressStore.getState().payExtraPunch(g.extraPunches);
+    if (paid === 'limit') {
+      showToast('actions.extraPunchLimit', { count: ECONOMY.extraPunchesPerLevelMax });
+      return;
+    }
+    if (paid === 'insufficient') {
+      setOverlay((o) => ({
+        kind: 'coins',
+        item: 'extraPunch',
+        price: ECONOMY.extraPunchCost,
+        back: o.kind === 'stuck' ? o : null,
+      }));
+      return;
+    }
+    const next = addExtraPunch(g);
+    if (next === null) return;
+    commit(next);
+    playSound('coin');
+    setOverlay((o) => (o.kind === 'stuck' ? { kind: 'none' } : o));
+    showToast('actions.extraPunchAdded', { cap: next.level.punchCap + next.extraPunches });
+  }, [commit, showToast]);
+
+  const restartLevel = useCallback(() => {
+    cancelPending();
+    gate.reset();
+    animator.cancelAll();
+    animator.setBusy(false);
+    const next = restart(gameRef.current);
+    commit(next);
+    animator.showStatic(buildGeometry(next.state, layoutRef.current), holesOf(next));
+    setOverlay({ kind: 'none' });
+    setMode('fold');
+    playSound('undo');
+    const view = tutorialView(next);
+    applyView(view);
+    setSelected(preselectedCrease(next, view));
+  }, [animator, applyView, cancelPending, commit, gate, setMode, setSelected]);
+
+  /** Restart, asking first when a hint or an Extra Punch was used in this attempt. */
+  const requestRestart = useCallback(() => {
+    if (!usedPowerUp(gameRef.current) || gameRef.current.won) {
+      restartLevel();
+      return;
+    }
+    playSound('tap');
+    setOverlay((o) => ({ kind: 'confirmRestart', back: o }));
+  }, [restartLevel]);
+
+  const changeMode = useCallback(
+    (next: PlayMode) => {
+      if (next === mode) return;
+      playSound('tap');
+      setMode(next);
+    },
+    [mode, setMode],
+  );
+
+  return {
+    game,
+    layout,
+    values: animator.values,
+    mode,
+    selected,
+    guide,
+    caption,
+    overlay,
+    toast,
+    hintBusy,
+    tutorial: isTutorialLevel(game.levelNumber),
+    setOverlay,
+    clearToast: () => setToast(null),
+    changeMode,
+    selectCrease,
+    onBoardTap,
+    foldSide,
+    requestUndo,
+    requestPunch,
+    requestHint,
+    extraPunch,
+    restartLevel,
+    requestRestart,
+    openLevel,
+  };
+}
+
+export type PlaySession = ReturnType<typeof usePlaySession>;
