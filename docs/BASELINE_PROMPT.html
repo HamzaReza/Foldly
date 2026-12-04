@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foldly: Baseline prompt: lessons from building Pourly</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #2f6fe4; --accent-soft: #e3ecfd; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.envgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.envrow label { display: block; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 3px; }
+.envrow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.envrow input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.envrow input:focus, .envrow input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.envrow input.bad { border-color: #e5484d; }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tag.secret { background: #fde2e2; color: #9b1c1c; }
+.theme-toggle { float: right; }
+
+.pidbox { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); }
+.pidbox label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.pidbox input { width: 100%; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pidbox input:focus, .pidbox input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.pidbox small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.pid { background: var(--warn-bg, #fff6e0); border-radius: 4px; padding: 0 3px; }
+.fill { background: var(--warn-bg, #fff6e0); border: 1px dashed var(--warn-border, #e9b949); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+
+.doc h1 { font-size: 28px; margin: 0 0 8px; }
+.doc h2 { font-size: 20px; margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.doc h3 { font-size: 16px; margin: 20px 0 8px; }
+.doc blockquote { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.doc blockquote p { margin: 4px 0; }
+.doc pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; position: relative; }
+.doc pre code { background: none; padding: 0; color: inherit; }
+.doc pre button.copy { position: absolute; top: 8px; right: 8px; }
+.doc table { display: block; overflow-x: auto; }
+.doc a { color: var(--accent); }
+.doc li.task { list-style: none; margin-left: -22px; }
+.doc li.task input { margin-right: 8px; width: 16px; height: 16px; accent-color: var(--ok); vertical-align: -2px; }
+.doc li.task.done > span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+.field { position: relative; background: var(--surface-2); border-radius: 8px; padding: 12px 80px 12px 14px; margin: 8px 0 16px; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+.field button.copy { position: absolute; top: 8px; right: 8px; }
+.count { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.count.ok { color: var(--ok); }
+.kw { display: inline-block; background: var(--accent-soft); color: var(--text); border-radius: 99px; padding: 2px 10px; margin: 3px; font-size: 13px; }
+.langs a { display: inline-block; margin: 3px 6px 3px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+<p class="langs" style="margin:0 0 8px;font-size:13px"><a href="foldly-setup-guide.html">Setup guide</a> · <a href="STORE_CHECKLIST.html">Store checklist</a> · <a href="FIREBASE_SETUP.html">Firebase</a> · <a href="revenuecat-setup.html">RevenueCat</a> · <a href="admob-setup.html">AdMob</a> · <a href="google-signin-setup.html">Google sign-in</a> · <a href="MANUAL_TEST_CHECKLIST.html">Test checklist</a> · <a href="DEVICE_NOTES.html">Device notes</a> · <a href="PRIVACY_POLICY.html">Privacy</a> · <a href="TERMS_OF_SERVICE.html">Terms</a> · <a href="BASELINE_PROMPT.html">Baseline</a> · <a href="../store-listing/README.md">Store listing</a></p>
+<div class="doc">
+<h1>Baseline prompt: lessons from building Pourly</h1>
+<p>Paste this into a new project <strong>together with</strong> your app spec. It lists everything that had to be fixed or changed in Pourly after the original spec was built, so the new app gets it right the first time. Where this file and the new spec disagree on a technical point, follow this file unless the spec explicitly says otherwise.</p>
+<p>Stack this applies to: Expo SDK 58 (React Native 0.88, New Architecture, Hermes), Android-only, EAS, yarn, Firebase (JS SDK, Hosting, Functions, Firestore), RevenueCat, AdMob with UMP consent, Skia + Reanimated.</p>
+<hr />
+<h2>1. Working agreement</h2>
+<ul>
+<li>Use yarn 1.22.x only, and <code>npx expo install</code> for Expo packages. Never use pnpm or npm installs.</li>
+<li>Build in phases and stop after each one with a summary, the proposed tests and the commits. The owner reviews before the next phase starts.</li>
+<li>Write tests after the implementation (no TDD unless the owner says "yes"). Run them at checkpoints, not only at the end.</li>
+<li>Keep a decision log, <code>docs/DECISIONS.md</code>. Every deviation from the spec and every post-launch change gets a numbered row: topic, decision, source. Where they disagree, the log wins over the spec.</li>
+<li>Never commit or push without being asked, and never add AI attribution to commits or PRs.</li>
+<li>Before every Android <code>adb</code> input or screenshot, check that the foreground window is exactly <code>&lt;package&gt;/&lt;package&gt;.MainActivity</code>. A full-screen ad (<code>com.google.android.gms.ads.AdActivity</code>) runs under the same package, so a check on the package alone is not enough. If a wait times out, stop; never tap after a timeout. Never tap inside real ads, never make real purchases, never sign out or delete accounts.</li>
+</ul>
+<hr />
+<h2>2. Build and release setup</h2>
+<h3>EAS</h3>
+<ul>
+<li>Running <code>eas init</code> with a dynamic <code>app.config.ts</code> can't write the config. Add <code>owner</code> and <code>extra.eas.projectId</code> to <code>app.config.ts</code> by hand.</li>
+<li>Only build the <code>armeabi-v7a</code> and <code>arm64-v8a</code> ABIs. Set <code>ORG_GRADLE_PROJECT_reactNativeArchitectures=armeabi-v7a,arm64-v8a</code> in the <code>env</code> of <code>eas.json</code> (preview and production). x86 is emulator-only and doubles build memory.</li>
+<li><strong>EAS cloud builds ran out of memory</strong> ("Gradle daemon disappeared") with Skia, Reanimated and the native ad and billing SDKs. Build locally with <code>eas build --local</code> instead. A local build peaks at about 3.6 GB.</li>
+<li><strong>Local build working folder:</strong> the default <code>/var/folders/.../T</code> gets cleaned by macOS during a build, which deleted files mid-build. Always set <code>EAS_LOCAL_BUILD_WORKINGDIR=$HOME/.eas-build-local</code> and empty it before each build, because the local build plugin refuses a non-empty folder.</li>
+<li>One-word <code>package.json</code> scripts:
+  <code>json
+  "build":   "rm -rf $HOME/.eas-build-local &amp;&amp; EAS_LOCAL_BUILD_WORKINGDIR=$HOME/.eas-build-local eas build -p android --profile production --local --output dist/app.aab",
+  "preview": "rm -rf $HOME/.eas-build-local &amp;&amp; EAS_LOCAL_BUILD_WORKINGDIR=$HOME/.eas-build-local eas build -p android --profile preview --local --output dist/app-preview.apk",
+  "submit":  "eas submit -p android --profile production --path dist/app.aab",
+  "release": "yarn build &amp;&amp; yarn submit"</code></li>
+<li>Set <code>"appVersionSource": "remote"</code> and <code>"autoIncrement": true</code> on the production profile, so every upload gets a new versionCode.</li>
+<li>Never paste build logs publicly: they can contain the base64 keystore and its passwords.</li>
+</ul>
+<h3>R8 / ProGuard (release-only crashes)</h3>
+<ul>
+<li>With <code>enableMinifyInReleaseBuilds: true</code>, <strong>R8 removed WorkManager's Room-generated <code>WorkDatabase_Impl</code></strong>, which Room loads by reflection. The release app crashed on launch with "Failed to create an instance of androidx.work.impl.WorkDatabase". Debug builds never showed it. Add these from day one with <code>expo-build-properties</code>:
+  <code>js
+  extraProguardRules: [
+    '-keep class * extends androidx.room.RoomDatabase { &lt;init&gt;(); }',
+    '-keep class androidx.work.impl.WorkDatabase_Impl { *; }',
+    '-keep class androidx.work.impl.** { *; }',
+  ].join('\n'),</code></li>
+<li><strong>Test on a release-type build (<code>yarn preview</code>) before every upload.</strong> Debug builds don't shrink code, so a whole class of crashes never appears in them.</li>
+</ul>
+<h3>Debug vs preview builds</h3>
+<ul>
+<li>Use <code>yarn android</code> (<code>expo run:android</code>) for fast UI iteration. If port 8081 is already taken by another project, use another one (<code>--port 8082</code>) with <code>adb reverse tcp:8082 tcp:8082</code>.</li>
+<li>Use <code>yarn preview</code> to check release behaviour: R8, real ad SDK, performance and audio.</li>
+<li>Debug and preview are signed with different keys, so switching between them on a phone means uninstalling first, which wipes local data.</li>
+<li>Xiaomi/MIUI asks for an on-screen confirmation for every USB install (<code>INSTALL_FAILED_USER_RESTRICTED</code> if nobody taps it). Turn on "Install via USB" and "USB debugging (Security settings)".</li>
+</ul>
+<h3>Store assets</h3>
+<ul>
+<li>The Play feature graphic must be <strong>opaque 24-bit RGB</strong> (no alpha channel), or Play Console rejects it.</li>
+<li>Play has no plain <code>es</code> locale. Ship separate <code>es-419</code> and <code>es-ES</code> listings.</li>
+<li>Make all screenshots from one device size, with no status bar, and centre any dialogs.</li>
+</ul>
+<hr />
+<h2>3. Firebase</h2>
+<ul>
+<li><strong>Use the Firebase JS SDK</strong> (<code>firebase</code>) with <code>initializeAuth</code> + <code>getReactNativePersistence(AsyncStorage)</code>. There's no <code>google-services.json</code>; config comes from <code>EXPO_PUBLIC_FIREBASE_*</code> env vars. Firestore has no offline persistence on React Native, so the persisted Zustand store is the offline cache.</li>
+<li><strong>Google sign-in</strong> (<code>@react-native-google-signin/google-signin</code>, then <code>signInWithCredential</code>) requires:<ul>
+<li><strong>SHA-1 fingerprints</strong> registered on the Firebase Android app for the debug keystore, the EAS upload key <strong>and the Play App Signing key</strong>. Without the Play key, copies installed from Play fail with <code>DEVELOPER_ERROR</code> (code 10).</li>
+<li><code>EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID</code> = the <strong>Web</strong> client of the same project.</li>
+<li>OAuth consent screen with a <strong>support email</strong>, and either "In production" or the testers added as test users.</li>
+<li>Authorized domains: <code>&lt;project&gt;.firebaseapp.com</code> and <code>&lt;project&gt;.web.app</code>.</li>
+</ul>
+</li>
+<li><strong>Cloud Functions v2 (Node 22):</strong><ul>
+<li>On the very first deploy, "Failed to list functions" means the APIs were only just enabled. Retry.</li>
+<li>Set an Artifact Registry cleanup policy (<code>firebase functions:artifacts:setpolicy</code>), or the deploy warns and old images cost money.</li>
+<li>Keep secrets in Secret Manager (<code>defineSecret</code>), never in <code>functions/.env</code>.</li>
+<li>Functions deploy only their own folder, so copy shared code (for example a product table) into <code>functions/src</code> with a predeploy script.</li>
+</ul>
+</li>
+<li><strong>Webhook security:</strong> the RevenueCat webhook must check its authorization secret and return 401 otherwise. Account deletion must be an authenticated callable that uses only <code>request.auth.uid</code>; never offer delete-by-email.</li>
+<li>"Unknown trigger" next to an HTTP function in the console is only a display quirk.</li>
+<li><strong>Firestore rules:</strong> validate every field of the cloud save. To make documents identifiable in the console, store <code>email</code> in the user document, but <strong>only accept the account's own verified email</strong> (<code>data.email == request.auth.token.email</code>). Keep the UID as the document ID. Deploy rule changes <strong>before</strong> shipping a client that writes new fields.</li>
+<li>Run Firestore rules tests on the emulator. firebase-tools needs <strong>JDK 21+</strong> (<code>JAVA_HOME=…/jbr-21</code>).</li>
+<li>Hosting <code>public/</code>: privacy policy, terms, account deletion page, 404, and <code>app-ads.txt</code>. Add <code>.firebase/</code> to <code>.gitignore</code>.</li>
+</ul>
+<hr />
+<h2>4. Purchases (RevenueCat + Google Play)</h2>
+<ul>
+<li>In Play's one-time product model, each product needs a <strong>purchase option ID</strong>. Use <code>buy</code>.</li>
+<li>Consumable vs non-consumable is set <strong>in RevenueCat</strong>, not in Play. RevenueCat's <code>baseProductId</code> drops everything after <code>:</code>.</li>
+<li>The RevenueCat ↔ Play service account needs <strong>Pub/Sub Admin</strong> (Pub/Sub Editor isn't enough) for real-time notifications.</li>
+<li><strong>Fulfilment:</strong><ul>
+<li><strong>Signed-in players</strong> are fulfilled <strong>only by the server</strong>: the webhook writes <code>users/{uid}/grants/{transactionId}</code> and the app listens and applies.</li>
+<li><strong>Guests</strong> are fulfilled on the device.</li>
+<li>Both paths are deduplicated by the store transaction ID.</li>
+<li>A <code>TRANSFER</code> event never re-grants.</li>
+<li>Refunds write a negative grant, and balances never go below 0.</li>
+</ul>
+</li>
+<li>At sign-in, call <code>Purchases.logIn(uid)</code> so guest purchases move to the account.</li>
+<li><strong>What to explain to the owner:</strong> guests keep Remove Ads/VIP through "Restore purchases", but consumables (coins) bought as a guest are lost if the app is deleted before signing in. So show the sign-in prompt prominently.</li>
+<li><strong>Cloud merge:</strong><ul>
+<li>Highest level, best stars per level, and unions of themes, chapters and transactions.</li>
+<li>Balances: server value + local change since the last sync. Use the higher value when there's no baseline for that account; never sum.</li>
+<li>Never overwrite a save written by a newer schema version.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>5. Ads (AdMob + UMP)</h2>
+<ul>
+<li><strong>Load nothing ad-related before the first frame.</strong> Run UMP consent, then initialise the SDK, only once the player reaches the <strong>start of level 5</strong>; the ad-free first levels are intentional. Release builds without consent get no ads at all.</li>
+<li><strong>Interstitials only on Next after a win, and only when:</strong><ul>
+<li>the level just won is 6 or later</li>
+<li>at least 3 levels have been won since the last interstitial</li>
+<li>at least 2 minutes have passed since the last interstitial</li>
+<li>at least 1 minute has passed since a rewarded ad</li>
+<li>it's past the first 5 minutes of the first session</li>
+<li>the player doesn't own Remove Ads or VIP</li>
+<li>it's not the daily challenge or a skipped level</li>
+</ul>
+</li>
+</ul>
+<p>If no ad is loaded, skip it; never block the player.
+- <strong>Request configuration:</strong> max content rating <strong>PG</strong>, <code>tagForChildDirectedTreatment: false</code>, <code>tagForUnderAgeOfConsent: false</code>.
+- <strong>AdMob console:</strong>
+    - Blocking: Dating, Politics, Sexual content, Religion, Sexual &amp; reproductive health, Social casino, Drugs &amp; supplements, Get-rich-quick.
+    - GDPR message: Consent + Manage options + <strong>Do not consent</strong> turned on.
+    - Ad partners: keep the commonly used partners list.
+- <code>app-ads.txt</code> goes at the root of the Play listing's <strong>Website</strong> domain, which must match exactly.
+- <strong>Debug builds use mock ads; preview builds use Google's test IDs</strong>, set with <code>EXPO_PUBLIC_ADS_USE_TEST_IDS=true</code> and the sample app ID in the preview env. Only production builds use the real units.
+- <strong>Rewarded ads must not make the game trivial.</strong> Pourly first gave a free +Tube per level for an ad, which made levels too easy, and it was removed. Power-ups that change difficulty cost coins; ads are for coins, double coins, the daily gift ×2 and skipping a stuck level.
+- <strong>A full-screen ad is its own Android Activity:</strong> while it's up, React Native reports <code>AppState</code> = <code>background</code>. Never release or recreate resources on <code>background</code> that the game needs right after the ad (see audio). Pause around ads explicitly (<code>pauseAll</code>/<code>resumeAll</code>) and don't resume on an <code>active</code> event while an ad is still showing.</p>
+<hr />
+<h2>6. Audio: use <code>react-native-audio-api</code> from the start</h2>
+<p><strong>Don't use <code>expo-audio</code> (or expo-av) for game sound effects.</strong> On a Xiaomi test phone (Android 15):
+- <strong>Silent first play:</strong> each player is an ExoPlayer. A player sitting rewound and paused reported "playing" and ran its clock to the end, but never started its AudioTrack, so the first sound of every player was silent.
+- <strong>Lag:</strong> only a play from the ended state rebuilt the track, about 200 ms late.
+- <strong>Leak:</strong> <code>remove()</code> doesn't free the native player (only the shared object's <code>release()</code> does). Every recreate leaked AudioTracks until Android refused new ones ("AudioFlinger could not create track").
+- <strong>Ads made it worse:</strong> recreating players on every ad (because of the <code>background</code> event) silenced all sound after 2–3 ads.</p>
+<p><strong>Do this instead:</strong>
+- <code>react-native-audio-api</code> with one <code>AudioContext({ androidOutputProfile: 'media' })</code> per session.
+- Decode every WAV once (<code>ctx.decodeAudioData(require('…wav'))</code>).
+- <code>play</code> = new <code>AudioBufferSourceNode</code> → <code>destination</code> → <code>start()</code>. Overlap is free; no pools.
+- <strong>Suspend</strong> the context in the background and during ads, <strong>resume</strong> after; close it only on shutdown.
+- Plugin options: <code>iosBackgroundMode: false</code>, <code>androidForegroundService: false</code>, <code>androidPermissions: []</code>. Don't call <code>observeAudioInterruptions</code>, so it mixes with other apps.
+- <strong>Its decoder rejects very short WAVs</strong> (a 30 ms / 2.7 KB file failed). Pad every effect to at least 60 ms with trailing silence.</p>
+<p><strong>Sound design:</strong>
+- <strong>Level effects by loudness (RMS), not peak.</strong> Peak normalisation left a buzz about 13 dB louder than a pour. Generate WAVs with an RMS target per effect (about −16 dBFS, with error/tap about −18 to −19) and a peak ceiling of 0.9.
+- <strong>Sync sounds to the animation, not the tap.</strong> The pour sound starts when the stream starts (<code>POUR_STREAM_START_MS</code>, scaled by reduced motion), not when the tube starts moving. The haptic stays on the tap.
+- <strong>Phone modes:</strong> effects play on silent/vibrate at media volume and follow only the in-game Sound toggle. Haptics follow only the in-game Vibration toggle: patch <code>expo-haptics</code> to use <code>USAGE_MEDIA</code> (API 33+) / <code>USAGE_GAME</code> (API 26–32) so the system touch-feedback switch doesn't mute them.
+- <strong>How to check sound on a device without listening:</strong> on MIUI, logcat <code>AudioTrackImpl [audioTrackData]</code> prints a per-second count of non-silent ms for the app's stream; <code>dumpsys audio</code> shows the stream state. A human still has to listen for timing.</p>
+<hr />
+<h2>7. Rendering, input and performance</h2>
+<ul>
+<li>Draw the whole board in <strong>one full-screen Skia canvas</strong> (React Native views for HUD and overlays), and keep animations on the UI thread with Reanimated.</li>
+<li><strong>Don't pass dependency arrays to Reanimated hooks</strong> (<code>useDerivedValue</code>, <code>useAnimatedStyle</code>, …). They're ignored on native and warn on every launch.</li>
+<li><strong>Keep animated tubes inside the canvas bounds:</strong> clamp pour positions so a tube lifted near an edge never leaves the canvas.</li>
+<li><strong>Hit areas</strong> are each tube plus its lift headroom and shadow plus 12 dp of slop, not the full board height. Taps on empty space do nothing.</li>
+<li><strong>Make pour pacing comfortable.</strong> Final numbers after three rounds of device tuning:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POUR_TRAVEL_MS</code></td>
+<td>420 (<code>easeInOutSine</code>, not cubic)</td>
+</tr>
+<tr>
+<td><code>POUR_STREAM_START_MS</code></td>
+<td>470</td>
+</tr>
+<tr>
+<td><code>POUR_BASE_MS</code></td>
+<td>550</td>
+</tr>
+<tr>
+<td><code>POUR_SEGMENT_MS</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td><code>POUR_RETURN_MS</code></td>
+<td>420</td>
+</tr>
+</tbody>
+</table>
+<p>A 2-segment move takes about 1.37 s. Reduced motion multiplies everything by 0.4.
+- Keep an adaptive quality monitor (frame times) that lowers effects on slow phones and remembers it, plus a manual quality setting.
+- <strong>Android Back:</strong> every dialog and sheet registers its own Back handler while visible, so Back closes <strong>only the topmost popup</strong>, and Back in a game opens Pause.
+- <strong>Splash:</strong> hide the native splash once the first screen has laid out, with a ~1.5 s safety timeout. Start ads, purchases, auth and notifications in an idle callback after the first frame. Don't add a loading screen for audio; it wasn't the cause of missing sounds.
+- <strong>UI rules:</strong>
+    - inputs show focus with the border only (no glow or second outline)
+    - a dialog's submit button is a distinct verb, not a copy of its title
+    - font fallback to the system font for ru/ar/hi/ja/ko
+    - plural forms for every counted string in every locale, with a locale-parity test</p>
+<hr />
+<h2>8. Game design rules (water-sort; adapt for other genres)</h2>
+<ul>
+<li><strong>Stars must mean something:</strong><ul>
+<li><code>moves</code> counts every pour, <strong>plus one per undo</strong> (the undone pour stays counted) <strong>and one per hint</strong>; restart resets it.</li>
+<li>3★ ≤ <code>ceil(par × 1.3)</code>, 2★ ≤ <code>ceil(par × 1.8)</code>, else 1★, using integer math.</li>
+<li>The original 1.4/2.0 with undo refunding the pour gave 3★ on almost every level.</li>
+</ul>
+</li>
+<li><strong>Progression gates</strong> (if any) must only sell what's playable right now. Pourly sold "unlock chapter 3" while the player was still in chapter 2, but levels are played in order, so the purchase opened nothing. Only offer a coin unlock once the player has actually reached the gate; before that, show "After level N, you can also unlock it with coins", and have the unlock function itself refuse the purchase too, not only hide the button.</li>
+<li><strong>Hints:</strong> charge nothing when no move is found. If the solver <em>proves</em> the board is unsolvable (search exhausted, not capped), say "Can't be solved from here. Undo, add a tube or restart." instead of "No hint found".</li>
+<li><strong>Stuck detection</strong> = no legal pour except pointless ones (a single-colour tube into an empty tube). Full unsolvability detection after every pour is too expensive on a phone.</li>
+<li><strong>+Tube:</strong> at most 2 per level; owned stock, then VIP's free tube, then 40 coins, then the Shop. Restart keeps tubes already added. No ad option.</li>
+<li><strong>Shop power-up bundles, coins only</strong> (3 hints 60, 3 tubes 100, 3 undos 25): spend and grant in one atomic store update; confirm first. Inside the Shop, the "Not enough coins" dialog shows Close only, with no "Shop" button.</li>
+<li><strong>Levels:</strong> fixed for every player. Pre-generate 1–300 (validated by the solver, par = best found within a <strong>node</strong> budget, not a time budget, so par is identical on every device). Generate later levels deterministically from the level number. The daily challenge is seeded by date. Make every 10th level "hard".</li>
+<li><strong>VIP perks</strong> that cost nothing to run: a daily coin/hint bonus, a free +Tube per level, and cheaper chapter unlocks. No streak freeze.</li>
+</ul>
+<hr />
+<h2>9. Testing checklist before every store upload</h2>
+<ol>
+<li><code>yarn tsc --noEmit</code>, <code>yarn lint</code> (0 warnings) and <code>yarn jest --ci</code>, plus the functions tests and the Firestore rules tests (emulator, JDK 21).</li>
+<li><code>yarn preview</code>, install on a real (ideally Xiaomi/MIUI) phone, then:
+   - cold launch and play the first 3 levels
+   - check the first pours and first button sounds are audible
+   - reach level 5+ and watch a rewarded ad and an interstitial; sound must work right after each one
+   - Home key and back again
+   - Shop flows, with no real purchases
+   - Google sign-in, if it's a Play-installed copy</li>
+<li>Check logcat for <code>FATAL</code>, <code>AndroidRuntime</code>, <code>ReactNativeJS</code> errors, <code>AudioFlinger could not create track</code>, <code>E_READ_ASSET</code> and decode errors.</li>
+<li>Then <code>yarn release</code> and promote to the testing track in Play Console.</li>
+</ol>
+</div>
+</div>
+<script>
+function copyText(text, btn) {
+  var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fb(text); done(); }); } else { fb(text); done(); }
+}
+function fb(text) { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
+var root = document.documentElement, TK = 'foldly-docs-theme';
+try { var s = localStorage.getItem(TK); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var dark = root.getAttribute('data-theme') === 'dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  var n = dark ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem(TK, n); } catch (e) {}
+});
+document.querySelectorAll('pre').forEach(function (pre) {
+  var b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () { copyText(pre.querySelector('code') ? pre.querySelector('code').textContent : pre.textContent, b); });
+  pre.appendChild(b);
+});
+document.querySelectorAll('.field').forEach(function (f) {
+  var b = f.querySelector('button.copy'); if (!b) return;
+  b.addEventListener('click', function () { copyText(f.querySelector('.txt').textContent, b); });
+});
+</script>
+</body>
+</html>

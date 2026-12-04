@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foldly: Terms of Service</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #2f6fe4; --accent-soft: #e3ecfd; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.envgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.envrow label { display: block; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 3px; }
+.envrow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.envrow input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.envrow input:focus, .envrow input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.envrow input.bad { border-color: #e5484d; }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tag.secret { background: #fde2e2; color: #9b1c1c; }
+.theme-toggle { float: right; }
+
+.pidbox { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); }
+.pidbox label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.pidbox input { width: 100%; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pidbox input:focus, .pidbox input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.pidbox small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.pid { background: var(--warn-bg, #fff6e0); border-radius: 4px; padding: 0 3px; }
+.fill { background: var(--warn-bg, #fff6e0); border: 1px dashed var(--warn-border, #e9b949); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+
+.doc h1 { font-size: 28px; margin: 0 0 8px; }
+.doc h2 { font-size: 20px; margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.doc h3 { font-size: 16px; margin: 20px 0 8px; }
+.doc blockquote { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.doc blockquote p { margin: 4px 0; }
+.doc pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; position: relative; }
+.doc pre code { background: none; padding: 0; color: inherit; }
+.doc pre button.copy { position: absolute; top: 8px; right: 8px; }
+.doc table { display: block; overflow-x: auto; }
+.doc a { color: var(--accent); }
+.doc li.task { list-style: none; margin-left: -22px; }
+.doc li.task input { margin-right: 8px; width: 16px; height: 16px; accent-color: var(--ok); vertical-align: -2px; }
+.doc li.task.done > span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+.field { position: relative; background: var(--surface-2); border-radius: 8px; padding: 12px 80px 12px 14px; margin: 8px 0 16px; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+.field button.copy { position: absolute; top: 8px; right: 8px; }
+.count { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.count.ok { color: var(--ok); }
+.kw { display: inline-block; background: var(--accent-soft); color: var(--text); border-radius: 99px; padding: 2px 10px; margin: 3px; font-size: 13px; }
+.langs a { display: inline-block; margin: 3px 6px 3px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+<p class="langs" style="margin:0 0 8px;font-size:13px"><a href="foldly-setup-guide.html">Setup guide</a> · <a href="STORE_CHECKLIST.html">Store checklist</a> · <a href="FIREBASE_SETUP.html">Firebase</a> · <a href="revenuecat-setup.html">RevenueCat</a> · <a href="admob-setup.html">AdMob</a> · <a href="google-signin-setup.html">Google sign-in</a> · <a href="MANUAL_TEST_CHECKLIST.html">Test checklist</a> · <a href="DEVICE_NOTES.html">Device notes</a> · <a href="PRIVACY_POLICY.html">Privacy</a> · <a href="TERMS_OF_SERVICE.html">Terms</a> · <a href="BASELINE_PROMPT.html">Baseline</a> · <a href="../store-listing/README.md">Store listing</a></p>
+<div class="doc">
+<h1>Foldly: Terms of Service</h1>
+<blockquote>
+<p><strong>Draft written from the Foldly spec before the app exists; check it against the finished app and
+have a lawyer review it before launch.</strong> Not legal advice. The hosted copy is <code>public/terms.html</code>
+(served at <code>https://&lt;project-id&gt;.web.app/terms.html</code>); keep both in step.
+<strong>[FROM POURLY]</strong> developer name, contact email and governing law (Pakistan): confirm.</p>
+</blockquote>
+<p><strong>Effective date:</strong> <strong>[FILL IN on publication]</strong></p>
+<p>These Terms of Service ("Terms") are an agreement between you and <strong>Infratek Systems</strong> ("we",
+"us") about your use of the Android game <strong>Foldly: Paper Fold Puzzle</strong> ("Foldly", "the app") and
+its website. By installing or using Foldly you accept these Terms. If you do not agree, do not use
+the app.</p>
+<p>Our <a href="PRIVACY_POLICY.html">Privacy Policy</a> explains how we handle your information and forms part of
+these Terms.</p>
+<h2>1. Licence to use the app</h2>
+<p>We grant you a personal, limited, non-exclusive, non-transferable, revocable licence to download
+and use Foldly on Android devices you own or control, for your own non-commercial entertainment,
+in line with these Terms and the Google Play Terms of Service.</p>
+<p>You may not: copy, modify, distribute, sell or rent the app; reverse engineer, decompile or
+disassemble it except where the law expressly allows; remove proprietary notices; or use the app
+to build a competing product. All rights not expressly granted remain with us. The app, its
+levels, graphics, sounds and code are owned by Infratek Systems or its licensors.</p>
+<h2>2. Accounts</h2>
+<p>You can play as a guest. Signing in with Google is optional and lets your progress and purchases
+follow you across devices. You are responsible for keeping your Google account secure. You can
+delete your Foldly account at any time in the app (Settings → Account → Delete account and data)
+or on our website's delete-account page.</p>
+<h2>3. Virtual items and coins</h2>
+<p>Foldly contains virtual items: coins, hints, extra punches, paper skins, hole shapes and similar
+in-game content ("Virtual Items"), earned in play or bought with real money.</p>
+<ul>
+<li>Virtual Items are a <strong>limited licence to use in-game content</strong>, not property. They have <strong>no
+  real-world monetary value</strong>, cannot be exchanged for money or anything of value, and cannot be
+  sold, traded or transferred to another person or account.</li>
+<li>Purchases of Virtual Items are <strong>final and non-refundable</strong>, except where the law or the Google
+  Play refund policy requires otherwise. Refund requests go through Google Play.</li>
+<li>If a purchase is refunded or charged back, we may remove the corresponding Virtual Items from
+  your account.</li>
+<li>Consumable items (coins, hints, extra punches) cannot be restored by "Restore Purchases".
+  Non-consumable purchases (Remove Ads, the Starter Pack's Aurora skin) and subscriptions can be
+  restored with the same Google Play account.</li>
+<li>We may change, rebalance or discontinue Virtual Items, prices and game features. We will not
+  remove purchased non-consumable items while the app is available, except as allowed by these
+  Terms or the law.</li>
+<li>Virtual Items stored only on a device (guest play) are lost if you uninstall the app or clear its
+  data, including coins bought as a guest. Signing in keeps a cloud copy.</li>
+<li>Virtual Items are never wagered, and nothing in Foldly is a game of chance played for value.</li>
+</ul>
+<h2>4. Subscriptions (VIP)</h2>
+<p>VIP is an <strong>auto-renewing subscription</strong> sold through <strong>Google Play</strong> (weekly or monthly, as shown
+in the app with its price and billing period).</p>
+<ul>
+<li>Payment is charged to your Google Play account when you confirm the purchase.</li>
+<li>The subscription <strong>renews automatically</strong> at the end of each period at the then-current price
+  unless you cancel at least 24 hours before renewal (or as Google Play's rules state).</li>
+<li><strong>Cancel or manage</strong> your subscription at any time in Google Play (Play Store → Profile →
+  Payments and subscriptions → Subscriptions), or through Manage Subscription in the app's Shop or
+  Settings. Cancelling stops future renewals; access continues until the end of the
+  current paid period.</li>
+<li>Deleting the app or your Foldly account <strong>does not</strong> cancel a subscription.</li>
+<li>Refunds follow Google Play's refund policy and applicable law.</li>
+<li>VIP benefits are described in the app and may change; benefits that are part of a period you have
+  paid for will not be reduced during that period.</li>
+</ul>
+<h2>5. Advertising</h2>
+<p>Foldly is free to play and supported by ads served by Google AdMob, including optional rewarded
+ads (watched in exchange for an in-game reward) and occasional interstitial ads between levels.
+Rewards are given only when a rewarded ad is completed. Remove Ads removes interstitial ads;
+optional rewarded ads remain available. VIP members do not see interstitial ads. Ads are provided
+by third parties; we are not responsible for advertisers' products, services or websites.</p>
+<h2>6. Daily leaderboard</h2>
+<p>If you are signed in, your Daily puzzle score is submitted to a public leaderboard showing your
+first name and last initial, your region flag, your number of actions and your stars. Scores are
+verified by replaying your moves on our server; scores that fail verification are not shown. We may
+remove entries or exclude accounts from the leaderboard if we believe a score was obtained by
+cheating or tampering.</p>
+<h2>7. Acceptable use</h2>
+<p>You agree not to:</p>
+<ul>
+<li>cheat, exploit bugs, or use bots, solvers, modified clients or tools that alter the app, its data,
+  its leaderboard submissions or its communication with our servers;</li>
+<li>tamper with purchases, fraudulently obtain Virtual Items, or abuse refunds or chargebacks;</li>
+<li>interfere with, overload or attempt unauthorised access to our servers, other accounts or our
+  service providers;</li>
+<li>use the app in breach of any law or of these Terms.</li>
+</ul>
+<p>We may suspend or end your access to online features (sign-in, cloud save, the leaderboard, purchase delivery) if
+you break these Terms. You may stop using the app at any time.</p>
+<h2>8. Availability and changes to the app</h2>
+<p>We may update, change or stop offering the app or any feature, and updates may be required to keep
+using online features. The app is designed to work offline, but ads, purchases, sign-in, cloud save
+and the leaderboard need an internet connection.</p>
+<h2>9. Disclaimer</h2>
+<p>THE APP IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS
+OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. WE DO
+NOT WARRANT THAT THE APP WILL BE UNINTERRUPTED, ERROR-FREE OR THAT PROGRESS OR VIRTUAL ITEMS WILL
+NEVER BE LOST. Some jurisdictions do not allow these exclusions, so they may not apply to you.</p>
+<h2>10. Limitation of liability</h2>
+<p>TO THE MAXIMUM EXTENT PERMITTED BY LAW, INFRATEK SYSTEMS WILL NOT BE LIABLE FOR ANY INDIRECT,
+INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOSS OF DATA, PROGRESS, VIRTUAL
+ITEMS, PROFITS OR GOODWILL, ARISING FROM YOUR USE OF THE APP. OUR TOTAL LIABILITY FOR ANY CLAIM
+RELATING TO THE APP IS LIMITED TO THE AMOUNT YOU PAID US IN THE 12 MONTHS BEFORE THE CLAIM. Nothing
+in these Terms limits liability that cannot be limited by law, or your statutory consumer rights.</p>
+<h2>11. Governing law</h2>
+<p>These Terms are governed by the laws of <strong>Pakistan</strong>, without regard to conflict-of-law rules, and
+the courts of Pakistan have jurisdiction over disputes, except where the consumer-protection law
+of your country of residence gives you the right to bring proceedings or rely on mandatory rules
+there.</p>
+<h2>12. Changes to these Terms</h2>
+<p>We may update these Terms. We will change the effective date above and, for material changes, tell
+you in the app or on the store listing before they take effect. Continuing to use the app after
+changes take effect means you accept them.</p>
+<h2>13. Contact</h2>
+<p>Infratek Systems
+Email: <a href="mailto:rezahamza5@gmail.com">rezahamza5@gmail.com</a></p>
+</div>
+</div>
+<script>
+function copyText(text, btn) {
+  var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fb(text); done(); }); } else { fb(text); done(); }
+}
+function fb(text) { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
+var root = document.documentElement, TK = 'foldly-docs-theme';
+try { var s = localStorage.getItem(TK); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var dark = root.getAttribute('data-theme') === 'dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  var n = dark ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem(TK, n); } catch (e) {}
+});
+document.querySelectorAll('pre').forEach(function (pre) {
+  var b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () { copyText(pre.querySelector('code') ? pre.querySelector('code').textContent : pre.textContent, b); });
+  pre.appendChild(b);
+});
+document.querySelectorAll('.field').forEach(function (f) {
+  var b = f.querySelector('button.copy'); if (!b) return;
+  b.addEventListener('click', function () { copyText(f.querySelector('.txt').textContent, b); });
+});
+</script>
+</body>
+</html>

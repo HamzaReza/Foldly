@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foldly: Manual device test checklist</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #2f6fe4; --accent-soft: #e3ecfd; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.envgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.envrow label { display: block; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 3px; }
+.envrow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.envrow input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.envrow input:focus, .envrow input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.envrow input.bad { border-color: #e5484d; }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tag.secret { background: #fde2e2; color: #9b1c1c; }
+.theme-toggle { float: right; }
+
+.pidbox { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); }
+.pidbox label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.pidbox input { width: 100%; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pidbox input:focus, .pidbox input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.pidbox small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.pid { background: var(--warn-bg, #fff6e0); border-radius: 4px; padding: 0 3px; }
+.fill { background: var(--warn-bg, #fff6e0); border: 1px dashed var(--warn-border, #e9b949); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+
+.doc h1 { font-size: 28px; margin: 0 0 8px; }
+.doc h2 { font-size: 20px; margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.doc h3 { font-size: 16px; margin: 20px 0 8px; }
+.doc blockquote { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.doc blockquote p { margin: 4px 0; }
+.doc pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; position: relative; }
+.doc pre code { background: none; padding: 0; color: inherit; }
+.doc pre button.copy { position: absolute; top: 8px; right: 8px; }
+.doc table { display: block; overflow-x: auto; }
+.doc a { color: var(--accent); }
+.doc li.task { list-style: none; margin-left: -22px; }
+.doc li.task input { margin-right: 8px; width: 16px; height: 16px; accent-color: var(--ok); vertical-align: -2px; }
+.doc li.task.done > span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+.field { position: relative; background: var(--surface-2); border-radius: 8px; padding: 12px 80px 12px 14px; margin: 8px 0 16px; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+.field button.copy { position: absolute; top: 8px; right: 8px; }
+.count { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.count.ok { color: var(--ok); }
+.kw { display: inline-block; background: var(--accent-soft); color: var(--text); border-radius: 99px; padding: 2px 10px; margin: 3px; font-size: 13px; }
+.langs a { display: inline-block; margin: 3px 6px 3px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+<p class="langs" style="margin:0 0 8px;font-size:13px"><a href="foldly-setup-guide.html">Setup guide</a> · <a href="STORE_CHECKLIST.html">Store checklist</a> · <a href="FIREBASE_SETUP.html">Firebase</a> · <a href="revenuecat-setup.html">RevenueCat</a> · <a href="admob-setup.html">AdMob</a> · <a href="google-signin-setup.html">Google sign-in</a> · <a href="MANUAL_TEST_CHECKLIST.html">Test checklist</a> · <a href="DEVICE_NOTES.html">Device notes</a> · <a href="PRIVACY_POLICY.html">Privacy</a> · <a href="TERMS_OF_SERVICE.html">Terms</a> · <a href="BASELINE_PROMPT.html">Baseline</a> · <a href="../store-listing/README.md">Store listing</a></p><div class="progress"><div id="bar"></div></div><div class="progress-label" id="barLabel"></div>
+<div class="doc">
+<h1>Manual device test checklist</h1>
+<p>What the automated suites cannot prove (spec §0.7, §24): run this on real Android hardware before
+each store upload. Nothing here has been verified on a device yet; tick items only after measuring
+them. Record the device, Android version, build profile and app version for each run.</p>
+<p><strong>Before any device run, all of these are green:</strong></p>
+<pre><code class="language-sh">yarn tsc --noEmit &amp;&amp; yarn lint            # 0 warnings
+yarn jest --ci
+(cd functions &amp;&amp; yarn install --frozen-lockfile &amp;&amp; yarn build &amp;&amp; yarn test)
+yarn rules:test                           # Firestore emulator, JDK 21
+npx expo-doctor
+npx expo export --platform android
+npx expo prebuild --no-install --platform android --clean
+</code></pre>
+<p><strong>Builds</strong></p>
+<ul>
+<li><strong>Release-mode checks</strong> (R8, performance, ads, audio): <code>yarn preview</code> → <code>dist/foldly-preview.apk</code>
+  (Google test ad units). For real purchases and Google sign-in from Play, use a <code>yarn build</code> AAB on
+  the <strong>internal testing</strong> track, installed from Play by a license tester.</li>
+<li><strong>Dev-only tools</strong> (FPS overlay): <code>yarn android</code> (debug). If port 8081 is taken:
+  <code>--port 8082</code> plus <code>adb reverse tcp:8082 tcp:8082</code>.</li>
+<li>Debug and preview builds are signed with different keys: <strong>uninstall before switching</strong> (this
+  wipes local progress).</li>
+</ul>
+<p><strong>Devices</strong></p>
+<ul>
+<li class="task"><input type="checkbox"><span>Xiaomi/MIUI phone (the main test phone; see <code>docs/DEVICE_NOTES.html</code> for USB install settings)</span></li>
+<li class="task"><input type="checkbox"><span>Low/mid-range phone, Android 10–12, 3–4 GB RAM</span></li>
+<li class="task"><input type="checkbox"><span>Phone with Android 13+ (notification permission)</span></li>
+<li class="task"><input type="checkbox"><span>Small phone, <strong>360 dp</strong> wide (an 8×8 grid must still be usable)</span></li>
+<li class="task"><input type="checkbox"><span>10-inch tablet (and a 7-inch if available)</span></li>
+<li class="task"><input type="checkbox"><span>A foldable (or the Android Studio resizable/foldable emulator)</span></li>
+<li class="task"><input type="checkbox"><span>An emulator or device in an EEA test geography for consent</span></li>
+</ul>
+<p><strong>Device safety when driving the phone with adb:</strong> before every <code>adb input</code> or screenshot, check
+that the foreground window is exactly <code>com.foldly.paper.app/com.foldly.paper.app.MainActivity</code>. A
+full-screen ad (<code>com.google.android.gms.ads.AdActivity</code>) runs under the same package, so checking
+the package alone is not enough. Never tap inside real ads, never make real purchases.</p>
+<h2>1. First launch and core play (preview build)</h2>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>Cold start</strong> on a fresh install: first level playable within <strong>3 s</strong> of tapping the icon
+      (<code>adb shell am start -W</code> or a screen recording); no loading screen, no onboarding wall</span></li>
+<li class="task"><input type="checkbox"><span>Launcher icon (folded sheet with holes) under the launcher's mask; Android 13+ themed icon
+      shows the monochrome version; splash on the cream background, no white flash</span></li>
+<li class="task"><input type="checkbox"><span>Levels 1–5: the text-free guided hint (animated crease and arrows, then the punch target)
+      plus one short caption; level 1 pre-selects the correct crease</span></li>
+<li class="task"><input type="checkbox"><span><strong>First fold and first punch sounds are audible</strong> on the first try</span></li>
+<li class="task"><input type="checkbox"><span><strong>Fold mode</strong>: tapping near a crease selects the nearest one and highlights it; tapping
+      another changes it; the two arrow buttons (≥ 48 dp) appear at the crease ends and fold the
+      right side</span></li>
+<li class="task"><input type="checkbox"><span><strong>Crease selection on an 8×8 grid on a 360 dp phone</strong> works reliably (nearest crease, not a
+      tiny hit box)</span></li>
+<li class="task"><input type="checkbox"><span><strong>Punch mode</strong>: tapping a cell punches through every layer; tapping an unpunchable cell
+      shakes it; taps outside the paper do nothing</span></li>
+<li class="task"><input type="checkbox"><span>Input during an animation is queued (one tap) and applied when it ends; nothing glitches</span></li>
+<li class="task"><input type="checkbox"><span>Minimap: Target and Now; wrong holes are red <strong>with an X</strong>; missing target cells show an
+      outline; punches used/cap and the three star pips update</span></li>
+<li class="task"><input type="checkbox"><span>Win: unfold reveal in reverse fold order, confetti, stars animate, coins tick up; Next is
+      instant (next level prepared during the reveal)</span></li>
+<li class="task"><input type="checkbox"><span>Undo (counts as an action), Restart, Hint (animated highlight; "No hint found" or "Can't be
+      solved from here" charges nothing)</span></li>
+<li class="task"><input type="checkbox"><span><strong>Punch cap reached</strong> without a match: "No punches left — Undo, Extra Punch, or Restart";
+      Extra Punch uses stock, then VIP's free one, then 40 coins, max 2 per level</span></li>
+<li class="task"><input type="checkbox"><span>Hard level (every 10th): crown badge, 2× coins</span></li>
+<li class="task"><input type="checkbox"><span>Skip level is offered after 3 restarts or 2 minutes on one level (rewarded ad; 1 star, no
+      coins); never in the Daily</span></li>
+</ul>
+<h2>2. Performance (preview build, low/mid-range phone)</h2>
+<p>Measure with <code>adb shell dumpsys gfxinfo com.foldly.paper.app framestats</code> (reset before each
+scenario) or Android Studio's profiler. Target: steady 60 fps, no janky frames.</p>
+<ul>
+<li class="task"><input type="checkbox"><span>Fold animation on an 8×8 sheet with 4+ layers (flap lift, shading, shadow)</span></li>
+<li class="task"><input type="checkbox"><span>Punch animation with particles; rapid punches</span></li>
+<li class="task"><input type="checkbox"><span>Win reveal with several unfold steps and confetti</span></li>
+<li class="task"><input type="checkbox"><span>Hint on a level 151+ board: the sliced solver (≤ 2,000 nodes per slice) causes no visible
+      hitch</span></li>
+<li class="task"><input type="checkbox"><span>Adaptive quality: on a slow phone the noise texture, particles and shadows drop and the
+      choice is remembered; Settings → Performance mode High/Low override it</span></li>
+<li class="task"><input type="checkbox"><span>Memory over 20 minutes of play (<code>adb shell dumpsys meminfo com.foldly.paper.app</code> every
+      5 min): no steady growth</span></li>
+</ul>
+<h2>3. Lifecycle, connectivity, Back</h2>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>Kill and relaunch mid-level</strong>: the same level resumes with the same folds, holes and undo
+      history</span></li>
+<li class="task"><input type="checkbox"><span>Kill during the win reveal: stars, coins and the album card are kept</span></li>
+<li class="task"><input type="checkbox"><span>Home key and return; <strong>Android Back</strong> closes only the topmost dialog/sheet; Back in a level
+      opens Pause</span></li>
+<li class="task"><input type="checkbox"><span><strong>Airplane mode</strong> from a fresh install: the whole game works (levels, daily practice, album,
+      themes with coins, settings); Shop shows the store as unavailable; rewarded buttons show a
+      "no ad ready" toast; nothing hangs</span></li>
+<li class="task"><input type="checkbox"><span>Device clock moved backwards a day: no extra gift, free coins or daily reward</span></li>
+</ul>
+<h2>4. Audio and haptics (a human must listen)</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>Fold sound starts when the flap lifts (not on the tap); punch sound at contact; unfold and
+      star sounds follow the reveal</span></li>
+<li class="task"><input type="checkbox"><span>Sound plays with the phone on silent/vibrate at media volume and follows only the in-game
+      Sound toggle; mixes with music apps</span></li>
+<li class="task"><input type="checkbox"><span>Vibration works with the system touch-feedback switch off and follows only the in-game
+      Vibration toggle (the patched <code>expo-haptics</code>)</span></li>
+<li class="task"><input type="checkbox"><span><strong>Sound still works right after every ad</strong> (rewarded and interstitial), and after 5+ ads in
+      a row</span></li>
+<li class="task"><input type="checkbox"><span><code>logcat</code> shows no <code>AudioFlinger could not create track</code> or decode errors (see
+      <code>docs/DEVICE_NOTES.html</code> for checking audio without listening)</span></li>
+</ul>
+<h2>5. Ads (preview build, test units)</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>Before level 5: no AdMob request in logcat; no consent form</span></li>
+<li class="task"><input type="checkbox"><span>At the start of level 5: consent flow runs (outside the EEA: no form), then AdMob initializes</span></li>
+<li class="task"><input type="checkbox"><span><strong>Rewarded – earn</strong>, for each placement (Double coins, Daily gift ×2, Free coins, Skip
+      level): the reward is granted once, only on the earned-reward event</span></li>
+<li class="task"><input type="checkbox"><span><strong>Rewarded – close early</strong>: no reward, no crash</span></li>
+<li class="task"><input type="checkbox"><span>Free coins: 5-minute cooldown, max 5 a day</span></li>
+<li class="task"><input type="checkbox"><span><strong>Interstitial</strong>: only on Next after a win, never before level 6, at least 3 wins and
+      2 minutes apart, 1 minute after a rewarded ad, not in the first 5 minutes of the first
+      session, never after the Daily or a skipped level; never interrupts a fold or punch</span></li>
+<li class="task"><input type="checkbox"><span>Remove Ads or VIP: no interstitials; rewarded ads still offered</span></li>
+<li class="task"><input type="checkbox"><span><strong>UMP consent</strong> in an EEA test geography: the form shows; Consent, Manage options and Do
+      not consent all continue the game; Settings → "Ad privacy options" shows only when required</span></li>
+<li class="task"><input type="checkbox"><span>Production build: real ads serve (don't click them), no test-ad label</span></li>
+</ul>
+<h2>6. Purchases (internal track, license tester)</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>Shop prices are the store's localized <code>priceString</code>; VIP rows show price, period,
+      auto-renewal note and Terms/Privacy links</span></li>
+<li class="task"><input type="checkbox"><span>Buy <code>coins_500</code> as a guest: +500 coins once; then the sign-in prompt appears prominently</span></li>
+<li class="task"><input type="checkbox"><span>Cancel in the Play sheet: nothing granted; declined test card: error toast</span></li>
+<li class="task"><input type="checkbox"><span>Coin bundles (3 hints for 60, 3 extra punches for 100) ask for confirmation and spend/grant
+      in one step</span></li>
+<li class="task"><input type="checkbox"><span><strong>Remove Ads</strong>: interstitials stop; restore on reinstall brings it back</span></li>
+<li class="task"><input type="checkbox"><span><strong>Starter Pack</strong> after level 8 with its 72-hour countdown: 1,500 coins, 10 hints, 5 extra
+      punches and the Aurora skin, once; the banner disappears; ads are not removed</span></li>
+<li class="task"><input type="checkbox"><span><strong>VIP</strong> weekly then monthly: Gold skin, badge, free Extra Punch per level, daily +100 coins
+      and +3 hints, no interstitials; Manage Subscription opens Play; expiry removes the perks</span></li>
+<li class="task"><input type="checkbox"><span><strong>Restore</strong> on a reinstall: Remove Ads, VIP, Aurora return; consumables don't (the UI says
+      so)</span></li>
+<li class="task"><input type="checkbox"><span><strong>Signed in</strong>: buy <code>coins_1500</code> → the webhook grant arrives once
+      (<code>users/{uid}/grants/{orderId}</code> in Firestore, webhook log 200); grant id = Play order id</span></li>
+<li class="task"><input type="checkbox"><span>Refund a coin purchase in Play Console: signed in → negative grant, balance floored at 0</span></li>
+<li class="task"><input type="checkbox"><span>Guest purchase, then sign in: the purchase moves to the account (transfer), no duplicate
+      coins</span></li>
+<li class="task"><input type="checkbox"><span>Release build without the RevenueCat key: purchases disabled gracefully, no crash</span></li>
+</ul>
+<h2>7. Daily puzzle and leaderboard</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>Same daily level on two phones on the same local date</span></li>
+<li class="task"><input type="checkbox"><span>One scored attempt, then unscored practice; streak counts consecutive local days; day-7 chest</span></li>
+<li class="task"><input type="checkbox"><span>Signed in: after finishing, the entry appears (top 50, your rank, flag, "First L."); pull to
+      refresh is throttled to 30 s; the last board shows offline</span></li>
+<li class="task"><input type="checkbox"><span><strong>Tamper rejection</strong>: a modified replay (extra punch above the cap, wrong date, &gt; 60 actions)
+      is rejected by <code>submitDailyScore</code>; max 5 submissions a day</span></li>
+<li class="task"><input type="checkbox"><span>Share button: text shows date, stars, action count and an emoji line, never the folds</span></li>
+<li class="task"><input type="checkbox"><span>Guest: sign-in prompt on the Daily screen; no submission</span></li>
+</ul>
+<h2>8. Notifications</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>No permission prompt on launch; soft prompt after winning level 3; "Allow" → Android 13+
+      system dialog; dismissed → asked once more after level 15</span></li>
+<li class="task"><input type="checkbox"><span><code>daily_ready</code> 10:30, <code>gift_ready</code> 18:00, <code>streak_risk</code> 20:00 (streak ≥ 2): at most one a
+      day, none 22:00–08:00, localized in the app language; comeback after +1, +3, +7, +14 days
+      then stop</span></li>
+<li class="task"><input type="checkbox"><span>Small monochrome icon in the status bar (not a white square), accent color in the shade</span></li>
+<li class="task"><input type="checkbox"><span>Tapping opens Daily or Home via <code>foldly://</code>; no banners during play</span></li>
+<li class="task"><input type="checkbox"><span>Time-zone and DST change: reminders follow local wall-clock times</span></li>
+</ul>
+<h2>9. Sign-in and accounts</h2>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>Google sign-in on a Play-installed copy</strong> (Play App Signing SHA) and on the preview APK
+      (upload key SHA); a missing SHA shows a toast (DEVELOPER_ERROR 10), not a crash</span></li>
+<li class="task"><input type="checkbox"><span>Cancel the picker: silent; no Play services: its own toast; airplane mode: network toast</span></li>
+<li class="task"><input type="checkbox"><span>Home sign-in card after level 5 and after any guest purchase</span></li>
+<li class="task"><input type="checkbox"><span>Cloud save across two phones: highest level, best stars, album union, balances not summed</span></li>
+<li class="task"><input type="checkbox"><span>Sign out: local progress stays; Remove Ads/VIP leave until sign-in or restore</span></li>
+<li class="task"><input type="checkbox"><span><strong>Delete account</strong> in Settings (double confirm) and on <code>/delete-account.html</code>: Firestore data,
+      leaderboard entries and the Auth user are gone; the app continues as a guest</span></li>
+<li class="task"><input type="checkbox"><span>Build without Firebase config: "disabled" mode, no crash</span></li>
+</ul>
+<h2>10. Accessibility, languages, devices</h2>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>RTL Arabic</strong>: UI chrome mirrored; the paper board and minimap stay LTR; screen-reader fold
+      labels say left/right</span></li>
+<li class="task"><input type="checkbox"><span>All 13 languages: no truncated or overlapping text (long German/Russian on 360 dp), plurals
+      correct</span></li>
+<li class="task"><input type="checkbox"><span><strong>TalkBack</strong>: creases and cells have labels ("Vertical crease 2, between columns 2 and 3");
+      the target pattern is described in text</span></li>
+<li class="task"><input type="checkbox"><span><strong>High-contrast mode</strong> and color-blind cues: back side hatch, wrong holes with X, target
+      outlines; not color-only on any skin</span></li>
+<li class="task"><input type="checkbox"><span><strong>Reduced motion</strong> (system and in-app): shorter animations, no particles, cross-fade instead
+      of flap lift</span></li>
+<li class="task"><input type="checkbox"><span>Touch targets ≥ 44 dp everywhere; Android largest font and display size still fit</span></li>
+<li class="task"><input type="checkbox"><span><strong>Tablets</strong>: portrait lock, board centered and not stretched</span></li>
+<li class="task"><input type="checkbox"><span><strong>Foldable</strong>: fold/unfold the device mid-level: layout recomputes, state kept</span></li>
+</ul>
+<h2>11. Logs and soak</h2>
+<ul>
+<li class="task"><input type="checkbox"><span><code>adb logcat</code> during all of the above has <strong>no</strong> <code>FATAL</code>, <code>AndroidRuntime</code>, <code>ReactNativeJS</code>
+      errors, <code>AudioFlinger could not create track</code>, <code>E_READ_ASSET</code> or decode errors</span></li>
+<li class="task"><input type="checkbox"><span><strong>2-hour soak</strong> on the low/mid-range phone, release build, including ads: no crash or ANR,
+      frame rate at the end matches the start, sound still works, battery and temperature
+      reasonable</span></li>
+</ul>
+<p>Then <code>yarn release</code> and promote to the testing track in Play Console.</p>
+</div>
+</div>
+<script>
+function copyText(text, btn) {
+  var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fb(text); done(); }); } else { fb(text); done(); }
+}
+function fb(text) { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
+var root = document.documentElement, TK = 'foldly-docs-theme';
+try { var s = localStorage.getItem(TK); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var dark = root.getAttribute('data-theme') === 'dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  var n = dark ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem(TK, n); } catch (e) {}
+});
+document.querySelectorAll('pre').forEach(function (pre) {
+  var b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () { copyText(pre.querySelector('code') ? pre.querySelector('code').textContent : pre.textContent, b); });
+  pre.appendChild(b);
+});
+document.querySelectorAll('.field').forEach(function (f) {
+  var b = f.querySelector('button.copy'); if (!b) return;
+  b.addEventListener('click', function () { copyText(f.querySelector('.txt').textContent, b); });
+});
+
+(function () {
+  var KEY = 'foldly-doc-' + location.pathname.split('/').pop();
+  var st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  var boxes = document.querySelectorAll('li.task input');
+  var bar = document.getElementById('bar'), lbl = document.getElementById('barLabel');
+  function upd() { var n = 0; boxes.forEach(function (b) { if (b.checked) n++; b.closest('li').classList.toggle('done', b.checked); });
+    if (bar) { bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%'; lbl.textContent = n + ' of ' + boxes.length + ' items done'; } }
+  boxes.forEach(function (b, i) { b.checked = !!st[i]; b.addEventListener('change', function () { st[i] = b.checked; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} upd(); }); });
+  upd();
+})();
+</script>
+</body>
+</html>

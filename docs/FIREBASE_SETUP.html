@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foldly: Firebase setup</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #2f6fe4; --accent-soft: #e3ecfd; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.envgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.envrow label { display: block; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 3px; }
+.envrow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.envrow input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.envrow input:focus, .envrow input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.envrow input.bad { border-color: #e5484d; }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tag.secret { background: #fde2e2; color: #9b1c1c; }
+.theme-toggle { float: right; }
+
+.pidbox { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); }
+.pidbox label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.pidbox input { width: 100%; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pidbox input:focus, .pidbox input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.pidbox small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.pid { background: var(--warn-bg, #fff6e0); border-radius: 4px; padding: 0 3px; }
+.fill { background: var(--warn-bg, #fff6e0); border: 1px dashed var(--warn-border, #e9b949); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+
+.doc h1 { font-size: 28px; margin: 0 0 8px; }
+.doc h2 { font-size: 20px; margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.doc h3 { font-size: 16px; margin: 20px 0 8px; }
+.doc blockquote { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.doc blockquote p { margin: 4px 0; }
+.doc pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; position: relative; }
+.doc pre code { background: none; padding: 0; color: inherit; }
+.doc pre button.copy { position: absolute; top: 8px; right: 8px; }
+.doc table { display: block; overflow-x: auto; }
+.doc a { color: var(--accent); }
+.doc li.task { list-style: none; margin-left: -22px; }
+.doc li.task input { margin-right: 8px; width: 16px; height: 16px; accent-color: var(--ok); vertical-align: -2px; }
+.doc li.task.done > span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+.field { position: relative; background: var(--surface-2); border-radius: 8px; padding: 12px 80px 12px 14px; margin: 8px 0 16px; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+.field button.copy { position: absolute; top: 8px; right: 8px; }
+.count { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.count.ok { color: var(--ok); }
+.kw { display: inline-block; background: var(--accent-soft); color: var(--text); border-radius: 99px; padding: 2px 10px; margin: 3px; font-size: 13px; }
+.langs a { display: inline-block; margin: 3px 6px 3px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+<p class="langs" style="margin:0 0 8px;font-size:13px"><a href="foldly-setup-guide.html">Setup guide</a> · <a href="STORE_CHECKLIST.html">Store checklist</a> · <a href="FIREBASE_SETUP.html">Firebase</a> · <a href="revenuecat-setup.html">RevenueCat</a> · <a href="admob-setup.html">AdMob</a> · <a href="google-signin-setup.html">Google sign-in</a> · <a href="MANUAL_TEST_CHECKLIST.html">Test checklist</a> · <a href="DEVICE_NOTES.html">Device notes</a> · <a href="PRIVACY_POLICY.html">Privacy</a> · <a href="TERMS_OF_SERVICE.html">Terms</a> · <a href="BASELINE_PROMPT.html">Baseline</a> · <a href="../store-listing/README.md">Store listing</a></p>
+<div class="doc">
+<h1>Firebase setup</h1>
+<p>Foldly uses Firebase for optional Google sign-in, cloud save, the <strong>verified daily leaderboard</strong>,
+server-side purchase fulfillment, account deletion and a small Hosting site. The game works fully
+without any of it: a build without the Firebase config runs in a clearly logged <strong>disabled</strong> mode
+(guest only, no leaderboard submission, no crash).</p>
+<p>The app uses the <strong>Firebase JS SDK</strong> (not React Native Firebase), so there is <strong>no
+<code>google-services.json</code></strong>: the web config goes into <code>.env</code> as <code>EXPO_PUBLIC_FIREBASE_*</code>. Firestore
+has no offline persistence on React Native; the persisted Zustand store is the offline cache.</p>
+<blockquote>
+<p><strong>Fill-ins.</strong> <code>&lt;project-id&gt;</code> below is your Firebase project id <strong>[FILL IN]</strong> (Firebase assigns
+something like <code>foldly-1a2b3</code> when you name the project "Foldly"). Write it down; it is also the
+Hosting domain (<code>&lt;project-id&gt;.web.app</code>).</p>
+<p><strong>Billing: Cloud Functions require the Blaze (pay-as-you-go) plan.</strong> <code>revenuecatWebhook</code>,
+<code>submitDailyScore</code> and <code>deleteMyAccount</code> cannot be deployed on the free Spark plan. Blaze keeps
+the free-tier quotas, which a game of this size usually stays within, but a billing account is
+required. Set a budget alert in Google Cloud Billing.</p>
+</blockquote>
+<h2>1. Create the project</h2>
+<ol>
+<li>In the <a href="https://console.firebase.google.com/">Firebase console</a> create a project named
+   <code>Foldly</code>. Google Analytics is not needed (Foldly's analytics adapter is vendor-less).</li>
+<li><strong>Upgrade to Blaze</strong> (Project settings → Usage and billing). The billing account Pourly uses can
+   be reused <strong>[FROM POURLY]</strong>.</li>
+<li><strong>Firestore</strong>: Build → Firestore Database → Create database, production mode, location
+   <code>nam5 (us-central)</code> (the Functions run in <code>us-central1</code>). The location can't be changed later.</li>
+<li><strong>Authentication</strong>: Build → Authentication → Get started → Sign-in method → enable <strong>Google</strong>.
+   Set the public-facing name (<code>Foldly</code>) and the support email (without it Google returns error
+   12500).</li>
+</ol>
+<h2>2. Register the apps</h2>
+<h3>Android app</h3>
+<p>Project settings → Your apps → Add app → Android:</p>
+<ul>
+<li>Package name: <strong><code>com.foldly.paper.app</code></strong> (or your <code>ANDROID_PACKAGE</code>).</li>
+<li>Add <strong>every</strong> signing certificate's SHA-1 <strong>and</strong> SHA-256. All three are required; without the
+  Play key, copies installed from Google Play fail Google sign-in with <code>DEVELOPER_ERROR</code> (code 10):<ul>
+<li><strong>Debug keystore</strong> (local <code>yarn android</code> builds):
+<code>keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android</code>
+(the same debug key Pourly uses, so its SHA-1 is already known <strong>[FROM POURLY]</strong>)</li>
+<li><strong>EAS upload key</strong> (<code>yarn preview</code> APKs and <code>yarn build</code> AABs): <code>eas credentials -p android</code>
+→ the profile's keystore shows SHA-1 and SHA-256. EAS makes a <strong>new</strong> keystore for Foldly.</li>
+<li><strong>Play App Signing key</strong> (anything installed from Google Play): Play Console → Test and
+release → App integrity → App signing → "App signing key certificate". It exists only after
+the first AAB upload.</li>
+</ul>
+</li>
+<li>You do <strong>not</strong> need to download <code>google-services.json</code>.</li>
+</ul>
+<p>Adding the Android app with its SHA certificates makes Firebase create the Android OAuth clients
+that Google Sign-In checks behind the scenes. Fingerprint changes need no rebuild; allow a few
+minutes.</p>
+<h3>Web app (config and client id)</h3>
+<ol>
+<li>Project settings → Your apps → Add app → <strong>Web</strong> (name "Foldly web"; no Hosting checkbox
+   needed). Copy the <code>firebaseConfig</code> values into <code>.env</code>:</li>
+</ol>
+<p><code>EXPO_PUBLIC_FIREBASE_API_KEY=...
+   EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=&lt;project-id&gt;.firebaseapp.com
+   EXPO_PUBLIC_FIREBASE_PROJECT_ID=&lt;project-id&gt;
+   EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=&lt;project-id&gt;.firebasestorage.app
+   EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
+   EXPO_PUBLIC_FIREBASE_APP_ID=...</code></p>
+<ol start="2">
+<li>Authentication → Sign-in method → Google → <strong>Web SDK configuration</strong> → copy the <strong>Web client
+   ID</strong> into <code>EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID</code>. It must be the Web client <strong>of this same
+   project</strong> (also listed in Google Cloud console → APIs &amp; Services → Credentials as "Web client
+   (auto created by Google Service)"). The app passes it to <code>GoogleSignin.configure({ webClientId })</code>
+   so Google returns an ID token Firebase accepts.</li>
+</ol>
+<p>These values are public identifiers, not secrets; they are baked into the app at build time. Add
+them to <code>.env</code> and to the EAS environments (<code>docs/foldly-setup-guide.html</code> has an <code>.env</code> builder).</p>
+<h3>OAuth consent screen</h3>
+<p>Google Cloud console (project <code>&lt;project-id&gt;</code>) → <strong>Google Auth Platform</strong>:</p>
+<ul>
+<li><strong>Branding</strong>: app name <code>Foldly</code>, user support email, no logo for now (a logo can trigger Google
+  verification).</li>
+<li><strong>Authorized domains</strong>: <code>&lt;project-id&gt;.firebaseapp.com</code> and <code>&lt;project-id&gt;.web.app</code>; privacy policy
+  <code>https://&lt;project-id&gt;.web.app/privacy.html</code>, terms <code>https://&lt;project-id&gt;.web.app/terms.html</code>.</li>
+<li><strong>Audience</strong>: either <strong>Publish app</strong> ("In production"; only the basic <code>email</code>, <code>profile</code>,
+  <code>openid</code> scopes are used, so no verification is needed) or keep "Testing" and add every tester as
+  a test user. In "Testing", any account that isn't listed fails to sign in.</li>
+</ul>
+<p>Authentication → Settings → <strong>Authorized domains</strong> must list <code>&lt;project-id&gt;.firebaseapp.com</code> and
+<code>&lt;project-id&gt;.web.app</code> (Firebase adds both automatically when Hosting is set up; the web
+delete-account page signs in with Google).</p>
+<h2>3. Firebase CLI</h2>
+<p><code>firebase-tools</code> needs <strong>JDK 21+</strong> for the emulators (<code>JAVA_HOME</code> set to a JDK 21).</p>
+<pre><code class="language-sh">npm i -g firebase-tools        # or the repo's dev dependency: npx firebase ...
+firebase login                 # once, on your machine (already done for Pourly)
+cd ~/Desktop/Foldly
+firebase use --add             # pick &lt;project-id&gt;; writes .firebaserc
+</code></pre>
+<h2>4. Secrets and deploy</h2>
+<p>From the repository root, <strong>in this order: rules → functions → hosting</strong> (deploy rule changes
+before shipping a client that writes new fields):</p>
+<pre><code class="language-sh">cd functions &amp;&amp; yarn install &amp;&amp; cd ..
+echo &quot;Bearer $(openssl rand -hex 32)&quot;                      # make a secret; copy the whole line
+firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET   # paste it
+firebase deploy --only firestore                           # rules + the leaderboard index
+firebase deploy --only functions                           # predeploy runs sync-shared + build
+firebase deploy --only hosting                             # public/
+firebase functions:artifacts:setpolicy                     # cleanup policy for old images
+</code></pre>
+<ul>
+<li>Secrets live in Secret Manager (<code>defineSecret</code>), <strong>never</strong> in <code>functions/.env</code>. If asked to enable
+  the Secret Manager API, say yes.</li>
+<li>The <code>functions</code> predeploy runs <code>scripts/sync-shared.mjs</code>, which copies <code>shared/fold</code> and
+  <code>shared/products.ts</code> into <code>functions/src</code> (Functions deploy only their own folder). A test fails
+  if the copies differ.</li>
+<li><strong>First deploy quirk:</strong> "Failed to list functions" right after the APIs were enabled is normal;
+  run the deploy again.</li>
+<li><strong>Artifact Registry:</strong> without the cleanup policy, every deploy leaves a container image that
+  slowly costs storage money.</li>
+<li><strong>Console quirk:</strong> "Unknown trigger" next to the HTTP function in the Firebase console is only a
+  display issue.</li>
+<li>Hosting serves <code>public/</code>: <code>index.html</code>, <code>privacy.html</code>, <code>terms.html</code>, <code>delete-account.html</code>,
+  <code>404.html</code> and <code>app-ads.txt</code> (with a clearly marked publisher id to replace; see
+  <code>docs/admob-setup.html</code> §7). <code>.firebase/</code> is gitignored.</li>
+</ul>
+<p>Never commit <code>.env</code>, service-account keys or the webhook secret.</p>
+<h2>5. RevenueCat</h2>
+<h3>Webhook (server-side fulfillment)</h3>
+<p>RevenueCat → Project → Integrations → <strong>Webhooks</strong> → Add:</p>
+<ul>
+<li><strong>URL</strong>: <code>https://us-central1-&lt;project-id&gt;.cloudfunctions.net/revenuecatWebhook</code> (the deploy
+  output also prints a <code>run.app</code> URL; either works).</li>
+<li><strong>Authorization header value</strong>: exactly the value stored in <code>REVENUECAT_WEBHOOK_SECRET</code> (for
+  example <code>Bearer 3f8c…</code>). Anything else gets <strong>401</strong>.</li>
+<li>Environment: production and sandbox (license-tester purchases are granted too). Events: all.</li>
+<li>The function handles <code>INITIAL_PURCHASE</code>, <code>NON_RENEWING_PURCHASE</code>, <code>RENEWAL</code>, <code>PRODUCT_CHANGE</code>,
+  <code>CANCELLATION</code>, <code>EXPIRATION</code>, <code>REFUND</code> and <code>TRANSFER</code>. It writes
+  <code>users/{uid}/grants/{transactionId}</code> in a Firestore transaction (idempotent), writes a negative
+  grant for refunds (balances never go below 0) and <strong>never grants on <code>TRANSFER</code></strong>.</li>
+</ul>
+<p>Use "Send test event" to check the URL and header (expect <code>200</code>).</p>
+<h3>"Transfer to new App User ID" (guest → account)</h3>
+<p>At sign-in the app calls <code>Purchases.logIn(&lt;Firebase uid&gt;)</code>; at sign-out <code>Purchases.logOut()</code>.
+RevenueCat → Project settings → General → <strong>Restore behavior</strong> → <strong>Transfer to new App User ID</strong>
+(the default): a guest's purchases follow the player into the account they sign in to; restoring
+on another account moves them there (a <code>TRANSFER</code> event, which never grants anything).</p>
+<p>What players are told (UI and listing): Remove Ads and VIP bought as a guest come back with
+"Restore purchases"; <strong>coins bought as a guest are lost if the app is deleted before signing in</strong>.
+The Home screen shows the sign-in card prominently after any guest consumable purchase.</p>
+<h3>Server vs device fulfillment</h3>
+<table>
+<thead>
+<tr>
+<th>Player</th>
+<th>Who grants coins / Starter Pack items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guest</td>
+<td>The device, right after the purchase</td>
+</tr>
+<tr>
+<td>Signed in</td>
+<td>The webhook → <code>users/{uid}/grants/{transactionId}</code>; the app applies each unseen grant once</td>
+</tr>
+<tr>
+<td><code>USE_SERVER_FUNCTIONS = false</code></td>
+<td>The device, for everyone (and no leaderboard submission)</td>
+</tr>
+</tbody>
+</table>
+<p>Both paths deduplicate by the store transaction id (Google Play order id <code>GPA.…</code>; the device keeps
+the last 200).</p>
+<h2>6. Verified daily leaderboard</h2>
+<p><code>submitDailyScore({ replay })</code> (callable, sign-in required) checks the replay's schema and date
+(today ±1 day UTC), rebuilds that day's level from <code>dailySeed(dateKey)</code> with the shared generator,
+replays every action with the shared engine (integer math, so the phone and Node agree), requires a
+win within the punch cap and ≤ 60 actions, then writes
+<code>leaderboards/{dateKey}/entries/{uid} = { actions, stars, displayName, region, createdAt, verified: true }</code>,
+keeping each player's best verified entry per day. At most 5 submissions per player per day.</p>
+<ul>
+<li><code>displayName</code> is <strong>first name + last initial</strong> from the Google account; <code>region</code> is the device's
+  region code (shown as a flag). Both are publicly readable on the leaderboard (see the privacy
+  policy).</li>
+<li>Ranking: fewest actions, ties by earliest <code>createdAt</code>. The composite index
+  (<code>actions</code> ascending, <code>createdAt</code> ascending) is in <code>firebase/firestore.indexes.json</code> and is
+  deployed with <code>firebase deploy --only firestore</code>. If a query asks for a missing index, the error
+  message contains a console link that creates it.</li>
+<li>A golden replay fixture test guards cross-runtime determinism.</li>
+</ul>
+<h2>7. Account deletion (Google Play requirement)</h2>
+<ul>
+<li>In the app: Settings → Account → <strong>Delete account and data</strong> → calls the <code>deleteMyAccount</code>
+  callable.</li>
+<li>On the web: <code>https://&lt;project-id&gt;.web.app/delete-account.html</code> (signs in with Google, calls the
+  same function). Put this URL in Play Console → App content → Data safety → "Delete account URL".</li>
+</ul>
+<p><code>deleteMyAccount</code> takes no parameters and acts only on <code>request.auth.uid</code> (never delete-by-email):
+it deletes <code>users/{uid}</code> and its grants and the user's leaderboard entries, then the Auth user
+(re-authentication may be required). Guest progress lives only on the device (uninstall to remove
+it).</p>
+<h2>Firestore data and rules</h2>
+<pre><code>users/{uid}                        cloud save (client-written; includes the account's own verified email)
+users/{uid}/grants/{transactionId} server grants (webhook-written; clients may only toggle `applied`)
+leaderboards/{dateKey}/entries/{uid}  verified daily scores (server-written, public read)
+</code></pre>
+<p><code>firebase/firestore.rules</code>: the owner reads and writes <code>users/{uid}</code>; every field of the cloud save
+is type- and size-checked; <code>email</code> must equal <code>request.auth.token.email</code>; a save written by a newer
+schema version is never overwritten (the client checks this too). Grants: owner-readable; clients
+may only toggle <code>applied</code>. <code>leaderboards/**</code>: public read, <strong>no client writes</strong>. Everything else is
+denied.</p>
+<h2>Emulators and rules tests</h2>
+<p>The Firestore emulator needs <strong>Java 21 or newer</strong> (<code>firebase-tools</code> refuses older JDKs). On macOS,
+<code>/usr/libexec/java_home -V</code> lists installed JDKs; Android Studio ships JetBrains Runtime 21 inside
+<code>Contents/jbr</code>.</p>
+<pre><code class="language-sh">JAVA_HOME=/path/to/jdk-21 yarn rules:test   # starts the emulator, runs the rules tests
+</code></pre>
+<p>Use a <code>demo-*</code> project id (for example <code>--project demo-foldly</code>) for emulator runs; it never touches
+the real project.</p>
+<h2>Running without Cloud Functions</h2>
+<p>Set <code>USE_SERVER_FUNCTIONS = false</code> in <code>src/config/constants.ts</code>. Every purchase is then granted on
+the device, and leaderboard submission is off (the board can still be read if it has data). Sign-in
+and cloud save keep working on Spark, but <strong>in-app account deletion needs <code>deleteMyAccount</code></strong>,
+which needs Blaze; Google Play requires account deletion for apps with accounts, so on Spark either
+keep Blaze for that one function or ship without sign-in (leave <code>EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID</code>
+empty).</p>
+</div>
+</div>
+<script>
+function copyText(text, btn) {
+  var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fb(text); done(); }); } else { fb(text); done(); }
+}
+function fb(text) { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
+var root = document.documentElement, TK = 'foldly-docs-theme';
+try { var s = localStorage.getItem(TK); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var dark = root.getAttribute('data-theme') === 'dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  var n = dark ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem(TK, n); } catch (e) {}
+});
+document.querySelectorAll('pre').forEach(function (pre) {
+  var b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () { copyText(pre.querySelector('code') ? pre.querySelector('code').textContent : pre.textContent, b); });
+  pre.appendChild(b);
+});
+document.querySelectorAll('.field').forEach(function (f) {
+  var b = f.querySelector('button.copy'); if (!b) return;
+  b.addEventListener('click', function () { copyText(f.querySelector('.txt').textContent, b); });
+});
+</script>
+</body>
+</html>

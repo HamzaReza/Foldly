@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foldly: Google Play store checklist</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #2f6fe4; --accent-soft: #e3ecfd; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.envgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.envrow label { display: block; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 3px; }
+.envrow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.envrow input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.envrow input:focus, .envrow input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.envrow input.bad { border-color: #e5484d; }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tag.secret { background: #fde2e2; color: #9b1c1c; }
+.theme-toggle { float: right; }
+
+.pidbox { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); }
+.pidbox label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.pidbox input { width: 100%; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pidbox input:focus, .pidbox input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.pidbox small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.pid { background: var(--warn-bg, #fff6e0); border-radius: 4px; padding: 0 3px; }
+.fill { background: var(--warn-bg, #fff6e0); border: 1px dashed var(--warn-border, #e9b949); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+
+.doc h1 { font-size: 28px; margin: 0 0 8px; }
+.doc h2 { font-size: 20px; margin: 28px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.doc h3 { font-size: 16px; margin: 20px 0 8px; }
+.doc blockquote { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.doc blockquote p { margin: 4px 0; }
+.doc pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; position: relative; }
+.doc pre code { background: none; padding: 0; color: inherit; }
+.doc pre button.copy { position: absolute; top: 8px; right: 8px; }
+.doc table { display: block; overflow-x: auto; }
+.doc a { color: var(--accent); }
+.doc li.task { list-style: none; margin-left: -22px; }
+.doc li.task input { margin-right: 8px; width: 16px; height: 16px; accent-color: var(--ok); vertical-align: -2px; }
+.doc li.task.done > span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+.field { position: relative; background: var(--surface-2); border-radius: 8px; padding: 12px 80px 12px 14px; margin: 8px 0 16px; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+.field button.copy { position: absolute; top: 8px; right: 8px; }
+.count { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.count.ok { color: var(--ok); }
+.kw { display: inline-block; background: var(--accent-soft); color: var(--text); border-radius: 99px; padding: 2px 10px; margin: 3px; font-size: 13px; }
+.langs a { display: inline-block; margin: 3px 6px 3px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+<p class="langs" style="margin:0 0 8px;font-size:13px"><a href="foldly-setup-guide.html">Setup guide</a> · <a href="STORE_CHECKLIST.html">Store checklist</a> · <a href="FIREBASE_SETUP.html">Firebase</a> · <a href="revenuecat-setup.html">RevenueCat</a> · <a href="admob-setup.html">AdMob</a> · <a href="google-signin-setup.html">Google sign-in</a> · <a href="MANUAL_TEST_CHECKLIST.html">Test checklist</a> · <a href="DEVICE_NOTES.html">Device notes</a> · <a href="PRIVACY_POLICY.html">Privacy</a> · <a href="TERMS_OF_SERVICE.html">Terms</a> · <a href="BASELINE_PROMPT.html">Baseline</a> · <a href="../store-listing/README.md">Store listing</a></p><div class="progress"><div id="bar"></div></div><div class="progress-label" id="barLabel"></div>
+<div class="doc">
+<h1>Google Play store checklist</h1>
+<p>Everything needed to publish <strong>Foldly: Paper Fold Puzzle</strong> on Google Play. Android only; there is
+no iOS setup. Work top to bottom: several steps depend on earlier ones (RevenueCat needs the Play
+products, the products need an uploaded build with the billing permission, the data-safety form
+needs the hosted pages).</p>
+<blockquote>
+<p><strong>Fill-ins.</strong> Anything marked <strong>[FILL IN]</strong> is not known yet (the Firebase project, AdMob ids and
+so on don't exist yet). Values marked <strong>[FROM POURLY]</strong> were copied from Pourly's setup and are a
+sensible default; confirm or change them. Prices are suggestions, not decisions.</p>
+</blockquote>
+<p>Facts used throughout:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Developer</td>
+<td>Infratek Systems <strong>[FROM POURLY]</strong></td>
+</tr>
+<tr>
+<td>Support / privacy email</td>
+<td>rezahamza5@gmail.com <strong>[FROM POURLY]</strong></td>
+</tr>
+<tr>
+<td>Package (application id)</td>
+<td><code>com.foldly.paper.app</code> (<strong>permanent</strong> once the first build is uploaded)</td>
+</tr>
+<tr>
+<td>Store title</td>
+<td><code>Foldly: Paper Fold Puzzle</code> (25 characters, limit 30)</td>
+</tr>
+<tr>
+<td>Device app name</td>
+<td><code>Foldly</code></td>
+</tr>
+<tr>
+<td>Firebase project id</td>
+<td><code>&lt;project-id&gt;</code> <strong>[FILL IN]</strong> (for example <code>foldly-1a2b3</code>)</td>
+</tr>
+<tr>
+<td>Hosting origin (Website)</td>
+<td><code>https://&lt;project-id&gt;.web.app</code></td>
+</tr>
+<tr>
+<td>Privacy policy URL</td>
+<td><code>https://&lt;project-id&gt;.web.app/privacy.html</code> (confirm the path once Hosting is built)</td>
+</tr>
+<tr>
+<td>Terms URL</td>
+<td><code>https://&lt;project-id&gt;.web.app/terms.html</code></td>
+</tr>
+<tr>
+<td>Account deletion URL</td>
+<td><code>https://&lt;project-id&gt;.web.app/delete-account.html</code></td>
+</tr>
+</tbody>
+</table>
+<p>Before starting: Firebase is set up and Hosting is deployed (<code>docs/FIREBASE_SETUP.html</code>), so the
+URLs above load. The interactive walkthroughs are <code>docs/foldly-setup-guide.html</code> (the whole order),
+<code>docs/revenuecat-setup.html</code>, <code>docs/admob-setup.html</code> and <code>docs/google-signin-setup.html</code>.</p>
+<h2>1. Create the app</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>Play Console → <strong>Create app</strong>: name <code>Foldly: Paper Fold Puzzle</code>, default language English
+      (United States), <strong>Game</strong>, <strong>Free</strong>, accept the declarations.</span></li>
+<li class="task"><input type="checkbox"><span>Store settings → App category: <strong>Game → Puzzle</strong>. Tags: Puzzle, Brain games, Casual, Offline,
+      Single player. Contact email (above); website <code>https://&lt;project-id&gt;.web.app</code> (must be the
+      Hosting domain exactly, because <code>app-ads.txt</code> is read from its root).</span></li>
+<li class="task"><input type="checkbox"><span><strong>Payments profile</strong> (merchant account): already exists on the developer account from Pourly
+      <strong>[FROM POURLY]</strong>; in-app products cannot be created without it.</span></li>
+<li class="task"><input type="checkbox"><span>Test and release → App integrity → <strong>Play App Signing</strong>: keep Google-managed signing (the
+      default for new apps). Copy the <strong>app signing key</strong> SHA-1 and SHA-256 into Firebase (see
+      <code>docs/FIREBASE_SETUP.html</code> §2); Google sign-in fails on Play installs without it.</span></li>
+</ul>
+<h2>2. App content (Policy → App content)</h2>
+<h3>Privacy policy</h3>
+<ul>
+<li class="task"><input type="checkbox"><span>URL: <code>https://&lt;project-id&gt;.web.app/privacy.html</code> (source: <code>docs/PRIVACY_POLICY.html</code>, page:
+      <code>public/privacy.html</code>).</span></li>
+</ul>
+<h3>Ads</h3>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>Contains ads: Yes</strong> (AdMob rewarded and interstitial; no banners).</span></li>
+</ul>
+<h3>App access</h3>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>All functionality is available without special access.</strong> Sign-in is optional (Google
+      account picker only, no credentials to provide). Only the daily leaderboard submission needs
+      sign-in, and the reviewer can see the leaderboard without it.</span></li>
+</ul>
+<h3>Content rating (IARC questionnaire)</h3>
+<ul>
+<li class="task"><input type="checkbox"><span>Category: <strong>Game</strong>. Expected answers:</span></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Violence, blood, fear, horror</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Sexuality, nudity</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Crude humour, profanity</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Drugs, alcohol, tobacco</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Gambling or simulated gambling</td>
+<td>No (no loot boxes, no random paid rewards, no wagering of coins)</td>
+</tr>
+<tr>
+<td>Users can interact or exchange content</td>
+<td>No (no chat or user content; the leaderboard only shows first name + last initial, region and action count)</td>
+</tr>
+<tr>
+<td>Shares the user's current location</td>
+<td>No (the leaderboard region comes from the device's region setting, not location)</td>
+</tr>
+<tr>
+<td>Allows purchases of digital goods</td>
+<td><strong>Yes</strong> (coins, Remove Ads, Starter Pack, VIP)</td>
+</tr>
+<tr>
+<td>Unrestricted internet access / web browser</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Expected result: Everyone / PEGI 3 / USK 0 class ratings, with the <strong>In-App Purchases</strong>
+interactive element. If IARC's wording makes you unsure about the leaderboard, answering "Yes" to
+user interaction only adds a "Users Interact" notice; it doesn't change the age rating.</p>
+<h3>Target audience and content</h3>
+<ul>
+<li class="task"><input type="checkbox"><span>Target age groups: <strong>18 and over</strong> (optionally 16–17), same as Pourly. Do <strong>not</strong> select any
+      group under 13: the app is not designed for children and does not follow the Families policy
+      (AdMob runs with <code>tagForChildDirectedTreatment: false</code> and <code>tagForUnderAgeOfConsent: false</code>,
+      max ad rating PG). Selecting 13–15 also needs a legal check of EEA under-16 consent first.</span></li>
+<li class="task"><input type="checkbox"><span>"Could your store listing unintentionally appeal to children?" → <strong>No</strong>; keep the listing art
+      free of child-oriented characters (paper, creases and hole patterns only).</span></li>
+</ul>
+<h3>News, COVID-19, government, financial features, health</h3>
+<ul>
+<li class="task"><input type="checkbox"><span>Not a news app; no COVID-19 tracing; not a government app; no financial features; no health
+      features.</span></li>
+</ul>
+<h3>Advertising ID</h3>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>Yes, the app uses an advertising ID</strong> → purposes <strong>Advertising or marketing</strong> (AdMob). The
+      merged manifest contains <code>com.google.android.gms.permission.AD_ID</code> (check after the first
+      prebuild).</span></li>
+</ul>
+<h3>Data safety</h3>
+<p>Answer the overview questions:</p>
+<ul>
+<li class="task"><input type="checkbox"><span>Does the app collect or share any of the required user data types? <strong>Yes</strong></span></li>
+<li class="task"><input type="checkbox"><span>Is all user data encrypted in transit? <strong>Yes</strong> (HTTPS/TLS to Firebase, RevenueCat and AdMob)</span></li>
+<li class="task"><input type="checkbox"><span>Do you provide a way for users to request that their data is deleted? <strong>Yes</strong>: in the app
+      (Settings → Account → Delete account and data) and at
+      <code>https://&lt;project-id&gt;.web.app/delete-account.html</code>.</span></li>
+<li class="task"><input type="checkbox"><span>Delete account URL (required because the app lets users create an account): the same URL.</span></li>
+</ul>
+<p>Data types. "Collected" = sent off the device. Service providers processing data on our behalf
+(Firebase, RevenueCat) count as <strong>collected, not shared</strong>; AdMob is Google's own advertising
+service and is declared as <strong>shared</strong> (Google's AdMob data-disclosure guidance). Showing a player's
+leaderboard name to other players inside the app is part of the app's function, not a transfer to a
+third party, so it is not "shared" in Play's sense; the privacy policy says so plainly.</p>
+<table>
+<thead>
+<tr>
+<th>Data type (Play category)</th>
+<th>SDK / service</th>
+<th>Collected</th>
+<th>Shared</th>
+<th>Optional / required</th>
+<th>Purposes</th>
+<th>Processed ephemerally?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Personal info → <strong>Email address</strong></td>
+<td>Firebase Auth, Firestore (cloud save)</td>
+<td>Yes</td>
+<td>No</td>
+<td>Optional (only when signing in)</td>
+<td>Account management, App functionality</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Personal info → <strong>Name</strong> (display name; leaderboard shows first name + last initial)</td>
+<td>Firebase Auth, Firestore</td>
+<td>Yes</td>
+<td>No</td>
+<td>Optional (only when signing in)</td>
+<td>Account management, App functionality</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Personal info → <strong>User IDs</strong> (Firebase uid; RevenueCat app user id)</td>
+<td>Firebase Auth, Firestore, RevenueCat</td>
+<td>Yes</td>
+<td>No</td>
+<td>Required (RevenueCat assigns an anonymous id when the store starts; uid only when signed in)</td>
+<td>App functionality, Account management, Fraud prevention</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Financial info → <strong>Purchase history</strong></td>
+<td>RevenueCat (Google Play Billing)</td>
+<td>Yes</td>
+<td>No</td>
+<td>Optional (only when buying)</td>
+<td>App functionality (deliver and restore purchases), Fraud prevention</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>App activity → <strong>Other actions</strong> (game progress, daily results, leaderboard scores and moves, region code)</td>
+<td>Cloud Firestore, Cloud Functions</td>
+<td>Yes</td>
+<td>No</td>
+<td>Optional (only when signed in)</td>
+<td>App functionality (cloud save, verified leaderboard), Fraud prevention</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Device or other IDs (<strong>advertising ID</strong>, app set ID)</td>
+<td>Google AdMob</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Required (ads; personalisation needs consent in the EEA/UK)</td>
+<td>Advertising or marketing, Analytics, Fraud prevention, security and compliance</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Location → <strong>Approximate location</strong> (from IP address)</td>
+<td>Google AdMob</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Required</td>
+<td>Advertising or marketing, Analytics, Fraud prevention</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>App activity → <strong>App interactions</strong> (ad views, clicks, app launches)</td>
+<td>Google AdMob</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Required</td>
+<td>Advertising or marketing, Analytics</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>App info and performance → <strong>Diagnostics</strong> (ad SDK performance, crash data)</td>
+<td>Google AdMob</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Required</td>
+<td>Analytics, Fraud prevention, security and compliance</td>
+<td><strong>No</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>"Is this data processed ephemerally?" → No for every row.</strong> "Ephemeral" means the data is only held in memory for the one request and then discarded. Nothing here works like that: the cloud save, scores, grants and account are stored in Firestore/Auth, RevenueCat keeps purchase history, and Google's AdMob disclosure says its data is not processed ephemerally. Answering Yes would understate the collection. Not collected: precise location, contacts, photos/videos, audio,
+files, calendar, messages, web history, health, installed apps, crash logs from our own code (no
+Crashlytics), analytics (the analytics adapter is vendor-less and sends nothing). Local
+notifications collect nothing (no push tokens). Sharing a daily result uses Android's share sheet
+with a text the player sends themselves; the app sends nothing.</p>
+<ul>
+<li class="task"><input type="checkbox"><span>Re-check the AdMob rows against Google's current
+      <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">AdMob data disclosure</a>
+      and RevenueCat's Google Play data safety documentation at submission time; SDK disclosures
+      change.</span></li>
+</ul>
+<h2>3. In-app products and subscriptions (Monetize → Products)</h2>
+<p>Upload a build with the billing permission first (§7: an internal-track AAB); Play only enables
+product creation once it has seen <code>com.android.vending.BILLING</code>.</p>
+<h3>One-time products</h3>
+<p>Ids must match <code>shared/products.ts</code> <strong>exactly</strong>. Play limits: name ≤ 55 characters, description
+≤ 200 characters. Prices are <strong>suggestions copied from Pourly's Play setup</strong>; Play converts them to
+local prices.</p>
+<table>
+<thead>
+<tr>
+<th>Product id</th>
+<th>Type (set in RevenueCat, not Play)</th>
+<th>Grants</th>
+<th>Suggested price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coins_500</code></td>
+<td>Consumable</td>
+<td>500 coins</td>
+<td>US$0.99</td>
+</tr>
+<tr>
+<td><code>coins_1500</code></td>
+<td>Consumable</td>
+<td>1,500 coins</td>
+<td>US$2.99</td>
+</tr>
+<tr>
+<td><code>coins_4000</code></td>
+<td>Consumable</td>
+<td>4,000 coins</td>
+<td>US$6.99</td>
+</tr>
+<tr>
+<td><code>remove_ads</code></td>
+<td><strong>Non-consumable</strong> (entitlement <code>no_ads</code>)</td>
+<td>No interstitial ads</td>
+<td>US$9.99</td>
+</tr>
+<tr>
+<td><code>starter_pack</code></td>
+<td><strong>Non-consumable</strong> (one-time)</td>
+<td>1,500 coins, 10 hints, 5 extra punches, Aurora skin (72 h offer after level 8; no ad removal)</td>
+<td>US$2.49</td>
+</tr>
+</tbody>
+</table>
+<p>Name and description to enter for each (keep the names in step with the in-app shop once it is
+built):</p>
+<p><code>coins_500</code></p>
+<ul>
+<li>Name: <code>Handful of Coins (500)</code></li>
+<li>Description: <code>500 coins to spend on hints, extra punches, paper skins and hole shapes.</code></li>
+</ul>
+<p><code>coins_1500</code></p>
+<ul>
+<li>Name: <code>Bag of Coins (1,500)</code></li>
+<li>Description: <code>1,500 coins to spend on hints, extra punches, paper skins and hole shapes.</code></li>
+</ul>
+<p><code>coins_4000</code></p>
+<ul>
+<li>Name: <code>Chest of Coins (4,000)</code></li>
+<li>Description: <code>4,000 coins for hints, extra punches, paper skins and hole shapes. The best value pack.</code></li>
+</ul>
+<p><code>remove_ads</code></p>
+<ul>
+<li>Name: <code>Remove Ads</code></li>
+<li>Description: <code>No more ads between levels, forever. Rewarded ads stay optional, so you can still watch one for bonus coins.</code></li>
+</ul>
+<p><code>starter_pack</code></p>
+<ul>
+<li>Name: <code>Starter Pack</code></li>
+<li>
+<p>Description: <code>A one-time bundle: 1,500 coins, 10 hints, 5 extra punches and the exclusive Aurora paper skin. Only available for a limited time.</code></p>
+</li>
+<li>
+<p>[ ] Create each product with the id, name, description and price above, and <strong>activate</strong> it.
+      Play's one-time product has no consumable flag: consumption is decided by RevenueCat's
+      product type (§4).</p>
+</li>
+<li class="task"><input type="checkbox"><span><strong>Purchase option</strong>: give each product one purchase option with id <strong><code>buy</code></strong> (permanent once
+      saved; the same id on every product is fine), type <strong>Buy</strong> (not Rent), the price above,
+      <strong>backwards compatible</strong> on if offered, and <strong>active</strong>. RevenueCat may report the product as
+      <code>coins_500:buy</code>; the app and the webhook keep only the part before <code>:</code> (<code>baseProductId</code>).</span></li>
+</ul>
+<h3>Subscriptions</h3>
+<p>Play limits: name ≤ 55 characters, up to 4 benefits of ≤ 40 characters each, description ≤ 80
+characters.</p>
+<table>
+<thead>
+<tr>
+<th>Subscription id</th>
+<th>Base plan id</th>
+<th>Billing period</th>
+<th>Renewal</th>
+<th>Suggested price</th>
+<th>Entitlement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vip_weekly</code></td>
+<td><code>weekly</code></td>
+<td>1 week</td>
+<td>Auto-renewing</td>
+<td>US$2.99</td>
+<td><code>vip</code></td>
+</tr>
+<tr>
+<td><code>vip_monthly</code></td>
+<td><code>monthly</code></td>
+<td>1 month</td>
+<td>Auto-renewing</td>
+<td>US$7.99</td>
+<td><code>vip</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>vip_weekly</code></p>
+<ul>
+<li>Name: <code>VIP Weekly</code></li>
+<li>Description: <code>All VIP perks, billed every week. Cancel anytime in Google Play.</code></li>
+</ul>
+<p><code>vip_monthly</code></p>
+<ul>
+<li>Name: <code>VIP Monthly</code></li>
+<li>Description: <code>All VIP perks, billed every month. Better value than weekly.</code></li>
+</ul>
+<p>Benefits (same four for both subscriptions; each ≤ 40 characters):</p>
+<ol>
+<li><code>No ads between levels</code></li>
+<li><code>+100 coins and +3 hints every day</code></li>
+<li><code>A free Extra Punch on every level</code></li>
+<li><code>Exclusive Gold paper skin and VIP badge</code></li>
+</ol>
+<ul>
+<li class="task"><input type="checkbox"><span>Create both subscriptions with the names, benefits and description above and one
+      auto-renewing base plan each, and <strong>activate</strong> the base plans. The base plan id is
+      free-form: the app maps a Play product by the part before <code>:</code> (<code>vip_weekly:weekly</code> →
+      <code>vip_weekly</code>). No free trial or introductory offer is assumed by the app's copy; if you add
+      one, update the store listing.</span></li>
+<li class="task"><input type="checkbox"><span>Grace period and account hold: keep Play's defaults; RevenueCat handles them.</span></li>
+<li class="task"><input type="checkbox"><span>VIP benefits (in-app copy, Play benefits and listing must match, spec §13): no interstitial
+      ads, +100 coins and +3 hints once a day, one free Extra Punch per level, the Gold paper skin,
+      VIP badge. No streak freeze.</span></li>
+</ul>
+<h3>License testing</h3>
+<ul>
+<li class="task"><input type="checkbox"><span>Setup → <strong>License testing</strong>: add the testers' Google accounts (test purchases are free and
+      subscriptions renew every few minutes). Add the same accounts to the internal testing track.</span></li>
+</ul>
+<h2>4. RevenueCat dashboard</h2>
+<p>Step-by-step with screenshots-level detail: <code>docs/revenuecat-setup.html</code>.</p>
+<ul>
+<li class="task"><input type="checkbox"><span>Create a project <code>Foldly</code> and a <strong>Google Play</strong> app with package <code>com.foldly.paper.app</code>.
+      (Skip RevenueCat's "get ready" wizard: it creates products that don't match.)</span></li>
+<li class="task"><input type="checkbox"><span><strong>Play service-account credentials</strong>: in Google Cloud create a service account, enable the
+      Google Play Android Developer API, Google Play Developer Reporting API and Cloud Pub/Sub API,
+      give it the <strong>Pub/Sub Admin</strong> role (<strong>Editor is not enough</strong>: RevenueCat must change the
+      topic's access) plus Monitoring Viewer, create a JSON key; in Play Console → Users and
+      permissions invite the service account with "View app information", "View financial data"
+      and "Manage orders and subscriptions" for Foldly; upload the JSON in RevenueCat. Credentials
+      can take up to 36 h to become valid. The Pourly service account can be reused if you add
+      Foldly to its Play app permissions.</span></li>
+<li class="task"><input type="checkbox"><span><strong>Real-time developer notifications</strong> (recommended): Connect to Google in RevenueCat, paste
+      the Pub/Sub topic in Play Console → Monetization setup.</span></li>
+<li class="task"><input type="checkbox"><span><strong>Products</strong>: import or add all seven ids. Set the type of each one-time product:<ul>
+<li><code>coins_500</code>, <code>coins_1500</code>, <code>coins_4000</code> → <strong>Consumable</strong></span></li>
+<li><code>remove_ads</code> → <strong>Non-consumable</strong></li>
+<li><code>starter_pack</code> → <strong>Non-consumable</strong> (otherwise Restore cannot bring back the Aurora skin and the
+"purchased" flag, and Play would sell it twice)</li>
+<li><code>vip_weekly:weekly</code>, <code>vip_monthly:monthly</code> → subscriptions (imported with their base plans)</li>
+</ul>
+</li>
+<li class="task"><input type="checkbox"><span><strong>Entitlements</strong>: <code>no_ads</code> (attach <code>remove_ads</code>) and <code>vip</code> (attach <code>vip_weekly</code> and
+      <code>vip_monthly</code>). Coins and the Starter Pack have no entitlement.</span></li>
+<li class="task"><input type="checkbox"><span><strong>Offering</strong> <code>default</code> (mark it <strong>Current</strong>) with one package per product. The app matches
+      packages by <strong>product id</strong>, not package id.</span></li>
+<li class="task"><input type="checkbox"><span><strong>Public SDK key</strong> (Google, <code>goog_…</code>) → <code>EXPO_PUBLIC_REVENUECAT_ANDROID_KEY</code>.</span></li>
+<li class="task"><input type="checkbox"><span><strong>Webhook</strong> (Integrations → Webhooks), needed while <code>USE_SERVER_FUNCTIONS</code> is <code>true</code>:<ul>
+<li>URL <code>https://us-central1-&lt;project-id&gt;.cloudfunctions.net/revenuecatWebhook</code></span></li>
+<li><strong>Authorization header</strong> = exactly the value stored with
+<code>firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET</code> (for example <code>Bearer &lt;random&gt;</code>)</li>
+<li>Environments: production and sandbox; events: all</li>
+<li>"Send test event" must answer <code>200</code> (a wrong header gets <code>401</code>).</li>
+</ul>
+</li>
+<li class="task"><input type="checkbox"><span><strong>Restore behavior</strong> (Project settings → General): <strong>Transfer to new App User ID</strong> (default).
+      A guest's purchases follow the player into the account they sign in to; <code>TRANSFER</code> events
+      never grant items.</span></li>
+</ul>
+<h2>5. AdMob</h2>
+<p>Step-by-step: <code>docs/admob-setup.html</code>.</p>
+<ul>
+<li class="task"><input type="checkbox"><span>AdMob → Apps → <strong>Add app</strong> → Android ("not listed yet" until the listing is public; link it
+      later). Copy the <strong>App ID</strong> (<code>ca-app-pub-…~…</code>) → <code>EXPO_PUBLIC_ADMOB_ANDROID_APP_ID</code>.</span></li>
+<li class="task"><input type="checkbox"><span>Ad units → <strong>Rewarded</strong> (reward 1 "reward"; the app decides the actual reward, no
+      server-side verification) → <code>EXPO_PUBLIC_ADMOB_REWARDED_ANDROID</code>. One unit serves all four
+      placements: Double coins, Daily gift ×2, Free coins, Skip level.</span></li>
+<li class="task"><input type="checkbox"><span>Ad units → <strong>Interstitial</strong> → <code>EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID</code>. No banner, app-open
+      or native units.</span></li>
+<li class="task"><input type="checkbox"><span>Blocking controls: maximum ad content rating <strong>PG</strong>; block <strong>Dating, Politics, Sexual
+      content, Religion, Sexual &amp; reproductive health, Social casino, Drugs &amp; supplements,
+      Get-rich-quick</strong> (spec §15).</span></li>
+<li class="task"><input type="checkbox"><span><strong>Privacy &amp; messaging → European regulations (GDPR)</strong>: create a message for Foldly with
+      <strong>Consent</strong>, <strong>Manage options</strong> and <strong>Do not consent</strong> enabled, the privacy policy URL, the
+      commonly used ad-partners list, the 13 app languages; <strong>publish</strong> it. Optionally also the
+      <strong>US state regulations</strong> message.</span></li>
+<li class="task"><input type="checkbox"><span><strong>app-ads.txt</strong>: copy your line (<code>google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0</code>)
+      into <code>public/app-ads.txt</code> (it ships with a clearly marked publisher id to replace), deploy
+      Hosting, and check <code>https://&lt;project-id&gt;.web.app/app-ads.txt</code>. The Play listing's <strong>Website</strong>
+      must be exactly <code>https://&lt;project-id&gt;.web.app</code>. Your publisher id is the same one Pourly uses
+      <strong>[FROM POURLY]</strong>.</span></li>
+<li class="task"><input type="checkbox"><span>Never click your own production ads; test with the <code>preview</code> build (Google test ids).</span></li>
+</ul>
+<h2>6. Environment for the production build</h2>
+<p>Set these as EAS environment variables (visibility "Plain text" or "Sensitive"; they are public
+identifiers baked into the app, not secrets) for the <code>production</code> environment. Template:
+<code>.env.example</code>; interactive builder: <code>docs/foldly-setup-guide.html</code> §5.</p>
+<ul>
+<li class="task"><input type="checkbox"><span><code>ANDROID_PACKAGE=com.foldly.paper.app</code>, <code>EXPO_OWNER</code>, <code>EAS_PROJECT_ID</code> (from <code>eas init</code>;
+      the dynamic <code>app.config.ts</code> reads them because <code>eas init</code> can't write to it)</span></li>
+<li class="task"><input type="checkbox"><span>All six <code>EXPO_PUBLIC_FIREBASE_*</code> and <code>EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID</code></span></li>
+<li class="task"><input type="checkbox"><span><code>EXPO_PUBLIC_REVENUECAT_ANDROID_KEY</code></span></li>
+<li class="task"><input type="checkbox"><span><code>EXPO_PUBLIC_ADMOB_ANDROID_APP_ID</code>, <code>EXPO_PUBLIC_ADMOB_REWARDED_ANDROID</code>,
+      <code>EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID</code></span></li>
+<li class="task"><input type="checkbox"><span><code>EXPO_PUBLIC_ADS_USE_TEST_IDS=false</code> (the <code>preview</code> profile sets <code>true</code> itself)</span></li>
+<li class="task"><input type="checkbox"><span><code>EXPO_PUBLIC_PRIVACY_URL</code>, <code>EXPO_PUBLIC_TERMS_URL</code> (the Hosting pages), <code>EXPO_PUBLIC_SUPPORT_EMAIL</code></span></li>
+</ul>
+<h2>7. Build and submit</h2>
+<p>Foldly builds <strong>locally</strong> (EAS cloud builds ran out of memory on Pourly with Skia, Reanimated and
+the ad/billing SDKs; a local build peaks around 3.6 GB):</p>
+<pre><code class="language-sh">npm i -g eas-cli          # once
+eas login
+eas init                  # prints the project id → EAS_PROJECT_ID
+yarn preview              # release-mode APK with test ads → dist/foldly-preview.apk
+yarn build                # store AAB, versionCode auto-incremented remotely → dist/foldly.aab
+yarn submit               # uploads dist/foldly.aab to the internal track
+</code></pre>
+<ul>
+<li class="task"><input type="checkbox"><span>The <strong>first</strong> upload to a new app must be done by hand (Play Console → Internal testing →
+      Create release → upload <code>dist/foldly.aab</code>); afterwards <code>yarn submit</code> / <code>yarn release</code> work.</span></li>
+<li class="task"><input type="checkbox"><span><code>eas submit</code> needs a Google service account JSON with release permissions (keep it separate
+      from the RevenueCat one; never commit the key). Pourly's <code>eas-submit</code> account can be reused
+      if you add Foldly to its app permissions <strong>[FROM POURLY]</strong>.</span></li>
+<li class="task"><input type="checkbox"><span>Run <code>eas credentials -p android</code> and copy the <strong>upload key</strong> SHA-1/SHA-256 into Firebase too.</span></li>
+<li class="task"><input type="checkbox"><span>Before each store build: <code>yarn tsc --noEmit</code>, <code>yarn lint</code>, <code>yarn jest --ci</code>, the
+      <code>functions/</code> and Firestore-rules suites, <code>npx expo-doctor</code>, <code>npx expo export --platform
+      android</code> (README), then a preview build on a real phone.</span></li>
+</ul>
+<h2>8. Release tracks</h2>
+<ul>
+<li class="task"><input type="checkbox"><span><strong>Internal testing</strong> (up to 100 testers, available in minutes): license testers; run
+      <code>docs/MANUAL_TEST_CHECKLIST.html</code>, including sandbox purchases and Google sign-in from a
+      Play-installed build (Play App Signing SHA).</span></li>
+<li class="task"><input type="checkbox"><span><strong>Closed testing</strong>: personal developer accounts created after November 2023 must run a closed
+      test with <strong>at least 12 testers opted in for 14 consecutive days</strong> before applying for
+      production access. This applies per app, so Foldly needs its own 14 days even though Pourly
+      already went through it. Start it as early as a stable build exists.</span></li>
+<li class="task"><input type="checkbox"><span><strong>Production</strong>: staged rollout (for example 10% → 50% → 100%), country availability (all
+      target markets), then promote.</span></li>
+</ul>
+<h2>9. Store listing (Grow → Store presence → Main store listing)</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>Texts from <code>store-listing/&lt;locale&gt;.md</code> (14 listings; drafts need <strong>native review</strong> first, see
+      <code>store-listing/README.md</code>). English: <code>store-listing/en.md</code>.</span></li>
+<li class="task"><input type="checkbox"><span><strong>Spanish</strong>: Play has no plain <code>es</code> listing. Add both <strong><code>es-419</code></strong> (<code>store-listing/es-419.md</code>)
+      and <strong><code>es-ES</code></strong> (<code>store-listing/es-ES.md</code>); the app itself has one <code>es</code> locale.</span></li>
+<li class="task"><input type="checkbox"><span>App icon <strong>512 × 512</strong> PNG (32-bit, ≤ 1 MB): export from the app's generated <code>icon.png</code>
+      (<code>yarn gen:assets</code>) to <code>store-listing/assets/play-icon-512.png</code>.</span></li>
+<li class="task"><input type="checkbox"><span>Feature graphic <strong>1024 × 500</strong> JPG or <strong>24-bit PNG with no alpha</strong>: flatten with <code>sharp</code> on a
+      solid background (<code>.flatten({ background })</code> then <code>.removeAlpha()</code>); Play rejects a PNG with
+      an alpha channel even if it is fully opaque. Save as <code>store-listing/assets/feature-graphic.png</code>.</span></li>
+<li class="task"><input type="checkbox"><span>Phone screenshots: 2–8 per language, 9:16, 1080 × 1920 or larger (at least 4 for promotion
+      eligibility). Take them all on <strong>one device size</strong>, with <strong>no status bar</strong> and dialogs
+      centered (see <code>store-listing/README.md</code>).</span></li>
+<li class="task"><input type="checkbox"><span>Optional promo video (YouTube URL).</span></li>
+</ul>
+<h2>10. Pre-launch report</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>After uploading to any testing track, open Test and release → <strong>Pre-launch report</strong>. Check
+      crashes, ANRs, accessibility warnings (touch target size, contrast, missing labels), security
+      warnings and the screenshots on the Firebase Test Lab devices.</span></li>
+<li class="task"><input type="checkbox"><span>The robo crawler cannot sign in with Google or buy; that is expected.</span></li>
+</ul>
+<h2>11. Go-live checklist</h2>
+<ul>
+<li class="task"><input type="checkbox"><span>Firebase on <strong>Blaze</strong>; rules, the leaderboard index, Functions (<code>revenuecatWebhook</code>,
+      <code>submitDailyScore</code>, <code>deleteMyAccount</code>) and Hosting deployed in that order;
+      <code>REVENUECAT_WEBHOOK_SECRET</code> set; webhook test event returns 200; Artifact Registry cleanup
+      policy set.</span></li>
+<li class="task"><input type="checkbox"><span><code>/privacy.html</code>, <code>/terms.html</code>, <code>/delete-account.html</code> and <code>/app-ads.txt</code> load on the Hosting
+      domain; legal texts <strong>reviewed by a lawyer</strong>.</span></li>
+<li class="task"><input type="checkbox"><span>Firebase Android app has the SHA-1 and SHA-256 of the debug key, the EAS upload key and the
+      <strong>Play App Signing</strong> key.</span></li>
+<li class="task"><input type="checkbox"><span>Play products and subscriptions active with the exact ids and purchase option <code>buy</code>;
+      RevenueCat products typed correctly (<code>remove_ads</code> and <code>starter_pack</code> non-consumable),
+      entitlements <code>no_ads</code> and <code>vip</code>, offering <code>default</code> current, credentials valid.</span></li>
+<li class="task"><input type="checkbox"><span>AdMob app id and both unit ids in the production environment; GDPR message published;
+      app-ads.txt verified.</span></li>
+<li class="task"><input type="checkbox"><span>Production build made with <code>EXPO_PUBLIC_ADS_USE_TEST_IDS=false</code>; the version shown in
+      Settings matches the release.</span></li>
+<li class="task"><input type="checkbox"><span>App content complete: privacy policy, ads (yes), app access, content rating, target audience
+      (no under-13), advertising ID, data safety (table above), account deletion URL.</span></li>
+<li class="task"><input type="checkbox"><span>Store listing texts natively reviewed in all 13 languages (14 listings); title
+      <code>Foldly: Paper Fold Puzzle</code>; graphics uploaded.</span></li>
+<li class="task"><input type="checkbox"><span><code>docs/MANUAL_TEST_CHECKLIST.html</code> passed on the release candidate (preview build on a real
+      phone, ideally the Xiaomi/MIUI one), including the signed-in purchase check and a verified
+      daily leaderboard submission.</span></li>
+<li class="task"><input type="checkbox"><span>Closed test requirement met; staged rollout planned; support inbox monitored.</span></li>
+</ul>
+</div>
+</div>
+<script>
+function copyText(text, btn) {
+  var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fb(text); done(); }); } else { fb(text); done(); }
+}
+function fb(text) { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
+var root = document.documentElement, TK = 'foldly-docs-theme';
+try { var s = localStorage.getItem(TK); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var dark = root.getAttribute('data-theme') === 'dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  var n = dark ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem(TK, n); } catch (e) {}
+});
+document.querySelectorAll('pre').forEach(function (pre) {
+  var b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () { copyText(pre.querySelector('code') ? pre.querySelector('code').textContent : pre.textContent, b); });
+  pre.appendChild(b);
+});
+document.querySelectorAll('.field').forEach(function (f) {
+  var b = f.querySelector('button.copy'); if (!b) return;
+  b.addEventListener('click', function () { copyText(f.querySelector('.txt').textContent, b); });
+});
+
+(function () {
+  var KEY = 'foldly-doc-' + location.pathname.split('/').pop();
+  var st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  var boxes = document.querySelectorAll('li.task input');
+  var bar = document.getElementById('bar'), lbl = document.getElementById('barLabel');
+  function upd() { var n = 0; boxes.forEach(function (b) { if (b.checked) n++; b.closest('li').classList.toggle('done', b.checked); });
+    if (bar) { bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%'; lbl.textContent = n + ' of ' + boxes.length + ' items done'; } }
+  boxes.forEach(function (b, i) { b.checked = !!st[i]; b.addEventListener('change', function () { st[i] = b.checked; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} upd(); }); });
+  upd();
+})();
+</script>
+</body>
+</html>

@@ -6,15 +6,15 @@ const DEFAULT_ANDROID_PACKAGE = 'com.foldly.paper.app';
 const env = (value: string | undefined, fallback = ''): string =>
   value && value.trim().length > 0 ? value.trim() : fallback;
 
-const owner = env(process.env.EXPO_OWNER);
-const projectId = env(process.env.EAS_PROJECT_ID);
+// Not secrets: EAS CLI does not load .env, so these must be literal for `eas init`/`eas build`.
+const OWNER = 'hamzareza';
+const EAS_PROJECT_ID = 'ef327f83-4954-40e4-88ab-5886706edc2c';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Foldly',
   slug: 'foldly',
-  // `eas init` cannot write to a dynamic config, so owner and projectId come from env.
-  ...(owner ? { owner } : {}),
+  owner: OWNER,
   scheme: 'foldly',
   version: '1.0.0',
   orientation: 'portrait',
@@ -83,6 +83,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: true,
   },
   extra: {
-    ...(projectId ? { eas: { projectId } } : {}),
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });

@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foldly Setup Guide</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #2f6fe4; --accent-soft: #e3ecfd; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #6b9bff; --accent-soft: #1d2a4d; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.envgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.envrow label { display: block; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 3px; }
+.envrow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.envrow input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.envrow input:focus, .envrow input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.envrow input.bad { border-color: #e5484d; }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tag.secret { background: #fde2e2; color: #9b1c1c; }
+.theme-toggle { float: right; }
+
+.pidbox { margin: 14px 0 4px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface); }
+.pidbox label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.pidbox input { width: 100%; max-width: 360px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pidbox input:focus, .pidbox input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.pidbox small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.pid { background: var(--warn-bg, #fff6e0); border-radius: 4px; padding: 0 3px; }
+.fill { background: var(--warn-bg, #fff6e0); border: 1px dashed var(--warn-border, #e9b949); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.tag.now { background: #dcfce7; color: #166534; }
+.tag.after { background: var(--accent-soft); color: var(--accent); }
+section h2 .tag { font-size: 11px; }
+section ul ul { margin: 6px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+  <h1>Foldly setup guide</h1>
+  <p>Every account, console and key Foldly needs, in the order to do them. <strong>Part A</strong> can be done today while the app is being built. <strong>Part B</strong> waits for the build to reach a phase (each section says which). Ticks are saved in this browser.</p>
+  <div class="pidbox"><label for="pidInput">Your Firebase project id</label><input id="pidInput" placeholder="e.g. foldly-1a2b3" spellcheck="false" autocomplete="off"><small>You get it in step A2. It fills in every <code>YOUR-PROJECT-ID</code> on this page and the other Foldly setup pages. Saved in this browser only.</small></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="progress-label" id="barLabel">0 of 0 steps done</div>
+</header>
+
+<nav class="toc">
+  <strong>Order to follow</strong>
+  <ol>
+    <li><a href="#a1">A1. Before you start</a> <span class="tag now">now</span></li>
+    <li><a href="#a2">A2. Firebase project</a> <span class="tag now">now</span></li>
+    <li><a href="#a3">A3. Firebase apps + Web client ID</a> <span class="tag now">now</span></li>
+    <li><a href="#a4">A4. Google OAuth consent screen</a> <span class="tag now">now</span></li>
+    <li><a href="#a5">A5. Expo / EAS project</a> <span class="tag now">now</span></li>
+    <li><a href="#a6">A6. Google Play: create the app</a> <span class="tag now">now</span></li>
+    <li><a href="#a7">A7. Play: store listing + app content</a> <span class="tag now">now</span></li>
+    <li><a href="#a8">A8. AdMob app, ad units, consent</a> <span class="tag now">now</span></li>
+    <li><a href="#a9">A9. Service accounts (RevenueCat, EAS submit)</a> <span class="tag now">now</span></li>
+    <li><a href="#a10">A10. RevenueCat project + entitlements</a> <span class="tag now">now</span></li>
+    <li><a href="#env">A11. Local <code>.env</code> + EAS variables</a> <span class="tag now">now</span></li>
+    <li><a href="#b1">B1. Deploy Firebase (rules, functions, hosting)</a> <span class="tag after">after build phase 3</span></li>
+    <li><a href="#b2">B2. Play: privacy, data safety, deletion URL</a> <span class="tag after">after B1</span></li>
+    <li><a href="#b3">B3. First build + upload to Play</a> <span class="tag after">after build phase 4</span></li>
+    <li><a href="#b4">B4. SHA fingerprints from EAS and Play</a> <span class="tag after">after B3</span></li>
+    <li><a href="#b5">B5. Play products + subscriptions</a> <span class="tag after">after B3</span></li>
+    <li><a href="#b6">B6. RevenueCat products + offering + key</a> <span class="tag after">after B5</span></li>
+    <li><a href="#b7">B7. RevenueCat webhook</a> <span class="tag after">after B1</span></li>
+    <li><a href="#b8">B8. Final env, real builds, tests</a> <span class="tag after">after build phase 6</span></li>
+    <li><a href="#b9">B9. Closed test → production</a> <span class="tag after">release</span></li>
+    <li><a href="#b10">B10. After the listing is public</a> <span class="tag after">launch</span></li>
+  </ol>
+</nav>
+
+<div class="tip"><strong>Where values end up:</strong> <code>.env</code> in <code>~/Desktop/Foldly</code> (local builds, 18 values) · the same values as EAS environment variables (read by <code>yarn build</code> / <code>yarn preview</code>) · one Firebase Functions secret, <code>REVENUECAT_WEBHOOK_SECRET</code>. Everything starting with <code>EXPO_PUBLIC_</code> is public: it ends up inside the APK. Only the webhook secret and the service-account JSON keys are real secrets.</div>
+
+<div class="note"><strong>[FROM POURLY]</strong> marks values copied from Pourly as a starting point (developer name, support email, prices). <span class="fill">Yellow</span> marks things to confirm or fill in.</div>
+
+<h2 style="margin-top:28px">Part A: do now (no app build needed)</h2>
+
+<!-- A1 -->
+<section id="a1">
+  <h2>A1. Before you start <span class="tag now">now</span></h2>
+  <p class="sub">Use the same Google account you used for Pourly everywhere (Firebase, Play Console, AdMob, Google Cloud). It keeps permissions simple.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><strong>Accounts</strong> you already have from Pourly: Google Play developer account (with its payments profile), Firebase / Google Cloud, AdMob, RevenueCat, Expo. Sign in to each once in your browser.</div></li>
+    <li><input type="checkbox"><div><strong>Tools on the Mac.</strong> Check they are installed (each prints a version):
+      <div class="cmd">node -v            <span class="c"># 20 or newer</span>
+yarn -v            <span class="c"># must be 1.22.x</span>
+eas --version      <span class="c"># if missing: npm i -g eas-cli</span>
+firebase --version <span class="c"># if missing: npm i -g firebase-tools</span>
+java -version      <span class="c"># 21 or newer for the Firestore emulator</span>
+openssl version<button class="copy" type="button">Copy</button></div>
+      If Java is older than 21, Android Studio's bundled JDK 21 works: <code>/usr/libexec/java_home -V</code> lists what is installed.</div></li>
+    <li><input type="checkbox"><div>Know the fixed facts you'll type many times:
+      <div class="tbl"><table>
+        <tr><th>Item</th><th>Value</th></tr>
+        <tr><td>App name (device)</td><td><code>Foldly</code></td></tr>
+        <tr><td>Store title</td><td><code>Foldly: Paper Fold Puzzle</code> (25/30 characters)</td></tr>
+        <tr><td>Package</td><td><code>com.foldly.paper.app</code> (<strong>permanent</strong> once uploaded to Play)</td></tr>
+        <tr><td>Project folder</td><td><code>~/Desktop/Foldly</code></td></tr>
+        <tr><td>Developer / support email</td><td>Infratek Systems / rezahamza5@gmail.com <span class="fill">[FROM POURLY] confirm</span></td></tr>
+        <tr><td>Website (Hosting)</td><td><code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app</code></td></tr>
+      </table></div></div></li>
+  </ul>
+</section>
+
+<!-- A2 -->
+<section id="a2">
+  <h2>A2. Firebase project <span class="tag now">now</span></h2>
+  <p class="sub">Sign-in, cloud save, the verified daily leaderboard, purchase delivery, account deletion and the website all live here.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> → <strong>Create a project</strong> → name <code>Foldly</code>. Firebase shows the generated id under the name (like <code>foldly-1a2b3</code>); you can edit it before creating. Google Analytics: <strong>off</strong> (Foldly has no analytics vendor). Click <strong>Create project</strong>.</div></li>
+    <li><input type="checkbox"><div>Type the project id into the box at the top of this page.</div></li>
+    <li><input type="checkbox"><div><strong>Upgrade to Blaze</strong>: bottom-left <em>Spark</em> → <strong>Upgrade</strong> → pick the billing account Pourly uses <span class="fill">[FROM POURLY]</span>. Cloud Functions (webhook, leaderboard, account deletion) need it. Usage normally stays inside the free tier.</div></li>
+    <li><input type="checkbox"><div>Optional but wise: Google Cloud console → <strong>Billing → Budgets &amp; alerts</strong> → budget for this project, for example US$5/month with email alerts at 50/90/100%.</div></li>
+    <li><input type="checkbox"><div><strong>Build → Firestore Database → Create database</strong> → Standard edition → location <strong><code>nam5 (United States)</code></strong> (can't be changed later; the functions run in <code>us-central1</code>) → <strong>Start in production mode</strong> → Create. The real rules are deployed in B1.</div></li>
+    <li><input type="checkbox"><div><strong>Build → Authentication → Get started → Sign-in method → Google</strong> → Enable. <strong>Public-facing name</strong>: <code>Foldly</code>. <strong>Project support email</strong>: your email (without it Google sign-in fails with error 12500). Save.</div></li>
+    <li><input type="checkbox"><div><strong>Authentication → Settings → Authorized domains</strong>: check that <code><span class="pid">YOUR-PROJECT-ID</span>.firebaseapp.com</code> and <code><span class="pid">YOUR-PROJECT-ID</span>.web.app</code> are listed (the web delete-account page signs in with Google). Add the <code>.web.app</code> one if it is missing.</div></li>
+  </ul>
+</section>
+
+<!-- A3 -->
+<section id="a3">
+  <h2>A3. Firebase apps + Web client ID <span class="tag now">now</span></h2>
+  <p class="sub">Foldly uses the Firebase <em>JS SDK</em>: it needs the Web app config. There is no <code>google-services.json</code>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Project settings (gear) → General → Your apps → <strong>Add app → Web (&lt;/&gt;)</strong> → nickname <code>Foldly web</code>, leave "Also set up Firebase Hosting" unticked → Register. Copy the six <code>firebaseConfig</code> values into the <a href="#env">.env builder</a>:
+      <div class="tbl"><table>
+        <tr><th>firebaseConfig key</th><th>.env variable</th></tr>
+        <tr><td><code>apiKey</code></td><td><code>EXPO_PUBLIC_FIREBASE_API_KEY</code></td></tr>
+        <tr><td><code>authDomain</code></td><td><code>EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN</code></td></tr>
+        <tr><td><code>projectId</code></td><td><code>EXPO_PUBLIC_FIREBASE_PROJECT_ID</code></td></tr>
+        <tr><td><code>storageBucket</code></td><td><code>EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET</code></td></tr>
+        <tr><td><code>messagingSenderId</code></td><td><code>EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID</code></td></tr>
+        <tr><td><code>appId</code></td><td><code>EXPO_PUBLIC_FIREBASE_APP_ID</code></td></tr>
+      </table></div>
+      You can see them again any time under Project settings → Your apps → Foldly web → SDK setup and configuration → Config.</div></li>
+    <li><input type="checkbox"><div>Same page → <strong>Add app → Android</strong> → package <code>com.foldly.paper.app</code>, nickname <code>Foldly Android</code>. For "Debug signing certificate SHA-1" paste your debug key's SHA-1 (it's the same debug key Pourly used):
+      <div class="cmd">keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E 'SHA1|SHA256'<button class="copy" type="button">Copy</button></div>
+      Register → <strong>skip</strong> downloading <code>google-services.json</code> → Next → Continue to console. Then on the Android app card → <strong>Add fingerprint</strong> → paste the SHA-256 too. The other two keys (EAS upload key, Play signing key) are added in B4.</div></li>
+    <li><input type="checkbox"><div><strong>Web client ID</strong>: Authentication → Sign-in method → Google (click it) → expand <strong>Web SDK configuration</strong> → copy <strong>Web client ID</strong> (ends in <code>.apps.googleusercontent.com</code>) → <code>EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID</code>. Use the <em>Web</em> client, never an Android one.</div></li>
+  </ul>
+</section>
+
+<!-- A4 -->
+<section id="a4">
+  <h2>A4. Google OAuth consent screen <span class="tag now">now</span></h2>
+  <p class="sub"><a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> → project picker → <strong>Foldly</strong> → menu → <strong>Google Auth Platform</strong> (older UI: APIs &amp; Services → OAuth consent screen). Details and error codes: <a href="google-signin-setup.html">google-signin-setup.html</a>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><strong>Branding</strong>: App name <code>Foldly</code>, user support email, developer contact email. Leave the logo empty for now (a logo triggers Google's brand verification).</div></li>
+    <li><input type="checkbox"><div><strong>Branding → Authorized domains</strong>: <code><span class="pid">YOUR-PROJECT-ID</span>.firebaseapp.com</code> and <code><span class="pid">YOUR-PROJECT-ID</span>.web.app</code>. App home page <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app</code>, privacy policy <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app/privacy.html</code>, terms <code>…/terms.html</code> <span class="fill">confirm paths once Hosting is built</span>.</div></li>
+    <li><input type="checkbox"><div><strong>Data access</strong>: only <code>openid</code>, <code>.../auth/userinfo.email</code>, <code>.../auth/userinfo.profile</code>. Nothing else.</div></li>
+    <li><input type="checkbox"><div><strong>Audience → Publish app</strong> (status "In production"). With only basic scopes there is no review. If you stay in "Testing", only the Gmail addresses under <strong>Test users</strong> can sign in, and everyone else gets an error.</div></li>
+  </ul>
+</section>
+
+<!-- A5 -->
+<section id="a5">
+  <h2>A5. Expo / EAS project <span class="tag now">now</span></h2>
+  <p class="sub">Creates the EAS project that owns builds, the upload keystore and environment variables.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Log in and link the folder:
+      <div class="cmd">cd ~/Desktop/Foldly
+eas login        <span class="c"># same Expo account as Pourly</span>
+eas whoami       <span class="c"># prints your account name → EXPO_OWNER</span>
+eas init<button class="copy" type="button">Copy</button></div></div></li>
+    <li><input type="checkbox"><div><code>app.config.ts</code> is dynamic, so <code>eas init</code> can't write into it. It prints the <strong>project ID</strong> (a UUID) and asks you to add it. Instead of editing the file, put it in <code>EAS_PROJECT_ID</code> and your account name in <code>EXPO_OWNER</code> (the <a href="#env">.env builder</a>); the config reads both from the environment. Run <code>eas init</code> again afterwards: it should say the project is already linked.</div></li>
+    <li><input type="checkbox"><div>On <a href="https://expo.dev" target="_blank" rel="noopener">expo.dev</a> → Projects you now see <strong>foldly</strong>.</div></li>
+  </ul>
+</section>
+
+<!-- A6 -->
+<section id="a6">
+  <h2>A6. Google Play: create the app <span class="tag now">now</span></h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><a href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a> → <strong>Create app</strong>: App name <code>Foldly: Paper Fold Puzzle</code>, default language <strong>English (United States) – en-US</strong>, <strong>Game</strong>, <strong>Free</strong>, tick the declarations → Create app.</div></li>
+    <li><input type="checkbox"><div><strong>Grow users → Store presence → Store settings</strong>: App category <strong>Game → Puzzle</strong>; tags (up to 5): Puzzle, Brain games, Casual, Offline, Single player. Contact details: email <span class="fill">[FROM POURLY] rezahamza5@gmail.com</span>, website <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app</code> (must be exactly the Hosting domain; AdMob reads <code>app-ads.txt</code> from its root).</div></li>
+    <li><input type="checkbox"><div>Payments profile: already linked to the developer account from Pourly. Nothing to do.</div></li>
+  </ul>
+  <div class="note">Products (B5) can't be created yet: Play only allows them after a build with the billing permission is uploaded (B3).</div>
+</section>
+
+<!-- A7 -->
+<section id="a7">
+  <h2>A7. Play: store listing + app content <span class="tag now">now</span></h2>
+  <p class="sub">Texts are in <code>store-listing/*.md</code>; answers in <a href="STORE_CHECKLIST.html">STORE_CHECKLIST.html</a> §2. Save each form as a draft; nothing goes public until you publish a release.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><strong>Store presence → Main store listing</strong> (en-US): copy Title, Short description and Full description from <code>store-listing/en.md</code>. Graphics (icon, feature graphic, screenshots) come later; Play lets you save without them.</div></li>
+    <li><input type="checkbox"><div><strong>Manage translations → Add your own translations</strong>: add the 13 languages (<code>es-419</code>, <code>es-ES</code>, <code>pt-BR</code>, <code>fr-FR</code>, <code>de-DE</code>, <code>it-IT</code>, <code>ru-RU</code>, <code>tr-TR</code>, <code>id</code>, <code>ar</code>, <code>hi-IN</code>, <code>ja-JP</code>, <code>ko-KR</code>) and paste each file. These are machine drafts: ideally have them checked first.</div></li>
+    <li><input type="checkbox"><div><strong>Policy → App content</strong>, the forms that don't need the website:
+      <ul>
+        <li><strong>Ads</strong>: Yes, contains ads.</li>
+        <li><strong>App access</strong>: All functionality available without special access.</li>
+        <li><strong>Content rating</strong>: Game; answer No to everything except <em>purchases of digital goods: Yes</em>. Expect Everyone / PEGI 3.</li>
+        <li><strong>Target audience</strong>: 18 and over (optionally 16–17); appeals to children: No.</li>
+        <li><strong>Advertising ID</strong>: Yes → Advertising or marketing.</li>
+        <li><strong>News, COVID-19, Government, Financial features, Health</strong>: No / not applicable.</li>
+      </ul>
+      Privacy policy and Data safety wait for B2.</div></li>
+  </ul>
+</section>
+
+<!-- A8 -->
+<section id="a8">
+  <h2>A8. AdMob app, ad units, consent <span class="tag now">now</span></h2>
+  <p class="sub">Full walkthrough with troubleshooting: <a href="admob-setup.html">admob-setup.html</a>. Test builds always use Google's test ads, so these real IDs only matter for production.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><a href="https://admob.google.com" target="_blank" rel="noopener">admob.google.com</a> → <strong>Apps → Add app</strong> → Android → "Is the app listed on a supported app store?" <strong>No</strong> → name <code>Foldly: Paper Fold Puzzle</code> → user metrics off → Add app. Link the store listing later (B10).</div></li>
+    <li><input type="checkbox"><div>App settings → copy the <strong>App ID</strong> (contains <code>~</code>) → <code>EXPO_PUBLIC_ADMOB_ANDROID_APP_ID</code>.</div></li>
+    <li><input type="checkbox"><div><strong>Ad units → Add ad unit → Rewarded</strong> → name <code>Foldly Rewarded</code>, reward amount <code>1</code>, item <code>reward</code>, server-side verification off → Create → copy the id (contains <code>/</code>) → <code>EXPO_PUBLIC_ADMOB_REWARDED_ANDROID</code>. One unit serves Double coins, Daily gift ×2, Free coins and Skip level.</div></li>
+    <li><input type="checkbox"><div><strong>Add ad unit → Interstitial</strong> → <code>Foldly Interstitial</code>, Display and video, frequency capping off (the app paces itself) → <code>EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID</code>. No banner, app-open or native units.</div></li>
+    <li><input type="checkbox"><div><strong>Blocking controls → Content</strong>: max ad content rating <strong>PG</strong>. <strong>Sensitive categories</strong>: block Dating, Politics, Sexual content, Religion, Sexual &amp; reproductive health, Social casino, Drugs &amp; supplements, Get-rich-quick (and Gambling &amp; betting).</div></li>
+    <li><input type="checkbox"><div><strong>Privacy &amp; messaging → European regulations → Create message</strong>: app Foldly; languages English + the 12 others; options <strong>Consent</strong>, <strong>Manage options</strong>, <strong>Do not consent</strong>; privacy policy <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app/privacy.html</code>; ad partners: commonly used list → <strong>Publish</strong>.</div></li>
+    <li><input type="checkbox"><div>Optional: <strong>US state regulations → Create message</strong> → Foldly → Publish.</div></li>
+    <li><input type="checkbox"><div>Note your <strong>publisher id</strong> (<code>pub-…</code>, same as Pourly's) for <code>app-ads.txt</code> in B10.</div></li>
+  </ul>
+  <div class="note">Never tap your own real ads. Add your phone under AdMob → Settings → Test devices.</div>
+</section>
+
+<!-- A9 -->
+<section id="a9">
+  <h2>A9. Service accounts (RevenueCat, EAS submit) <span class="tag now">now</span></h2>
+  <p class="sub">Robot Google accounts. RevenueCat uses one to check purchases with Play; <code>yarn submit</code> uses another to upload builds. Field-by-field version: <a href="revenuecat-setup.html#gcp">revenuecat-setup.html §2–3</a>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Google Cloud console → project <strong>Foldly</strong> → <strong>APIs &amp; Services → Library</strong> → enable <strong>Google Play Android Developer API</strong>, <strong>Google Play Developer Reporting API</strong> and <strong>Cloud Pub/Sub API</strong>.</div></li>
+    <li><input type="checkbox"><div><strong>IAM &amp; Admin → Service accounts → Create</strong>: name <code>RevenueCat Play</code> (id <code>revenuecat-play</code>) → roles <strong>Pub/Sub Admin</strong> and <strong>Monitoring Viewer</strong> (<em>Pub/Sub Editor is not enough</em>: RevenueCat must change the topic's access) → Done.</div></li>
+    <li><input type="checkbox"><div>Open it → <strong>Keys → Add key → Create new key → JSON</strong>. Store the file <strong>outside</strong> the project, e.g. <code>~/Documents/keys/foldly-revenuecat.json</code>. Never commit or share it.</div></li>
+    <li><input type="checkbox"><div>Create a second service account <code>eas-submit</code> (no roles) and a JSON key for it → <code>~/Documents/keys/foldly-eas-submit.json</code>. (Or reuse Pourly's <code>eas-submit</code> account and only add Foldly to it in the next step.)</div></li>
+    <li><input type="checkbox"><div>Play Console (developer account home) → <strong>Users and permissions → Invite new users</strong> → paste the <code>revenuecat-play@…</code> email → <strong>App permissions → Add app → Foldly</strong> → tick <em>View app information</em>, <em>View financial data</em>, <em>Manage orders and subscriptions</em> → Apply → Invite. No account permissions.</div></li>
+    <li><input type="checkbox"><div>Invite the <code>eas-submit@…</code> email the same way with Foldly app permission <em>Release apps to testing tracks</em> (and <em>Release to production</em> if you want <code>yarn submit</code> to go beyond internal).</div></li>
+  </ul>
+</section>
+
+<!-- A10 -->
+<section id="a10">
+  <h2>A10. RevenueCat project + entitlements <span class="tag now">now</span></h2>
+  <p class="sub">Credentials can take up to 36 hours to turn valid, so start them now. Products come in B6.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><a href="https://app.revenuecat.com" target="_blank" rel="noopener">app.revenuecat.com</a> → <strong>+ Create new project</strong> → <code>Foldly</code>. If a "get ready" wizard appears, click <strong>Go to dashboard</strong> (its Pro/Monthly/Lifetime defaults don't match Foldly).</div></li>
+    <li><input type="checkbox"><div><strong>Apps &amp; providers → + New → Google Play Store</strong> → app name <code>Foldly</code>, package <code>com.foldly.paper.app</code>.</div></li>
+    <li><input type="checkbox"><div>In that app → <strong>Service account credentials JSON</strong> → upload <code>foldly-revenuecat.json</code> → Save. Status turns "Valid" within 36 h.</div></li>
+    <li><input type="checkbox"><div><strong>Product catalog → Entitlements → + New</strong>: identifier <code>no_ads</code> (display "No Ads"), then <code>vip</code> (display "VIP"). Exact lowercase identifiers; products get attached in B6.</div></li>
+    <li><input type="checkbox"><div><strong>Project settings → General → Restore behavior</strong>: <strong>Transfer to new App User ID</strong> (default). A guest's purchases follow them into the account they sign in to.</div></li>
+    <li><input type="checkbox"><div><strong>Project settings → API keys</strong> → copy the Google Play <strong>public SDK key</strong> (<code>goog_…</code>) → <code>EXPO_PUBLIC_REVENUECAT_ANDROID_KEY</code>.</div></li>
+  </ul>
+</section>
+
+<!-- A11 env -->
+<section id="env">
+  <h2>A11. Local <code>.env</code> + EAS variables <span class="tag now">now</span></h2>
+  <p class="sub">Fill what you have so far; come back as more values appear. Values stay in this page only (saved in this browser, never sent anywhere).</p>
+  <div class="cmd"><span class="c"># once: create the file from the template, then paste the result below into it</span>
+cd ~/Desktop/Foldly && cp .env.example .env && open -e .env<button class="copy" type="button">Copy</button></div>
+  <div class="envgrid" id="envGrid"></div>
+  <div class="out-actions">
+    <button class="btn" id="copyEnv" type="button">Copy .env contents</button>
+    <button class="btn secondary" id="dlEnv" type="button">Download as .env</button>
+    <button class="btn secondary" id="clearEnv" type="button">Clear fields</button>
+  </div>
+  <pre id="envOut"></pre>
+  <h3>Push the same values to EAS</h3>
+  <p>EAS builds read EAS environment variables, not your gitignored <code>.env</code>. Use visibility <strong>plaintext</strong> or <strong>sensitive</strong>, never <strong>secret</strong> (secret values can't be inlined into the JS bundle).</p>
+  <div class="cmd">cd ~/Desktop/Foldly
+eas env:push --environment production  --path .env
+eas env:push --environment preview     --path .env
+eas env:push --environment development --path .env
+eas env:list --environment production   <span class="c"># check</span><button class="copy" type="button">Copy</button></div>
+  <p>Change one value later:</p>
+  <div class="cmd">eas env:update --environment production --variable-name EXPO_PUBLIC_REVENUECAT_ANDROID_KEY --value goog_xxx<button class="copy" type="button">Copy</button></div>
+  <ul class="steps">
+    <li><input type="checkbox"><div><code>.env</code> saved in <code>~/Desktop/Foldly</code> (gitignored; never commit it).</div></li>
+    <li><input type="checkbox"><div>Pushed to production, preview and development (re-push whenever you add values).</div></li>
+  </ul>
+</section>
+
+<h2 style="margin-top:28px">Part B: after the app reaches each build phase</h2>
+<div class="tip">The build thread works in phases (spec §26): 0 engine, 1 playable core, 2 content, 3 Firebase, 4 monetization, 5 retention + docs, 6 release hardening. Each section below names the phase it waits for.</div>
+
+<!-- B1 -->
+<section id="b1">
+  <h2>B1. Deploy Firebase: rules → functions → hosting <span class="tag after">after build phase 3</span></h2>
+  <p class="sub">Needs <code>firebase.json</code>, <code>firebase/</code>, <code>functions/</code> and <code>public/</code>, which phase 3 creates.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Link the folder to the project:
+      <div class="cmd">cd ~/Desktop/Foldly
+firebase login
+firebase use --add     <span class="c"># pick YOUR-PROJECT-ID, alias "default"</span><button class="copy" type="button">Copy</button></div></div></li>
+    <li><input type="checkbox"><div>Make the webhook secret: <button class="btn secondary" id="genSecret" type="button">Generate here</button> or <code>echo "Bearer $(openssl rand -hex 32)"</code>. Keep it in your password manager.
+      <div class="cmd" id="secretBox" hidden><span id="secretVal"></span><button class="copy" type="button">Copy</button></div></div></li>
+    <li><input type="checkbox"><div>Store it (paste the <strong>whole</strong> <code>Bearer …</code> line when asked; say yes if asked to enable Secret Manager):
+      <div class="cmd">firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET<button class="copy" type="button">Copy</button></div></div></li>
+    <li><input type="checkbox"><div>Before deploying, open <code>public/app-ads.txt</code> and replace the marked publisher id with yours (A8), or leave it for B10.</div></li>
+    <li><input type="checkbox"><div>Deploy in this order:
+      <div class="cmd">cd functions && yarn install && cd ..
+firebase deploy --only firestore    <span class="c"># rules + leaderboard index</span>
+firebase deploy --only functions    <span class="c"># revenuecatWebhook, submitDailyScore, deleteMyAccount</span>
+firebase deploy --only hosting
+firebase functions:artifacts:setpolicy   <span class="c"># deletes old function images (saves money)</span><button class="copy" type="button">Copy</button></div>
+      On the very first functions deploy, "Failed to list functions" means the APIs were enabled seconds ago: run it again. "Unknown trigger" next to the webhook in the console is only a display quirk.</div></li>
+    <li><input type="checkbox"><div>Copy the <code>revenuecatWebhook</code> URL from the output: <code>https://us-central1-<span class="pid">YOUR-PROJECT-ID</span>.cloudfunctions.net/revenuecatWebhook</code>.</div></li>
+    <li><input type="checkbox"><div>Open <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app/privacy.html</code>, <code>/terms.html</code>, <code>/delete-account.html</code> and <code>/app-ads.txt</code>. All must load. If the build used other paths, use those everywhere this guide says <code>.html</code>.</div></li>
+  </ul>
+  <div class="note"><strong>Changing the secret later:</strong> <code>secrets:set</code> again, then <code>firebase deploy --only functions</code>, then update RevenueCat (B7). In between, webhooks get 401.</div>
+</section>
+
+<!-- B2 -->
+<section id="b2">
+  <h2>B2. Play: privacy, data safety, deletion URL <span class="tag after">after B1</span></h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div>App content → <strong>Privacy policy</strong>: <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app/privacy.html</code>.</div></li>
+    <li><input type="checkbox"><div>App content → <strong>Data safety</strong>: fill it from the table in <a href="STORE_CHECKLIST.html">STORE_CHECKLIST.html</a> §2 (email, name, user IDs, purchase history, game activity collected; AdMob's advertising ID, approximate location, app interactions and diagnostics collected <em>and shared</em>; encrypted in transit; deletion available).</div></li>
+    <li><input type="checkbox"><div>Delete account URL: <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app/delete-account.html</code>.</div></li>
+  </ul>
+</section>
+
+<!-- B3 -->
+<section id="b3">
+  <h2>B3. First build + upload to Play <span class="tag after">after build phase 4</span></h2>
+  <p class="sub">The first AAB must include purchases (billing permission) so Play unlocks products. Foldly builds <strong>locally</strong>: EAS cloud builds ran out of memory with Skia, Reanimated and the ad/billing SDKs.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Build the store bundle (first run asks to generate a new Android keystore: <strong>yes</strong>, let EAS manage it):
+      <div class="cmd">cd ~/Desktop/Foldly
+yarn build     <span class="c"># → dist/foldly.aab (about 15–30 min, needs ~4 GB free RAM)</span><button class="copy" type="button">Copy</button></div></div></li>
+    <li><input type="checkbox"><div>Play Console → Foldly → <strong>Test and release → Testing → Internal testing → Create new release</strong>. When asked about app signing, keep <strong>Google-managed (Play App Signing)</strong>. Upload <code>dist/foldly.aab</code> by hand (the very first upload can't go through <code>yarn submit</code>). Release name <code>1.0.0 (1)</code>, notes "First internal build" → Save → Review → Start rollout to internal testing.</div></li>
+    <li><input type="checkbox"><div>Internal testing → <strong>Testers</strong> → create an email list with your Gmail (and testers') → copy the opt-in link and open it on your phone.</div></li>
+    <li><input type="checkbox"><div>From now on: <code>eas credentials -p android</code> → production → set the Google service account key for submissions to <code>~/Documents/keys/foldly-eas-submit.json</code>. Then <code>yarn submit</code> (or <code>yarn release</code> = build + submit) uploads to the internal track.</div></li>
+  </ul>
+</section>
+
+<!-- B4 -->
+<section id="b4">
+  <h2>B4. SHA fingerprints from EAS and Play <span class="tag after">after B3</span></h2>
+  <p class="sub">Missing fingerprints are the #1 cause of Google sign-in failing (<code>DEVELOPER_ERROR</code>, code 10). Firebase → Project settings → Your apps → Foldly Android → <strong>Add fingerprint</strong>, once per value.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>✅ Debug key SHA-1 + SHA-256: done in A3.</div></li>
+    <li><input type="checkbox"><div><strong>EAS upload key</strong> (signs <code>yarn preview</code> APKs and the AAB you upload):
+      <div class="cmd">eas credentials -p android   <span class="c"># production → Keystore → shows SHA-1 and SHA-256</span><button class="copy" type="button">Copy</button></div>
+      Add both.</div></li>
+    <li><input type="checkbox"><div><strong>Play App Signing key</strong> (signs every copy installed from Play): Play Console → Test and release → <strong>App integrity → App signing</strong> → "App signing key certificate" → add its SHA-1 and SHA-256. Also check that "Upload key certificate" there equals the EAS key above.</div></li>
+    <li><input type="checkbox"><div>No rebuild needed; wait ~5 minutes.</div></li>
+  </ul>
+</section>
+
+<!-- B5 -->
+<section id="b5">
+  <h2>B5. Play products + subscriptions <span class="tag after">after B3</span></h2>
+  <p class="sub">Ids must match <code>shared/products.ts</code> exactly. Names and descriptions to paste are in <a href="STORE_CHECKLIST.html">STORE_CHECKLIST.html</a> §3. Prices are suggestions from Pourly <span class="fill">set your own</span>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><strong>Monetize with Play → Products → One-time products → Create</strong>, five times. Each gets one <strong>purchase option</strong> with id <code>buy</code>, type Buy, backwards compatible on, then <strong>Activate</strong>:
+      <div class="tbl"><table>
+        <tr><th>Product id</th><th>Contents</th><th>Suggested price</th></tr>
+        <tr><td><code>coins_500</code></td><td>500 coins</td><td>US$0.99</td></tr>
+        <tr><td><code>coins_1500</code></td><td>1,500 coins</td><td>US$2.99</td></tr>
+        <tr><td><code>coins_4000</code></td><td>4,000 coins</td><td>US$6.99</td></tr>
+        <tr><td><code>remove_ads</code></td><td>Removes interstitial ads</td><td>US$9.99</td></tr>
+        <tr><td><code>starter_pack</code></td><td>1,500 coins, 10 hints, 5 extra punches, Aurora skin</td><td>US$2.49</td></tr>
+      </table></div>
+      Play has no consumable switch; that's set in RevenueCat (B6).</div></li>
+    <li><input type="checkbox"><div><strong>Products → Subscriptions → Create</strong>, twice. Each: name, description, the 4 benefits, one <strong>auto-renewing</strong> base plan, price, then <strong>Activate</strong> the base plan:
+      <div class="tbl"><table>
+        <tr><th>Subscription id</th><th>Base plan id</th><th>Period</th><th>Suggested price</th></tr>
+        <tr><td><code>vip_weekly</code></td><td><code>weekly</code></td><td>1 week</td><td>US$2.99</td></tr>
+        <tr><td><code>vip_monthly</code></td><td><code>monthly</code></td><td>1 month</td><td>US$7.99</td></tr>
+      </table></div>
+      Benefits: <code>No ads between levels</code> · <code>+100 coins and +3 hints every day</code> · <code>A free Extra Punch on every level</code> · <code>Exclusive Gold paper skin and VIP badge</code>.</div></li>
+    <li><input type="checkbox"><div><strong>Settings (developer account) → License testing</strong>: add your and testers' Gmail addresses, response RESPOND_NORMALLY. Their purchases are free.</div></li>
+  </ul>
+</section>
+
+<!-- B6 -->
+<section id="b6">
+  <h2>B6. RevenueCat products + offering <span class="tag after">after B5</span></h2>
+  <p class="sub">Click-by-click with the package form explained: <a href="revenuecat-setup.html#products">revenuecat-setup.html §5–8</a>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Credentials from A10 show <strong>Valid</strong> (otherwise wait).</div></li>
+    <li><input type="checkbox"><div><strong>Google developer notifications → Connect to Google</strong> → copy the topic → Play Console → Monetize → <strong>Monetization setup</strong> → Real-time developer notifications: enable, paste topic, "Subscriptions, voided purchases, and all one-time products" → Send test notification → Save.</div></li>
+    <li><input type="checkbox"><div><strong>Product catalog → Products → Import</strong> all seven. Set types: <code>coins_500</code>, <code>coins_1500</code>, <code>coins_4000</code> → <strong>Consumable</strong>; <code>remove_ads</code> and <code>starter_pack</code> → <strong>Non-consumable</strong> (starter pack must be, or Restore loses the Aurora skin).</div></li>
+    <li><input type="checkbox"><div>Entitlements: attach <code>remove_ads</code> to <code>no_ads</code>; attach <code>vip_weekly:weekly</code> and <code>vip_monthly:monthly</code> to <code>vip</code>.</div></li>
+    <li><input type="checkbox"><div><strong>Offerings → + New</strong> → identifier <code>default</code> → add 7 packages (one per product; the app matches by product id) → on the list, <strong>⋯ → Make current</strong>.</div></li>
+  </ul>
+</section>
+
+<!-- B7 -->
+<section id="b7">
+  <h2>B7. RevenueCat webhook <span class="tag after">after B1</span></h2>
+  <p class="sub">Signed-in players get coins from the server, so this must work before real sales.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>RevenueCat → <strong>Integrations → Webhooks → + Add new webhook</strong>: name <code>Firebase fulfillment</code>; URL from B1; <strong>Authorization header value</strong> = exactly the <code>Bearer …</code> secret; environment Production and Sandbox; app: the Play app; events: all → Save.</div></li>
+    <li><input type="checkbox"><div><strong>Send test event</strong> → must return <strong>200</strong>. 401 = header ≠ secret; 404 = wrong URL or function not deployed.</div></li>
+  </ul>
+</section>
+
+<!-- B8 -->
+<section id="b8">
+  <h2>B8. Final env, real builds, tests <span class="tag after">after build phase 6</span></h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div>All 18 fields in the <a href="#env">.env builder</a> are filled (green, no red borders), <code>EXPO_PUBLIC_ADS_USE_TEST_IDS=false</code>; re-run the three <code>eas env:push</code> commands.</div></li>
+    <li><input type="checkbox"><div>Phone test build (release mode, Google test ads):
+      <div class="cmd">yarn preview   <span class="c"># → dist/foldly-preview.apk</span>
+adb install -r dist/foldly-preview.apk<button class="copy" type="button">Copy</button></div>
+      Uninstall a debug build first (different signing key). On the Xiaomi, tap the on-screen install confirmation (<a href="DEVICE_NOTES.html">DEVICE_NOTES.html</a>).</div></li>
+    <li><input type="checkbox"><div>Walk through <a href="MANUAL_TEST_CHECKLIST.html">MANUAL_TEST_CHECKLIST.html</a> on the phone.</div></li>
+    <li><input type="checkbox"><div>Store build and upload: <code>yarn release</code> (build + submit to internal). Install it from Play with a license-tester account and test sign-in, a purchase while signed in (coins arrive once; a doc appears in Firestore <code>users/&lt;uid&gt;/grants</code>), Restore, and today's Daily leaderboard entry.</div></li>
+    <li><input type="checkbox"><div>Store graphics: 512×512 icon, 1024×500 feature graphic (24-bit, no alpha), 4–8 phone screenshots per language → Main store listing (<code>store-listing/README.md</code>).</div></li>
+  </ul>
+</section>
+
+<!-- B9 -->
+<section id="b9">
+  <h2>B9. Closed test → production <span class="tag after">release</span></h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Testing → <strong>Closed testing</strong> → create track → promote the internal release → add <strong>at least 12 testers</strong> who opt in and keep the app for <strong>14 consecutive days</strong> (required per app for personal developer accounts, so Foldly needs its own 14 days). Start this as soon as a stable build exists.</div></li>
+    <li><input type="checkbox"><div>Check Test and release → <strong>Pre-launch report</strong> for crashes and accessibility warnings after each upload.</div></li>
+    <li><input type="checkbox"><div>Dashboard → <strong>Apply for production</strong> (answer the questions about the closed test) → after approval: Production → Create release from the tested build → countries → <strong>staged rollout</strong> 10% → 50% → 100%.</div></li>
+  </ul>
+</section>
+
+<!-- B10 -->
+<section id="b10">
+  <h2>B10. After the listing is public <span class="tag after">launch</span></h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><code>public/app-ads.txt</code> contains your line from AdMob → Apps → app-ads.txt (<code>google.com, pub-…, DIRECT, f08c47fec0942fa0</code>); <code>firebase deploy --only hosting</code>; <code>https://<span class="pid">YOUR-PROJECT-ID</span>.web.app/app-ads.txt</code> shows exactly that line.</div></li>
+    <li><input type="checkbox"><div>AdMob → Apps → Foldly → App settings → <strong>App store details → Add</strong> → search <code>com.foldly.paper.app</code> → link. Then app-ads.txt tab → Check for updates (verified within ~24 h).</div></li>
+    <li><input type="checkbox"><div>Final pass of <a href="STORE_CHECKLIST.html">STORE_CHECKLIST.html</a> §11 (go-live checklist). Keep an eye on the support inbox.</div></li>
+  </ul>
+  <div class="note">Never commit <code>.env</code>, service-account JSON keys or the webhook secret.</div>
+</section>
+</div>
+
+
+<script>
+(function () {
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  // Theme toggle
+  var root = document.documentElement;
+  var saved = store.get('foldly-setup-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    store.set('foldly-setup-theme', next);
+  });
+
+  // Copy buttons
+  function copyText(text, btn) {
+    var done = function () { if (btn) { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+  function fallback(text) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.cmd').forEach(function (box) {
+    var btn = box.querySelector('button.copy');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var clone = box.cloneNode(true);
+      clone.querySelector('button.copy').remove();
+      clone.querySelectorAll('.c').forEach(function (c) { c.remove(); });
+      var text = clone.textContent.split('\n').map(function (l) { return l.replace(/\s+$/, ''); })
+        .filter(function (l) { return l.trim().length; }).join('\n');
+      copyText(text, btn);
+    });
+  });
+
+  // Checklist persistence + progress
+  var boxes = document.querySelectorAll('ul.steps input[type=checkbox]');
+  var state = {};
+  try { state = JSON.parse(store.get('foldly-setup-checks-v2') || '{}') || {}; } catch (e) { state = {}; }
+  function update() {
+    var n = 0;
+    boxes.forEach(function (b, i) { if (b.checked) n++; b.closest('li').classList.toggle('done', b.checked); });
+    document.getElementById('bar').style.width = (boxes.length ? (n / boxes.length * 100) : 0) + '%';
+    document.getElementById('barLabel').textContent = n + ' of ' + boxes.length + ' steps done';
+  }
+  boxes.forEach(function (b, i) {
+    b.checked = !!state[i];
+    b.addEventListener('change', function () { state[i] = b.checked; store.set('foldly-setup-checks-v2', JSON.stringify(state)); update(); });
+  });
+  update();
+
+  // .env builder
+  var FIELDS = [
+    ['ANDROID_PACKAGE', 'com.foldly.paper.app', 'Keep as is. Can never change once on Play.', /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/],
+    ['EXPO_OWNER', '', 'Your Expo account (or organization) name', /^[A-Za-z0-9_-]+$/],
+    ['EAS_PROJECT_ID', '', 'projectId printed by eas init (a UUID)', /^[0-9a-f-]{36}$/],
+    ['EXPO_PUBLIC_FIREBASE_API_KEY', '', 'Firebase web app config → apiKey (AIza…)', /^AIza/],
+    ['EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', '', 'authDomain (<project-id>.firebaseapp.com)', /\./],
+    ['EXPO_PUBLIC_FIREBASE_PROJECT_ID', '', 'projectId (the id you typed at the top)', /^[a-z0-9-]+$/],
+    ['EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET', '', 'storageBucket', /\./],
+    ['EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', '', 'messagingSenderId (digits)', /^\d+$/],
+    ['EXPO_PUBLIC_FIREBASE_APP_ID', '', 'appId (1:…:web:…)', /^1:\d+:web:/],
+    ['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID', '', 'Auth → Google → Web SDK configuration → Web client ID', /\.apps\.googleusercontent\.com$/],
+    ['EXPO_PUBLIC_REVENUECAT_ANDROID_KEY', '', 'RevenueCat → API keys → Google public SDK key (goog_…)', /^goog_/],
+    ['EXPO_PUBLIC_ADMOB_ANDROID_APP_ID', 'ca-app-pub-3940256099942544~3347511713', 'AdMob App ID, with ~ (default is Google\'s sample ID)', /^ca-app-pub-\d+~\d+$/],
+    ['EXPO_PUBLIC_ADMOB_REWARDED_ANDROID', '', 'AdMob rewarded ad unit, with /', /^ca-app-pub-\d+\/\d+$/],
+    ['EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID', '', 'AdMob interstitial ad unit, with /', /^ca-app-pub-\d+\/\d+$/],
+    ['EXPO_PUBLIC_ADS_USE_TEST_IDS', 'false', 'false for production (preview builds force true in eas.json)', /^(true|false)$/],
+    ['EXPO_PUBLIC_PRIVACY_URL', '', 'https://<project-id>.web.app/privacy.html (confirm path when Hosting is built)', /^https:\/\//],
+    ['EXPO_PUBLIC_TERMS_URL', '', 'https://<project-id>.web.app/terms.html (confirm path when Hosting is built)', /^https:\/\//],
+    ['EXPO_PUBLIC_SUPPORT_EMAIL', 'rezahamza5@gmail.com', 'Support email (Pourly\'s address pre-filled; change if Foldly gets its own)', /^[^\s@]+@[^\s@]+\.[^\s@]+$/]
+  ];
+  var grid = document.getElementById('envGrid');
+  var vals = {};
+  try { vals = JSON.parse(store.get('foldly-setup-env') || '{}') || {}; } catch (e) { vals = {}; }
+  var inputs = {};
+  FIELDS.forEach(function (f) {
+    var row = document.createElement('div'); row.className = 'envrow';
+    var id = 'env_' + f[0];
+    row.innerHTML = '<label for="' + id + '"></label><input id="' + id + '" spellcheck="false" autocomplete="off"><small></small>';
+    row.querySelector('label').textContent = f[0];
+    row.querySelector('small').textContent = f[2];
+    var inp = row.querySelector('input');
+    inp.value = vals[f[0]] != null ? vals[f[0]] : f[1];
+    inp.addEventListener('input', render);
+    inputs[f[0]] = inp;
+    grid.appendChild(row);
+  });
+  function buildText() {
+    var lines = [];
+    FIELDS.forEach(function (f, i) {
+      if (i === 3) lines.push('# Firebase JS SDK config');
+      lines.push(f[0] + '=' + inputs[f[0]].value.trim());
+    });
+    return lines.join('\n') + '\n';
+  }
+  function render() {
+    var save = {};
+    FIELDS.forEach(function (f) {
+      var v = inputs[f[0]].value.trim();
+      save[f[0]] = inputs[f[0]].value;
+      inputs[f[0]].classList.toggle('bad', v.length > 0 && !f[3].test(v));
+    });
+    store.set('foldly-setup-env', JSON.stringify(save));
+    document.getElementById('envOut').textContent = buildText();
+  }
+  render();
+  document.getElementById('copyEnv').addEventListener('click', function (e) { copyText(buildText(), e.currentTarget); });
+  document.getElementById('dlEnv').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buildText()], { type: 'text/plain' }));
+    a.download = '.env'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById('clearEnv').addEventListener('click', function () {
+    if (!confirm('Clear all .env fields?')) return;
+    store.del('foldly-setup-env');
+    FIELDS.forEach(function (f) { inputs[f[0]].value = f[1]; });
+    render();
+  });
+
+  // Secret generator
+  document.getElementById('genSecret').addEventListener('click', function () {
+    var bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
+    var hex = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    document.getElementById('secretVal').textContent = 'Bearer ' + hex;
+    document.getElementById('secretBox').hidden = false;
+  });
+})();
+</script>
+<script>
+(function () {
+  var K = 'foldly-firebase-project-id';
+  var inp = document.getElementById('pidInput');
+  if (!inp) return;
+  try { inp.value = localStorage.getItem(K) || ''; } catch (e) {}
+  function apply() {
+    var id = inp.value.trim() || 'YOUR-PROJECT-ID';
+    document.querySelectorAll('.pid').forEach(function (s) { s.textContent = id; });
+  }
+  inp.addEventListener('input', function () { try { localStorage.setItem(K, inp.value.trim()); } catch (e) {} apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>
