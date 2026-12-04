@@ -14,11 +14,14 @@ interface HudProps {
   hard: boolean;
   coins: number;
   onPause: () => void;
+  /** Replaces "Level N" (the Daily shows its own title). */
+  title?: string;
 }
 
 /** Top bar (spec §12): pause, "Level N" with a crown on hard levels, coin balance. */
-function HudComponent({ rect, level, hard, coins, onPause }: HudProps) {
+function HudComponent({ rect, level, hard, coins, onPause, title }: HudProps) {
   const { t } = useTranslation();
+  const heading = title ?? t('hud.level', { level });
   return (
     <View
       pointerEvents="box-none"
@@ -35,12 +38,10 @@ function HudComponent({ rect, level, hard, coins, onPause }: HudProps) {
         style={styles.title}
         accessible
         accessibilityRole="header"
-        accessibilityLabel={
-          hard ? `${t('hud.level', { level })}, ${t('hud.hard')}` : t('hud.level', { level })
-        }
+        accessibilityLabel={hard ? `${heading}, ${t('hud.hard')}` : heading}
       >
         {hard ? <Ionicons name="trophy" size={16} color={colors.coin} /> : null}
-        <Text style={styles.titleText}>{t('hud.level', { level })}</Text>
+        <Text style={styles.titleText}>{heading}</Text>
       </View>
       <CoinBadge coins={coins} />
     </View>

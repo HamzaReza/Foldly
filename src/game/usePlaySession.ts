@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ECONOMY } from '@/config/economy';
+import { ECONOMY, type Reward } from '@/config/economy';
 import { makeConfetti, MAX_CONFETTI } from '@/render/Confetti';
 import {
   BOARD_MODE_FOLD,
@@ -36,11 +36,12 @@ import {
 } from '@/render/timings';
 import { playSound } from '@/services/audio';
 import { hapticCrease, hapticError, hapticFold, hapticPunch, hapticWin } from '@/services/haptics';
-import { useGameStore } from '@/state/gameStore';
+import { selectDailySnapshotFor, useGameStore } from '@/state/gameStore';
 import { useProgressStore } from '@/state/progressStore';
 import {
   createState,
   foldState,
+  MAX_REPLAY_ACTIONS,
   type FoldAction,
   type GameAction,
   type Level,
@@ -70,6 +71,7 @@ import {
   type GameInput,
   type StuckReason,
 } from './controller';
+import type { AlbumChapterReward } from './chapters';
 import {
   hintFromResult,
   repeatHint,
@@ -77,6 +79,7 @@ import {
   type ShownHint,
   type SlicedSearch,
 } from './hints';
+import { getDailyLevel, isDailyScorable } from './dailySeed';
 import { getLevel, prefetchLevel } from './levels';
 import {
   modeFor,
@@ -107,7 +110,27 @@ export type PlayOverlay =
       /** The stuck overlay it was opened from; closing the coins dialog returns to it. */
       back: StuckState | null;
     }
-  | { kind: 'win'; stars: Stars; coins: number; actions: number }
+  | {
+      kind: 'win';
+      stars: Stars;
+      coins: number;
+      actions: number;
+      /** Chapter albums this win completed (from `recordWin`), shown on the win overlay. */
+      albumRewards: AlbumChapterReward[];
+    }
+  /** The daily puzzle was solved: scored (coins, streak, chest) or unscored practice. */
+  | {
+      kind: 'dailyWin';
+      stars: Stars;
+      actions: number;
+      scored: boolean;
+      /** Practice because the attempt ran past the leaderboard's replay limit. */
+      overLimit: boolean;
+      coins: number;
+      /** The streak after this win (unchanged for practice). */
+      streak: number;
+      chest: Reward | null;
+    }
   /** Restart after a hint or Extra Punch in this attempt; Cancel returns to `back`. */
   | { kind: 'confirmRestart'; back: PlayOverlay };
 
@@ -116,7 +139,8 @@ export type ToastKey =
   | 'hint.exhausted'
   | 'hint.capped'
   | 'actions.extraPunchLimit'
-  | 'actions.extraPunchAdded';
+  | 'actions.extraPunchAdded'
+  | 'daily.overLimit';
 
 export interface Toast {
   id: number;
@@ -132,7 +156,15 @@ export interface PlaySessionOptions {
   high: boolean;
   /** The level to open (resumes its snapshot when one matches). */
   initialLevel: number;
+  /**
+   * Plays the daily puzzle of this date instead of `initialLevel` (resumes today's daily in
+   * progress). Fixed for the session: a daily stays a daily (practice after it was scored).
+   */
+  daily?: string | null;
 }
+
+/** The daily puzzle's `Game.levelNumber`: outside 1–5, so it never shows the guided steps. */
+export const DAILY_LEVEL_NUMBER = 0;
 
 const PARTICLES_HIGH = 8;
 const PARTICLES_LOW = 5;
@@ -166,11 +198,31 @@ interface OpeningState {
   selected: number;
 }
 
-function openingState(levelNumber: number, resume: boolean): OpeningState {
-  const level = getLevel(levelNumber);
-  const snapshot = useGameStore.getState().snapshot;
-  const restored = resume && snapshot !== null ? restoreGame(levelNumber, level, snapshot) : null;
-  const game = restored ?? createGame(levelNumber, level);
+/** A fresh or resumed daily: no Extra Punches in the Daily, so its snapshot is only the log. */
+function openingDaily(dateKey: string, resume: boolean): Game {
+  const level = getDailyLevel(dateKey);
+  const saved = resume ? selectDailySnapshotFor(dateKey)(useGameStore.getState()) : null;
+  const restored =
+    saved !== null
+      ? restoreGame(DAILY_LEVEL_NUMBER, level, {
+          level: DAILY_LEVEL_NUMBER,
+          extraPunches: 0,
+          log: saved.log,
+        })
+      : null;
+  return restored ?? createGame(DAILY_LEVEL_NUMBER, level);
+}
+
+function openingState(levelNumber: number, resume: boolean, daily: string | null): OpeningState {
+  let game: Game;
+  if (daily !== null) {
+    game = openingDaily(daily, resume);
+  } else {
+    const level = getLevel(levelNumber);
+    const snapshot = useGameStore.getState().snapshot;
+    const restored = resume && snapshot !== null ? restoreGame(levelNumber, level, snapshot) : null;
+    game = restored ?? createGame(levelNumber, level);
+  }
   const view = tutorialView(game);
   return {
     game,
@@ -182,9 +234,10 @@ function openingState(levelNumber: number, resume: boolean): OpeningState {
 
 export function usePlaySession(options: PlaySessionOptions) {
   const { width, height, insets, reducedMotion, high, initialLevel } = options;
+  const [dailyKey] = useState<string | null>(options.daily ?? null);
   const animator = useBoardAnimator();
   const [gate] = useState(() => new InputGate());
-  const [opening] = useState(() => openingState(initialLevel, true));
+  const [opening] = useState(() => openingState(initialLevel, true, dailyKey));
   const epoch = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const searches = useRef<SlicedSearch[]>([]);
@@ -277,12 +330,40 @@ export function usePlaySession(options: PlaySessionOptions) {
     [setGuide],
   );
 
-  const commit = useCallback((next: Game) => {
-    gameRef.current = next;
-    setGame(next);
-    if (next.won) useGameStore.getState().clearSnapshot();
-    else useGameStore.getState().saveSnapshot(snapshotOf(next));
-  }, []);
+  /** Persists the game in progress (the daily into its own slot), or drops it once won. */
+  const persist = useCallback(
+    (next: Game) => {
+      const store = useGameStore.getState();
+      if (dailyKey !== null) {
+        // An untouched daily (just opened, or restarted) is not a game to resume: a cold start
+        // or the Daily screen's Resume would otherwise reopen an empty practice board.
+        if (next.won || next.log.length === 0) store.clearDailySnapshot();
+        else store.saveDailySnapshot({ dateKey: dailyKey, log: [...next.log] });
+      } else if (next.won) store.clearSnapshot();
+      else store.saveSnapshot(snapshotOf(next));
+    },
+    [dailyKey],
+  );
+
+  const commit = useCallback(
+    (next: Game) => {
+      const before = gameRef.current.log.length;
+      gameRef.current = next;
+      setGame(next);
+      persist(next);
+      // A scorable daily that just ran past the leaderboard's replay limit turns into practice:
+      // say so once, at the crossing (spec §20: the server rejects longer replays).
+      if (
+        dailyKey !== null &&
+        before <= MAX_REPLAY_ACTIONS &&
+        next.log.length > MAX_REPLAY_ACTIONS &&
+        isDailyScorable(useProgressStore.getState(), dailyKey)
+      ) {
+        showToast('daily.overLimit', { max: MAX_REPLAY_ACTIONS });
+      }
+    },
+    [dailyKey, persist, showToast],
+  );
 
   /** Refreshes the guide and caption, and moves the toolbar to the mode the next step needs. */
   const afterAction = useCallback(
@@ -310,7 +391,7 @@ export function usePlaySession(options: PlaySessionOptions) {
       gate.reset();
       animator.cancelAll();
       animator.setBusy(false);
-      const next = openingState(levelNumber, resume);
+      const next = openingState(levelNumber, resume, dailyKey);
       commit(next.game);
       presentGame(next.game, layoutFor(next.game.level));
       setOverlay({ kind: 'none' });
@@ -323,6 +404,7 @@ export function usePlaySession(options: PlaySessionOptions) {
       applyView,
       cancelPending,
       commit,
+      dailyKey,
       gate,
       layoutFor,
       presentGame,
@@ -337,9 +419,9 @@ export function usePlaySession(options: PlaySessionOptions) {
     animator.setGuide(opening.view.guide);
     animator.setSelected(opening.selected);
     animator.setMode(opening.mode === 'fold' ? BOARD_MODE_FOLD : BOARD_MODE_PUNCH);
-    if (!opening.game.won) useGameStore.getState().saveSnapshot(snapshotOf(opening.game));
+    if (!opening.game.won) persist(opening.game);
     return cancelPending;
-  }, [animator, cancelPending, layoutFor, opening, presentGame]);
+  }, [animator, cancelPending, layoutFor, opening, persist, presentGame]);
 
   // The window or insets changed (portrait-locked, so rarely): redraw the resting stack.
   useEffect(() => {
@@ -436,13 +518,32 @@ export function usePlaySession(options: PlaySessionOptions) {
       const { reducedMotion: reduced } = optionsRef.current;
       const currentLayout = layoutRef.current;
       const stars = currentStars(g);
-      const outcome = useProgressStore
-        .getState()
-        .recordWin({ level: g.levelNumber, stars, hard: g.level.hard });
+      const actions = actionCount(g);
+      const overLimit = g.log.length > MAX_REPLAY_ACTIONS;
+      // Only an attempt that would otherwise have scored says it lost its score to the limit.
+      const lostToLimit =
+        dailyKey !== null && overLimit && isDailyScorable(useProgressStore.getState(), dailyKey);
+      // The daily records its own win (scored once per date, else practice) and keeps the scored
+      // attempt's replay for the leaderboard (Phase 3) and the share text.
+      const dailyOutcome =
+        dailyKey === null
+          ? null
+          : useProgressStore
+              .getState()
+              .recordDailyWin({ dateKey: dailyKey, actions, stars, overLimit });
+      if (dailyKey !== null && dailyOutcome?.scored === true) {
+        useGameStore.getState().recordDailyReplay(dailyKey, g.log);
+      }
+      const outcome =
+        dailyKey === null
+          ? useProgressStore
+              .getState()
+              .recordWin({ level: g.levelNumber, stars, hard: g.level.hard })
+          : null;
       hapticWin();
       setGuide(null);
       setCaption(null);
-      prefetchLevel(g.levelNumber + 1);
+      if (dailyKey === null) prefetchLevel(g.levelNumber + 1);
       const holes = holesOf(g);
       const steps = foldsOnBoard(g).map((f) =>
         buildFoldStep(f.before, f.action, foldState(f.before, f.action), currentLayout),
@@ -478,10 +579,30 @@ export function usePlaySession(options: PlaySessionOptions) {
         })
         .then(() => {
           if (token !== epoch.current) return;
-          setOverlay({ kind: 'win', stars, coins: outcome.coins, actions: actionCount(g) });
+          if (dailyOutcome !== null) {
+            setOverlay({
+              kind: 'dailyWin',
+              stars,
+              actions,
+              scored: dailyOutcome.scored,
+              overLimit: lostToLimit,
+              coins: dailyOutcome.coins,
+              streak: dailyOutcome.streak,
+              chest: dailyOutcome.chest,
+            });
+            return;
+          }
+          if (outcome === null) return;
+          setOverlay({
+            kind: 'win',
+            stars,
+            coins: outcome.coins,
+            actions,
+            albumRewards: outcome.albumRewards,
+          });
         });
     },
-    [animator, later, setGuide],
+    [animator, dailyKey, later, setGuide],
   );
 
   const doPunch = useCallback(
@@ -724,6 +845,8 @@ export function usePlaySession(options: PlaySessionOptions) {
 
   const extraPunch = useCallback(() => {
     const g = gameRef.current;
+    // No Extra Punch in the Daily: the leaderboard replay is checked against the level's own cap.
+    if (dailyKey !== null) return;
     if (!canAddExtraPunch(g)) {
       showToast('actions.extraPunchLimit', { count: ECONOMY.extraPunchesPerLevelMax });
       return;
@@ -748,7 +871,7 @@ export function usePlaySession(options: PlaySessionOptions) {
     playSound('coin');
     setOverlay((o) => (o.kind === 'stuck' ? { kind: 'none' } : o));
     showToast('actions.extraPunchAdded', { cap: next.level.punchCap + next.extraPunches });
-  }, [commit, showToast]);
+  }, [commit, dailyKey, showToast]);
 
   const restartLevel = useCallback(() => {
     cancelPending();
@@ -797,6 +920,8 @@ export function usePlaySession(options: PlaySessionOptions) {
     toast,
     hintBusy,
     tutorial: isTutorialLevel(game.levelNumber),
+    /** The daily's date key, or null in a numbered level. */
+    daily: dailyKey,
     setOverlay,
     clearToast: () => setToast(null),
     changeMode,

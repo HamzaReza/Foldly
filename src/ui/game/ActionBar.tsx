@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ECONOMY } from '@/config/economy';
+import { formatNumber } from '@/i18n/numbers';
 import type { Rect } from '@/render/layout';
 import { IconButton } from '@/ui/IconButton';
 import { spacing, zIndex } from '@/ui/tokens';
@@ -18,6 +19,8 @@ interface ActionBarProps {
   onHint: () => void;
   onRestart: () => void;
   onExtraPunch: () => void;
+  /** False hides Extra Punch (not available in the Daily). */
+  showExtraPunch?: boolean;
 }
 
 /** Undo, Hint (count or price), Restart, Extra Punch (count or price) (spec §12). */
@@ -32,14 +35,17 @@ function ActionBarComponent({
   onHint,
   onRestart,
   onExtraPunch,
+  showExtraPunch = true,
 }: ActionBarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const count = (n: number): string => formatNumber(n, i18n.language);
   return (
     <View
       style={[styles.bar, { top: rect.y, left: rect.x, width: rect.width, height: rect.height }]}
     >
       <IconButton
         icon="arrow-undo"
+        mirrorInRTL
         label={t('actions.undo')}
         accessibilityLabel={t('actions.undoA11y')}
         onPress={onUndo}
@@ -50,7 +56,7 @@ function ActionBarComponent({
       <IconButton
         icon="bulb-outline"
         label={t('actions.hint')}
-        badge={hints > 0 ? String(hints) : String(ECONOMY.hintCost)}
+        badge={count(hints > 0 ? hints : ECONOMY.hintCost)}
         badgeIsPrice={hints === 0}
         accessibilityLabel={
           hints > 0
@@ -70,21 +76,23 @@ function ActionBarComponent({
         style={styles.button}
         testID="restart"
       />
-      <IconButton
-        icon="add-circle-outline"
-        label={t('actions.extraPunch')}
-        badge={extraPunches > 0 ? String(extraPunches) : String(ECONOMY.extraPunchCost)}
-        badgeIsPrice={extraPunches === 0}
-        accessibilityLabel={
-          extraPunches > 0
-            ? t('actions.extraPunchA11y', { count: extraPunches })
-            : t('actions.extraPunchPriceA11y', { price: ECONOMY.extraPunchCost })
-        }
-        onPress={onExtraPunch}
-        disabled={!canExtraPunch}
-        style={styles.button}
-        testID="extra-punch"
-      />
+      {showExtraPunch ? (
+        <IconButton
+          icon="add-circle-outline"
+          label={t('actions.extraPunch')}
+          badge={count(extraPunches > 0 ? extraPunches : ECONOMY.extraPunchCost)}
+          badgeIsPrice={extraPunches === 0}
+          accessibilityLabel={
+            extraPunches > 0
+              ? t('actions.extraPunchA11y', { count: extraPunches })
+              : t('actions.extraPunchPriceA11y', { price: ECONOMY.extraPunchCost })
+          }
+          onPress={onExtraPunch}
+          disabled={!canExtraPunch}
+          style={styles.button}
+          testID="extra-punch"
+        />
+      ) : null}
     </View>
   );
 }
