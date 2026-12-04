@@ -1,17 +1,25 @@
-/** Generates and solver-validates levels 1–300 into src/game/levels.generated.ts. */
+/**
+ * Generates and solver-validates levels 1–300 into src/game/levels.generated.ts. Every level's
+ * target is unique up to mirror images and turns of its grid (`generateUniqueLevel`), so the same
+ * as `generateLevelSequence(300)`, written out level by level to report the retries.
+ */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { encodeLevel, generateLevelNumber, solveLevel } from '../shared/fold';
+import { encodeLevel, generateUniqueLevel, levelKey, solveLevel } from '../shared/fold';
 
 export const PRECOMPUTED_LEVELS = 300;
 
 const lines: string[] = [];
+const used = new Set<string>();
+const retried: string[] = [];
 for (let n = 1; n <= PRECOMPUTED_LEVELS; n++) {
-  const level = generateLevelNumber(n);
+  const { level, retries } = generateUniqueLevel(n, used);
   const check = solveLevel(level);
   if (check.status !== 'solved' || check.punches > level.punchCap) {
     throw new Error(`Level ${n} failed re-validation (${check.status})`);
   }
+  used.add(levelKey(level));
+  if (retries > 0) retried.push(`${n}(+${retries})`);
   lines.push(`  '${encodeLevel(level)}',`);
 }
 
@@ -23,3 +31,4 @@ ${lines.join('\n')}
 `;
 writeFileSync(resolve(__dirname, '../src/game/levels.generated.ts'), out);
 console.log(`Wrote ${lines.length} levels.`);
+console.log(`Re-seeded to avoid a repeated target: ${retried.length > 0 ? retried.join(' ') : 'none'}`);

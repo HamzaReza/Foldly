@@ -4,7 +4,8 @@ Android-only paper-folding logic puzzle (Expo, React Native). Fold a gridded she
 creases, punch through every layer at once, and make the unfolded hole pattern match the target
 in as few punches as the level allows.
 
-Status: **Phase 0 (engine and calibration)**. There is no UI yet.
+Status: **Phase 1 (playable core)**. Home and the play screen only: no level select, album,
+daily, shop, themes, settings screen, Firebase, purchases or ads yet.
 
 ## Setup
 
@@ -27,6 +28,8 @@ Use `yarn` for everything and `npx expo install` for Expo packages. Never npm or
 | `yarn calibrate [maxLevel]` | Prints par, cap, holes, node counts and seed attempts per difficulty band   |
 | `yarn gen:levels`           | Generates and re-validates levels 1–300 into `src/game/levels.generated.ts` |
 | `yarn doctor`               | `expo-doctor`                                                               |
+| `yarn android`              | Builds and installs the dev client on a connected phone                     |
+| `yarn export:android`       | `expo export --platform android` (JS bundle check, output in `dist/`)       |
 
 ## Puzzle engine (`shared/fold`)
 
@@ -46,6 +49,25 @@ Functions get identical results.
   punches make the target; the solver validates it and sets par and the punch cap.
 - `codec.ts`: compact level strings. `replay.ts`: replay validation for the verified daily
   leaderboard. `stars.ts`, `share.ts`: star thresholds and share text.
+
+## App (Phase 1)
+
+- `app/`: `_layout.tsx` (hydrates the stores, starts i18n and audio, hides the splash after the
+  first layout with a 1.5 s safety timeout), `index.tsx` (Home), `play.tsx` (the level).
+- `src/game/`: `controller.ts` is the pure game reducer (counters, undo, replay log, snapshot
+  restore, input queue of length 1); `usePlaySession.ts` drives it, the animations, sounds,
+  haptics, hints (`hints.ts`, sliced solver), stuck handling and the guided levels 1–5
+  (`tutorial.ts`).
+- `src/render/`: one full-screen Skia canvas (`Board.tsx`). `layout.ts` is the pure screen
+  layout and hit testing; `scene.ts` draws the paper, folds and punches as pictures on the UI
+  thread; `boardValues.ts` owns the shared values and plays the animations with the durations in
+  `timings.ts`.
+- `src/state/`: zustand stores persisted to AsyncStorage (`settings`, `progress`, and a debounced
+  in-level `game` snapshot), versioned with `migrations.ts`. Economy values: `src/config/economy.ts`.
+- `src/ui/`: HUD, minimap counters, toolbar, action bar, fold arrows and the overlays (Pause, Win,
+  Stuck, Coins). Android Back goes through `src/utils/backStack.ts`; Back in a level opens Pause.
+- `patches/expo-haptics+58.0.8.patch` (applied by `postinstall`) tags haptics as media/game usage so
+  the system touch-feedback switch does not silence them; the in-game Vibration toggle decides.
 
 See `docs/DECISIONS.md` for every deviation from the spec.
 

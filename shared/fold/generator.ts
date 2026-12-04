@@ -116,3 +116,77 @@ export const generateLevelNumber = (level: number, opts: SolverOptions = {}): Le
 
 export const generateDailyLevel = (dateKey: string, opts: SolverOptions = {}): Level =>
   generateLevel(DAILY_CONFIG, dailySeed(dateKey), opts);
+
+/** Seed step between de-duplication retries of one level number (a prime, so ranges rarely meet). */
+export const DEDUPE_SEED_STEP = 7919;
+/** Retries before giving up on a unique target for one level number. */
+export const DEDUPE_MAX_TRIES = 200;
+
+/**
+ * Canonical key of a target pattern: the grid size plus the smallest bit string over the grid's
+ * symmetries (mirror images and the half turn; on a square grid also the quarter turns and
+ * diagonal flips). Two levels with the same key play the same puzzle.
+ */
+export function targetKey(w: number, h: number, target: Uint8Array): string {
+  const maps: ((x: number, y: number) => [number, number])[] = [
+    (x, y) => [x, y],
+    (x, y) => [w - 1 - x, y],
+    (x, y) => [x, h - 1 - y],
+    (x, y) => [w - 1 - x, h - 1 - y],
+  ];
+  if (w === h) {
+    for (const m of maps.slice()) maps.push((x, y) => m(y, x));
+  }
+  let best: string | null = null;
+  for (const m of maps) {
+    const bits: string[] = new Array<string>(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const [tx, ty] = m(x, y);
+        bits[ty * w + tx] = target[y * w + x] ? '1' : '0';
+      }
+    }
+    const s = bits.join('');
+    if (best === null || s < best) best = s;
+  }
+  return `${w}x${h}:${best}`;
+}
+
+export const levelKey = (level: Level): string => targetKey(level.w, level.h, level.target);
+
+export interface UniqueLevel {
+  level: Level;
+  /** Extra seeds tried because the target repeated an earlier level (0 = the plain seed). */
+  retries: number;
+}
+
+/**
+ * Level `n` with a target no level in `used` already has (keys from `levelKey`). Tries the plain
+ * level seed first, then `levelSeed(n) + k × DEDUPE_SEED_STEP` for k = 1, 2, …; deterministic for
+ * the same `used` set. Does not modify `used`.
+ */
+export function generateUniqueLevel(
+  n: number,
+  used: ReadonlySet<string>,
+  opts: SolverOptions = {},
+): UniqueLevel {
+  const config = getLevelConfig(n);
+  const seed = levelSeed(n);
+  for (let k = 0; k <= DEDUPE_MAX_TRIES; k++) {
+    const level = generateLevel(config, (seed + k * DEDUPE_SEED_STEP) >>> 0, opts);
+    if (!used.has(levelKey(level))) return { level, retries: k };
+  }
+  throw new Error(`generateUniqueLevel: no unique target for level ${n}`);
+}
+
+/** Levels 1…count, each with a target unlike every earlier one (what `yarn gen:levels` ships). */
+export function generateLevelSequence(count: number, opts: SolverOptions = {}): Level[] {
+  const used = new Set<string>();
+  const out: Level[] = [];
+  for (let n = 1; n <= count; n++) {
+    const { level } = generateUniqueLevel(n, used, opts);
+    used.add(levelKey(level));
+    out.push(level);
+  }
+  return out;
+}

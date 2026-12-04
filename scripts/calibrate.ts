@@ -12,6 +12,8 @@ import {
   solveLevel,
   tryGenerate,
   generateLevel,
+  generateUniqueLevel,
+  levelKey,
   type Level,
 } from '../shared/fold';
 
@@ -20,6 +22,8 @@ interface Row {
   level_: Level;
   attempts: number;
   fallback: boolean;
+  /** Re-seeds because the target repeated an earlier level (as yarn gen:levels does). */
+  dedupe: number;
   genMs: number;
   hintNodes: number;
   hintStatus: string;
@@ -28,6 +32,7 @@ interface Row {
 
 const maxLevel = Number(process.argv[2] ?? 300);
 const rows: Row[] = [];
+const used = new Set<string>();
 const t0 = Date.now();
 for (let n = 1; n <= maxLevel; n++) {
   const cfg = getLevelConfig(n);
@@ -39,6 +44,13 @@ for (let n = 1; n <= maxLevel; n++) {
     level = tryGenerate(cfg, (seed + attempts) >>> 0);
   const fallback = !level;
   if (!level) level = generateLevel(cfg, seed);
+  let dedupe = 0;
+  if (used.has(levelKey(level))) {
+    const unique = generateUniqueLevel(n, used);
+    level = unique.level;
+    dedupe = unique.retries;
+  }
+  used.add(levelKey(level));
   const genMs = Date.now() - start;
   const hint = solveLevel(level);
   rows.push({
@@ -46,6 +58,7 @@ for (let n = 1; n <= maxLevel; n++) {
     level_: level,
     attempts,
     fallback,
+    dedupe,
     genMs,
     hintNodes: hint.nodes,
     hintStatus: hint.status,
@@ -82,7 +95,7 @@ for (const band of BANDS) {
   console.log(`  punch cap    ${hist(L.map((l) => l.punchCap))}`);
   console.log(`  target holes ${stat(L.map((l) => countCells(l.target)))}`);
   console.log(
-    `  seed tries   ${stat(rs.map((r) => r.attempts))}   fallbacks: ${rs.filter((r) => r.fallback).length}`,
+    `  seed tries   ${stat(rs.map((r) => r.attempts))}   fallbacks: ${rs.filter((r) => r.fallback).length}   repeat re-seeds: ${rs.filter((r) => r.dedupe > 0).length}`,
   );
   console.log(`  gen ms       ${stat(rs.map((r) => r.genMs))}`);
   console.log(`  hint nodes   ${stat(rs.map((r) => r.hintNodes))}   (from start, unbounded folds)`);

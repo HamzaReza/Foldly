@@ -5,7 +5,10 @@ import {
   encodeLevel,
   generateDailyLevel,
   generateLevelNumber,
+  generateUniqueLevel,
   getLevelConfig,
+  levelKey,
+  targetKey,
   levelSeed,
   solveLevel,
   tryGenerate,
@@ -82,6 +85,64 @@ describe('generator', () => {
   });
 });
 
+describe('unique targets', () => {
+  test('targetKey treats mirror images and turns of the same grid as one puzzle', () => {
+    // 3×4 sheet, holes at (0,0) and (1,0): its mirror and half turn match, a different pair does not.
+    const t = (cells: [number, number][], w = 3, h = 4) => {
+      const a = new Uint8Array(w * h);
+      for (const [x, y] of cells) a[y * w + x] = 1;
+      return targetKey(w, h, a);
+    };
+    const base = t([
+      [0, 0],
+      [1, 0],
+    ]);
+    expect(
+      t([
+        [2, 0],
+        [1, 0],
+      ]),
+    ).toBe(base);
+    expect(
+      t([
+        [2, 3],
+        [1, 3],
+      ]),
+    ).toBe(base);
+    expect(
+      t([
+        [0, 1],
+        [1, 1],
+      ]),
+    ).not.toBe(base);
+    // On a square grid a quarter turn is the same puzzle too.
+    expect(
+      t(
+        [
+          [0, 0],
+          [0, 1],
+        ],
+        3,
+        3,
+      ),
+    ).toBe(
+      t(
+        [
+          [0, 0],
+          [1, 0],
+        ],
+        3,
+        3,
+      ),
+    );
+  });
+
+  test('every precomputed level has a target unlike every other level', () => {
+    const keys = LEVEL_DATA.map((s) => levelKey(decodeLevel(s)));
+    expect(new Set(keys).size).toBe(LEVEL_DATA.length);
+  });
+});
+
 describe('codec', () => {
   test('round-trips every precomputed level', () => {
     for (const s of LEVEL_DATA) expect(encodeLevel(decodeLevel(s))).toBe(s);
@@ -95,8 +156,12 @@ describe('codec', () => {
 describe('precomputed levels 1–300', () => {
   test('300 levels, each matching the generator and its config', () => {
     expect(LEVEL_DATA).toHaveLength(300);
-    for (const n of [1, 2, 5, 6, 20, 21, 60, 61, 150]) {
-      expect(LEVEL_DATA[n - 1]).toBe(encodeLevel(generateLevelNumber(n)));
+    // Each level is the generator's level for its number, re-seeded only when its target repeats
+    // an earlier level (generateLevelSequence); the earlier levels' keys come from the table.
+    const keysBefore = (n: number) =>
+      new Set(LEVEL_DATA.slice(0, n - 1).map((s) => levelKey(decodeLevel(s))));
+    for (const n of [1, 2, 5, 6, 10, 12, 14, 20, 21, 60, 61, 76, 150]) {
+      expect(LEVEL_DATA[n - 1]).toBe(encodeLevel(generateUniqueLevel(n, keysBefore(n)).level));
     }
     LEVEL_DATA.forEach((s, i) => {
       const lvl = decodeLevel(s);
