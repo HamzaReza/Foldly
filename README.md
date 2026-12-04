@@ -76,7 +76,8 @@ See `docs/DECISIONS.md` for every deviation from the spec.
 
 - English lives in the core `src/i18n/locales/en.json` (play screen, HUD, overlays) plus one file
   per feature in `src/i18n/locales/en/<feature>.json`: `home`, `levels`, `album`, `daily`,
-  `themes`, `settings`. A feature file's keys land under its file name: `daily.json`'s
+  `themes`, `settings`, `account` (sign-in, sign-out, delete and sync messages shared by
+  Settings, Home and Daily). A feature file's keys land under its file name: `daily.json`'s
   `"title"` is `t('daily.title')`. A feature may extend a namespace the core file already has
   (`home.json` adds to `home.*`).
 - Each screen edits only its own feature file. A new feature file is added to the import list in
@@ -176,6 +177,26 @@ numbered levels: playing the daily (its level from `getDailyLevel`, `recordDaily
 practice afterwards) and resuming it after a kill are part of the Daily screen's work; a new
 snapshot field needs a `GAME_VERSION` bump with a migration in `src/state/migrations.ts`. The win
 overlay does not show `WinOutcome.albumRewards` yet.
+
+## Phase 3: Firebase
+
+- `initFirebase()` (`src/services/cloud.ts`) starts auth, cloud sync and leaderboard submission;
+  it is offline and synchronous. Missing `EXPO_PUBLIC_FIREBASE_*` config puts the account in
+  `disabled` mode.
+- Sign-in, sign-out and deletion: `src/services/account.ts`; account state:
+  `src/state/accountStore.ts`. The pure cloud-save merge is `src/services/cloudSave.ts`; the sync
+  runtime is `cloudSync.ts`. `useDailyLeaderboard` and automatic score submission:
+  `src/services/leaderboard.ts`. `USE_SERVER_FUNCTIONS` (`src/config/constants.ts`) turns
+  submissions off.
+- Backend: `functions/` (Cloud Functions v2, Node 22): `submitDailyScore`, `deleteMyAccount`,
+  `revenuecatWebhook`. Install with `yarn --cwd functions` and `yarn --cwd firebase/rules-tests`.
+  Tests: `yarn functions:test` (unit and golden), `yarn rules:test` and
+  `yarn functions:test:emulator` (both need `JAVA_HOME` set to JDK 21 and run on the
+  `demo-foldly` emulator project). Shared engine code is copied into `functions/src/shared` by
+  `scripts/sync-shared.mjs`; never edit the copies.
+- Rules: `firebase/firestore.rules`, indexes: `firebase/firestore.indexes.json`. Deploy rule
+  changes before shipping a client that writes new fields.
+- The shared contract the three parts were built against is `handoff/phase3-contract.md`.
 
 ## Resolved versions
 
