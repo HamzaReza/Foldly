@@ -1,56 +1,72 @@
-# Welcome to your Expo app 👋
+# Foldly: Paper Fold Puzzle
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Android-only paper-folding logic puzzle (Expo, React Native). Fold a gridded sheet along its
+creases, punch through every layer at once, and make the unfolded hole pattern match the target
+in as few punches as the level allows.
 
-## Get started
+Status: **Phase 0 (engine and calibration)**. There is no UI yet.
 
-1. Install dependencies
+## Setup
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Requires Node 22, yarn 1.22.x and (for device builds) JDK 17 and the Android SDK.
 
 ```bash
-npm run reset-project
+yarn install
+cp .env.example .env   # fill in keys as each phase needs them
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Use `yarn` for everything and `npx expo install` for Expo packages. Never npm or pnpm installs.
 
-### Other setup steps
+## Scripts
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Script                      | What it does                                                                |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `yarn typecheck`            | `tsc --noEmit`                                                              |
+| `yarn lint`                 | ESLint, 0 warnings allowed                                                  |
+| `yarn test`                 | Jest                                                                        |
+| `yarn calibrate [maxLevel]` | Prints par, cap, holes, node counts and seed attempts per difficulty band   |
+| `yarn gen:levels`           | Generates and re-validates levels 1–300 into `src/game/levels.generated.ts` |
+| `yarn doctor`               | `expo-doctor`                                                               |
 
-## Learn more
+## Puzzle engine (`shared/fold`)
 
-To learn more about developing your project with Expo, look at the following resources:
+Plain TypeScript, integer math only, no React Native or Node imports, so the app, Jest and Cloud
+Functions get identical results.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- `state.ts`, `fold.ts`, `punch.ts`: the exact game rules over a per-cell `FoldState`
+  (spec §6, §7.1–7.3). A fold reflects the moving side across the crease and shifts back to 0;
+  the stack shrinks to `max(k, size − k)`.
+- `signature.ts`: a vertical fold moves whole columns and a horizontal fold whole rows, so a fold
+  configuration is two small integers (each column's and row's current coordinate, 3 bits each).
+  Signatures canonicalise mirror images.
+- `solver.ts`: A\* by total actions with an integer, consistent lower bound and hole-superset
+  dominance. Same optimal answers as breadth-first search with far fewer nodes. Node budget
+  (default 300,000), never wall-clock. `step(n)` runs in slices for on-device hints.
+- `generator.ts`, `difficulty.ts`, `rng.ts`: seeded (mulberry32) level generation. Random folds and
+  punches make the target; the solver validates it and sets par and the punch cap.
+- `codec.ts`: compact level strings. `replay.ts`: replay validation for the verified daily
+  leaderboard. `stars.ts`, `share.ts`: star thresholds and share text.
 
-## Join the community
+See `docs/DECISIONS.md` for every deviation from the spec.
 
-Join our community of developers creating universal apps.
+## Resolved versions
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Package                                   | Version |
+| ----------------------------------------- | ------- |
+| expo                                      | 58.1.1  |
+| react-native                              | 0.88.1  |
+| react                                     | 19.3.0  |
+| react-native-reanimated                   | 4.7.1   |
+| react-native-worklets                     | 0.13.0  |
+| react-native-gesture-handler              | 3.3.0   |
+| @shopify/react-native-skia                | 2.14.0  |
+| react-native-audio-api                    | 1.0.2   |
+| expo-router                               | 58.0.34 |
+| firebase                                  | 12.19.0 |
+| react-native-purchases                    | 12.1.0  |
+| react-native-google-mobile-ads            | 17.5.0  |
+| @react-native-google-signin/google-signin | 17.0.0  |
+| zustand                                   | 5.1.0   |
+| i18next                                   | 27.2.10 |
+| typescript                                | 6.0.3   |
+| jest-expo                                 | 58.0.16 |
