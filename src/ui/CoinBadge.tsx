@@ -3,11 +3,13 @@ import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { formatNumber } from '@/i18n/numbers';
+
 import { colors, fontSizes, radii, spacing } from './tokens';
 
 /** Coin balance pill. */
 function CoinBadgeComponent({ coins }: { coins: number }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <View
       style={styles.badge}
@@ -15,7 +17,7 @@ function CoinBadgeComponent({ coins }: { coins: number }) {
       accessibilityLabel={t('hud.coinBalance', { count: coins })}
     >
       <Ionicons name="ellipse" size={14} color={colors.coin} />
-      <Text style={styles.text}>{coins}</Text>
+      <Text style={styles.text}>{formatNumber(coins, i18n.language)}</Text>
     </View>
   );
 }

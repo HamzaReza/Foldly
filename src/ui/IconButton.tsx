@@ -1,7 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  I18nManager,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { colors, fontSizes, MIN_TOUCH, radii } from './tokens';
 
@@ -21,6 +29,8 @@ interface IconButtonProps {
   /** Draws attention (tutorial or hint). */
   highlighted?: boolean;
   size?: number;
+  /** The icon points along the reading direction (undo), so it mirrors in RTL; the label does not. */
+  mirrorInRTL?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -35,6 +45,7 @@ function IconButtonComponent({
   disabled = false,
   highlighted = false,
   size = 24,
+  mirrorInRTL = false,
   style,
   testID,
 }: IconButtonProps) {
@@ -56,7 +67,12 @@ function IconButtonComponent({
       ]}
     >
       <View>
-        <Ionicons name={icon} size={size} color={highlighted ? colors.accent : colors.ink} />
+        <Ionicons
+          name={icon}
+          size={size}
+          color={highlighted ? colors.accent : colors.ink}
+          style={mirrorInRTL && I18nManager.isRTL ? styles.mirrored : undefined}
+        />
         {badge !== undefined ? (
           <View style={[styles.badge, badgeIsPrice && styles.priceBadge]}>
             {badgeIsPrice ? <View style={styles.coin} /> : null}
@@ -72,6 +88,7 @@ function IconButtonComponent({
 export const IconButton = memo(IconButtonComponent);
 
 const styles = StyleSheet.create({
+  mirrored: { transform: [{ scaleX: -1 }] },
   base: {
     minWidth: MIN_TOUCH,
     minHeight: MIN_TOUCH,

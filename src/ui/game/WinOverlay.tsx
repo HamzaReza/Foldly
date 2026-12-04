@@ -4,8 +4,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import type { AlbumChapterReward } from '@/game/chapters';
 import { STAR_STEP_MS, scaled } from '@/render/timings';
 import { playSound, STAR_RATES } from '@/services/audio';
+import { AlbumRewardNotice } from '@/ui/album/AlbumRewardNotice';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { colors, fontSizes, spacing } from '@/ui/tokens';
@@ -15,6 +17,8 @@ interface WinOverlayProps {
   stars: Stars;
   coins: number;
   actions: number;
+  /** Chapter albums this win completed (usually none), paid in the same store update. */
+  albumRewards: readonly AlbumChapterReward[];
   reducedMotion: boolean;
   onNext: () => void;
   onReplay: () => void;
@@ -23,12 +27,14 @@ interface WinOverlayProps {
 
 /**
  * Win overlay (spec §11): stars land one by one with rising pings, the coin counter ticks up,
- * then Next (primary), Replay and Home. Double coins arrives with rewarded ads in Phase 4.
+ * then Next (primary), Replay and Home. A win that completes a chapter's album also shows that
+ * chapter's reward (spec §8, DECISIONS 52). Double coins arrives with rewarded ads in Phase 4.
  */
 export function WinOverlay({
   stars,
   coins,
   actions,
+  albumRewards,
   reducedMotion,
   onNext,
   onReplay,
@@ -87,6 +93,9 @@ export function WinOverlay({
           {t('win.coins', { count: coinCount })}
         </Text>
       ) : null}
+      {albumRewards.map((reward) => (
+        <AlbumRewardNotice key={reward.chapter} reward={reward} />
+      ))}
       <Button label={t('win.next')} onPress={onNext} testID="next" />
       <Button label={t('win.replay')} variant="secondary" onPress={onReplay} />
       <Button label={t('win.home')} variant="ghost" onPress={onHome} />
