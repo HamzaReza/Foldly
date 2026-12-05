@@ -193,11 +193,20 @@ describe('settings migration', () => {
       quality: 'low',
       autoQualityDowngraded: true,
       language: 'en',
+      notifications: false,
+      notificationPrompt: 'dismissed',
     } as const;
-    expect(migrateSettings(valid, 2)).toEqual(valid);
+    expect(migrateSettings(valid, 3)).toEqual(valid);
     expect(
       migrateSettings(
-        { sound: 'no', reducedMotion: 'sometimes', quality: 'ultra', language: '' },
+        {
+          sound: 'no',
+          reducedMotion: 'sometimes',
+          quality: 'ultra',
+          language: '',
+          notifications: 'yes',
+          notificationPrompt: 'later',
+        },
         1,
       ),
     ).toEqual(DEFAULT_SETTINGS);
@@ -212,8 +221,30 @@ describe('settings migration', () => {
       autoQualityDowngraded: false,
       language: 'system',
     };
-    expect(SETTINGS_VERSION).toBe(2);
-    expect(migrateSettings(v1, 1)).toEqual({ ...v1, highContrast: false });
+    expect(migrateSettings(v1, 1)).toEqual({
+      ...v1,
+      highContrast: false,
+      notifications: true,
+      notificationPrompt: 'none',
+    });
+  });
+
+  test('settings v2 → v3 adds notifications (on) and a fresh soft prompt, keeping the rest', () => {
+    const v2 = {
+      sound: true,
+      vibration: false,
+      highContrast: true,
+      reducedMotion: 'system',
+      quality: 'auto',
+      autoQualityDowngraded: true,
+      language: 'ar',
+    };
+    expect(SETTINGS_VERSION).toBe(3);
+    expect(migrateSettings(v2, 2)).toEqual({
+      ...v2,
+      notifications: true,
+      notificationPrompt: 'none',
+    });
   });
 
   test('effective quality and reduced motion', () => {

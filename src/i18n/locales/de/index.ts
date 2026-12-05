@@ -9,6 +9,7 @@ import album from './album.json';
 import daily from './daily.json';
 import home from './home.json';
 import levels from './levels.json';
+import notifications from './notifications.json';
 import settings from './settings.json';
 import shop from './shop.json';
 import themes from './themes.json';
@@ -20,6 +21,7 @@ export const DE_FEATURES = {
   daily,
   home,
   levels,
+  notifications,
   settings,
   shop,
   themes,

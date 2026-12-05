@@ -35,8 +35,10 @@ import {
   WIN_HOLD_MS,
 } from '@/render/timings';
 import { noteLevelWonForAds } from '@/services/ads';
+import { track } from '@/services/analytics';
 import { playSound } from '@/services/audio';
 import { hapticCrease, hapticError, hapticFold, hapticPunch, hapticWin } from '@/services/haptics';
+import { reviewAfterWin } from '@/services/review';
 import { selectDailySnapshotFor, useGameStore } from '@/state/gameStore';
 import { useProgressStore } from '@/state/progressStore';
 import {
@@ -443,6 +445,15 @@ export function usePlaySession(options: PlaySessionOptions) {
     return () => clearTimeout(timer);
   }, [dailyKey, levelNumber]);
 
+  useEffect(() => {
+    if (dailyKey === null) track('level_start', { level: levelNumber });
+    else track('daily_started', { date: dailyKey });
+  }, [dailyKey, levelNumber]);
+
+  useEffect(() => {
+    if (caption !== null) track('tutorial_step', { level: levelNumber, step: caption });
+  }, [caption, levelNumber]);
+
   // The window or insets changed (portrait-locked, so rarely): redraw the resting stack.
   useEffect(() => {
     if (gate.isBusy) return;
@@ -476,6 +487,7 @@ export function usePlaySession(options: PlaySessionOptions) {
     if (g.won) return;
     const quick = quickStuckReason(g);
     if (quick !== null) {
+      track('level_stuck', { level: g.levelNumber, reason: quick });
       setOverlay({ kind: 'stuck', reason: quick });
       return;
     }
@@ -484,7 +496,9 @@ export function usePlaySession(options: PlaySessionOptions) {
     searches.current.push(search);
     search.promise.then((result) => {
       if (result === null || token !== epoch.current) return;
-      if (result.status === 'exhausted') setOverlay({ kind: 'stuck', reason: 'unsolvable' });
+      if (result.status !== 'exhausted') return;
+      track('level_stuck', { level: g.levelNumber, reason: 'unsolvable' });
+      setOverlay({ kind: 'stuck', reason: 'unsolvable' });
     });
   }, []);
 
@@ -505,6 +519,7 @@ export function usePlaySession(options: PlaySessionOptions) {
       later(scaled(FOLD_SOUND_START_MS, reduced), () => playSound('fold'));
       setSelected(NO_CREASE);
       commit(next);
+      track('fold', { level: next.levelNumber });
       afterAction(next);
       beginAnimation();
       const step = buildFoldStep(g.state, action, next.state, currentLayout);
@@ -545,6 +560,7 @@ export function usePlaySession(options: PlaySessionOptions) {
         dailyKey !== null && overLimit && isDailyScorable(useProgressStore.getState(), dailyKey);
       // The daily records its own win (scored once per date, else practice) and keeps the scored
       // attempt's replay for the leaderboard (Phase 3) and the share text.
+      const streakBefore = useProgressStore.getState().streak;
       const dailyOutcome =
         dailyKey === null
           ? null
@@ -560,7 +576,19 @@ export function usePlaySession(options: PlaySessionOptions) {
               .getState()
               .recordWin({ level: g.levelNumber, stars, hard: g.level.hard })
           : null;
-      if (dailyKey === null) noteLevelWonForAds();
+      if (dailyKey === null) {
+        noteLevelWonForAds();
+        track('level_complete', { level: g.levelNumber, stars, actions });
+      } else if (dailyOutcome !== null) {
+        const { scored, streak } = dailyOutcome;
+        track('daily_completed', { date: dailyKey, stars, actions, scored });
+        if (streak > streakBefore) track('streak_extended', { streak });
+      }
+      for (const reward of outcome?.albumRewards ?? []) {
+        if (reward.skin !== null) {
+          track('skin_unlocked', { id: reward.skin, kind: 'skin', source: 'album' });
+        }
+      }
       hapticWin();
       setGuide(null);
       setCaption(null);
@@ -614,6 +642,7 @@ export function usePlaySession(options: PlaySessionOptions) {
             return;
           }
           if (outcome === null) return;
+          void reviewAfterWin(g.levelNumber, stars);
           setOverlay({
             kind: 'win',
             stars,
@@ -636,7 +665,9 @@ export function usePlaySession(options: PlaySessionOptions) {
         hapticError();
         playSound('error');
         if (refusal === 'cap') {
-          setOverlay({ kind: 'stuck', reason: quickStuckReason(g) ?? 'noPunches' });
+          const reason = quickStuckReason(g) ?? 'noPunches';
+          track('level_stuck', { level: g.levelNumber, reason });
+          setOverlay({ kind: 'stuck', reason });
         }
         return;
       }
@@ -657,6 +688,7 @@ export function usePlaySession(options: PlaySessionOptions) {
             outcome.game.punches * 97 + x * 13 + y,
           );
       commit(outcome.game);
+      track('punch', { level: g.levelNumber });
       afterAction(outcome.game);
       beginAnimation();
       later(timeline.contact, () => {
@@ -717,6 +749,7 @@ export function usePlaySession(options: PlaySessionOptions) {
     setSelected(NO_CREASE);
     setOverlay((o) => (o.kind === 'stuck' ? { kind: 'none' } : o));
     commit(result.game);
+    track('undo', { level: g.levelNumber });
     afterAction(result.game);
     const { undone } = result;
     if (undone.action.t !== 'fold') {
@@ -791,6 +824,7 @@ export function usePlaySession(options: PlaySessionOptions) {
       setToast(null);
       const next = recordHint(gameRef.current);
       commit(next);
+      track('hint_used', { level: next.levelNumber });
       lastHint.current = { state: next.state, action: hint.action };
       showHint(hint.action);
     });
@@ -889,6 +923,7 @@ export function usePlaySession(options: PlaySessionOptions) {
     const next = addExtraPunch(g);
     if (next === null) return;
     commit(next);
+    track('extra_punch_used', { level: next.levelNumber });
     playSound('coin');
     setOverlay((o) => (o.kind === 'stuck' ? { kind: 'none' } : o));
     showToast('actions.extraPunchAdded', { cap: next.level.punchCap + next.extraPunches });
@@ -900,6 +935,7 @@ export function usePlaySession(options: PlaySessionOptions) {
     animator.cancelAll();
     animator.setBusy(false);
     const next = restart(gameRef.current);
+    track('level_restart', { level: next.levelNumber });
     restarts.current += 1;
     if (restarts.current >= SKIP_AFTER_RESTARTS) setStuckLong(true);
     commit(next);
@@ -927,6 +963,7 @@ export function usePlaySession(options: PlaySessionOptions) {
     const g = gameRef.current;
     if (dailyKey !== null || g.won) return;
     useProgressStore.getState().skipLevel(g.levelNumber);
+    track('level_skipped', { level: g.levelNumber });
     useGameStore.getState().clearSnapshot();
     openLevel(g.levelNumber + 1, false);
   }, [dailyKey, openLevel]);

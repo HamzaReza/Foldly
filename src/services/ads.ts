@@ -38,6 +38,7 @@ import { createPersistStorage } from '@/state/storage';
 import { logger } from '@/utils/logger';
 
 import { createMockAdProvider } from './ads.mock';
+import { track } from './analytics';
 import { gatherConsent, showPrivacyOptionsForm, type ConsentApi } from './consent';
 
 export type { InterstitialContext } from '@/game/adScheduler';
@@ -345,6 +346,7 @@ export function createAdsController(deps: AdsDeps) {
         const delay = adRetryDelayMs(slot.attempts);
         slot.attempts += 1;
         logger.warn(`Ad load failed, retrying in ${delay} ms`, error);
+        track('ad_load_failed', { format: slot === rewarded ? 'rewarded' : 'interstitial' });
         slot.retry = setTimeout(() => {
           slot.retry = null;
           load(slot);
@@ -444,6 +446,7 @@ export function createAdsController(deps: AdsDeps) {
     },
 
     async showRewarded(placement: RewardedPlacement): Promise<AdResult> {
+      track('ad_rewarded_requested', { placement });
       const current = status();
       if (current === 'disabled') return { ok: false, reason: 'disabled' };
       if (current === 'noConsent') return { ok: false, reason: 'noConsent' };
@@ -455,6 +458,7 @@ export function createAdsController(deps: AdsDeps) {
       const outcome = await present(rewarded);
       if (outcome === null) return { ok: false, reason: 'notReady' };
       deps.scheduler.set(recordRewardedShown(deps.scheduler.get(), deps.now()));
+      if (outcome.earned) track('ad_rewarded_earned', { placement });
       return outcome.earned ? { ok: true } : { ok: false, reason: 'dismissed' };
     },
 
@@ -472,6 +476,7 @@ export function createAdsController(deps: AdsDeps) {
       const outcome = await present(interstitial);
       if (outcome !== null) {
         deps.scheduler.set(recordInterstitialShown(deps.scheduler.get(), deps.now()));
+        track('ad_interstitial_shown');
       }
     },
 
@@ -564,6 +569,13 @@ export const maybeShowInterstitial = (ctx: InterstitialContext): Promise<void> =
 
 /** The play screen reports every numbered-level win (interstitial spacing). */
 export const noteLevelWonForAds = (): void => controller.noteLevelWon();
+
+/** When the last ad of either format closed on this device, or null (the review prompt waits). */
+export const lastAdShownAt = (): number | null => {
+  const { lastInterstitialAt, lastRewardedAt } = useAdSchedulerStore.getState();
+  if (lastInterstitialAt === null) return lastRewardedAt;
+  return lastRewardedAt === null ? lastInterstitialAt : Math.max(lastInterstitialAt, lastRewardedAt);
+};
 
 export const showAdPrivacyOptions = (): Promise<void> => controller.showAdPrivacyOptions();
 

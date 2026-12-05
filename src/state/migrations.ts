@@ -17,6 +17,8 @@
  *   takes its default; a v3 player who owns the Aurora skin counts as having bought the Starter
  *   Pack). processedTransactions keeps its newest 200.
  * - settings v2 (Phase 2): adds highContrast (off).
+ * - settings v3 (Phase 5): adds notifications (on; reminders also need the Android permission) and
+ *   notificationPrompt (`none`, so the soft prompt still shows after the next qualifying win).
  * - game v2 (Phase 2): the numbered-level snapshot is unchanged; adds `daily` (the daily puzzle in
  *   progress, kept apart so a daily never overwrites a level in progress), `lastPlayed` (which of
  *   the two a cold start resumes) and `dailyReplays` (scored daily replays for the Phase 3
@@ -224,6 +226,12 @@ export function migrateSettings(persisted: unknown, _version: number): SettingsS
       typeof input.language === 'string' && input.language.length > 0
         ? input.language
         : DEFAULT_SETTINGS.language,
+    notifications: bool(input.notifications, DEFAULT_SETTINGS.notifications),
+    notificationPrompt: oneOf(
+      input.notificationPrompt,
+      ['none', 'dismissed', 'done'],
+      DEFAULT_SETTINGS.notificationPrompt,
+    ),
   };
 }
 

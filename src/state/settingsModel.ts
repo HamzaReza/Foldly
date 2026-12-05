@@ -2,6 +2,12 @@ export type ReducedMotionSetting = 'system' | 'on' | 'off';
 export type QualitySetting = 'auto' | 'high' | 'low';
 /** `'system'` follows the device language; anything else is a language tag. */
 export type LanguagePreference = 'system' | string;
+/**
+ * The notification soft prompt (spec §16): `none` until it is first shown after the level-3 win,
+ * `dismissed` after "Not now" (asked once more after level 15), `done` after "Allow" or the second
+ * showing.
+ */
+export type NotificationPromptStage = 'none' | 'dismissed' | 'done';
 
 /**
  * Spec §19 settings. Colour-blind shape cues (back hatch, X on wrong holes, outlined targets) are
@@ -19,9 +25,12 @@ export interface SettingsState {
    */
   autoQualityDowngraded: boolean;
   language: LanguagePreference;
+  /** Local reminders (spec §16); they also need the Android permission. */
+  notifications: boolean;
+  notificationPrompt: NotificationPromptStage;
 }
 
-export const SETTINGS_VERSION = 2;
+export const SETTINGS_VERSION = 3;
 
 export const DEFAULT_SETTINGS: SettingsState = {
   sound: true,
@@ -31,6 +40,8 @@ export const DEFAULT_SETTINGS: SettingsState = {
   quality: 'auto',
   autoQualityDowngraded: false,
   language: 'system',
+  notifications: true,
+  notificationPrompt: 'none',
 };
 
 export type EffectiveQuality = 'high' | 'low';

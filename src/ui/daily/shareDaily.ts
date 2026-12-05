@@ -2,6 +2,7 @@ import { Share } from 'react-native';
 import type { TFunction } from 'i18next';
 
 import type { DailyRecord } from '@/game/dailySeed';
+import { track } from '@/services/analytics';
 import { logger } from '@/utils/logger';
 import type { ReplayAction } from '@shared/fold';
 
@@ -23,6 +24,7 @@ export async function shareDaily(
     actionsText: t('daily.shareActions', { count: record.actions }),
     replay,
   });
+  track('share_tapped', { content: 'daily' });
   try {
     await Share.share({ message });
   } catch (error: unknown) {

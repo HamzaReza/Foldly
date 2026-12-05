@@ -27,6 +27,7 @@ import { useProgressStore } from '@/state/progressStore';
 import { logger } from '@/utils/logger';
 import { findProduct, OFFERING_ID, PRODUCT_IDS, PRODUCTS, type ProductId } from '@shared/products';
 
+import { track } from './analytics';
 import { getFirebase } from './firebase';
 import { createMockBackend } from './iap.mock';
 import { onCustomerInfo, onPurchaseCompleted, startFulfilment } from './fulfilment';
@@ -495,6 +496,14 @@ export function useProducts(): { status: 'loading' | 'ready' | 'error'; products
 
 /** Buys a product. Fulfilment (balances, skins) follows on its own; entitlements too. */
 export async function purchase(id: ProductId): Promise<PurchaseResult> {
+  track('iap_started', { product: id });
+  const result = await purchaseOnce(id);
+  if (result.ok) track('iap_success', { product: id });
+  else track('iap_failed', { product: id, reason: result.reason });
+  return result;
+}
+
+async function purchaseOnce(id: ProductId): Promise<PurchaseResult> {
   const backend = runtime().backend;
   if (backend === null) return { ok: false, reason: 'disabled' };
   if (purchaseInFlight) return { ok: false, reason: 'pending' };

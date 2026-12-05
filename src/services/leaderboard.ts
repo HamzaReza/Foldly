@@ -37,6 +37,7 @@ import { daysBetween, isDateKey } from '@/utils/date';
 import { logger } from '@/utils/logger';
 import type { ReplayAction, Stars } from '@shared/fold';
 
+import { track } from './analytics';
 import { getFirebase } from './firebase';
 
 export interface LeaderboardEntry {
@@ -212,6 +213,7 @@ export async function submitPendingScores(): Promise<void> {
         });
         submit.settled.add(key);
         submit.failures = 0;
+        track('leaderboard_submit', { status: result.data.status });
         if (result.data.status === 'accepted' || result.data.status === 'notBetter') {
           useProgressStore.getState().markDailyVerified(dateKey);
           for (const listener of verifiedListeners) listener(dateKey);

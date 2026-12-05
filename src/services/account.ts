@@ -21,6 +21,7 @@ import { httpsCallable } from 'firebase/functions';
 import { useAccountStore, type AccountUser } from '@/state/accountStore';
 import { logger } from '@/utils/logger';
 
+import { track } from './analytics';
 import { forgetBaseline, resumeCloudSync, suspendCloudSync, syncNow } from './cloudSync';
 import { getFirebase, googleWebClientId } from './firebase';
 import { syncPurchaserIdentity } from './iap';
@@ -168,6 +169,7 @@ export async function signIn(): Promise<SignInResult> {
   }
   // The merge runs here so the caller sees merged progress; a failed sync retries on its own.
   await syncNow();
+  track('sign_in');
   return { ok: true };
 }
 
@@ -215,6 +217,7 @@ export async function signOut(): Promise<void> {
     await withTimeout(syncNow(), SIGN_OUT_PUSH_TIMEOUT_MS, false);
   }
   await signOutEverywhere();
+  track('sign_out');
 }
 
 /**
