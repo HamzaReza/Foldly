@@ -1,13 +1,21 @@
 /**
  * Player progress (spec §19), pure. Every function takes a state and returns the next one, so a
  * spend and its grant always land in one store update. Fields of §19 that belong to later phases
- * (VIP daily claim, Starter Pack timer, ads, notifications, review) are added by a version bump in
- * `migrations.ts` when their phase lands.
+ * (notifications, review) are added by a version bump in `migrations.ts` when their phase lands.
+ *
+ * Phase 4 (monetization) fields — VIP daily claim, Starter Pack offer, free-coins ad counters and
+ * the sign-in nudge — stay on this device: the cloud save (`toCloudSave`) picks its fields one by
+ * one and never carries them.
  */
 import {
+  addClamped,
+  BUNDLES,
   coinUnlockCheck,
   dailyCoins,
   ECONOMY,
+  freeCoinsReward,
+  vipDailyReward,
+  type BundleId,
   extraPunchSource,
   giftReward,
   hintSource,
@@ -35,10 +43,30 @@ import {
   skinCoinPrice,
   type SkinId,
 } from '@/render/skins';
-import { localDateKey } from '@/utils/date';
+import { localDateKey, msUntilNextLocalMidnight } from '@/utils/date';
 import type { Stars } from '@shared/fold';
+import { PRODUCTS, type ProductId } from '@shared/products';
 
-export const PROGRESS_VERSION = 3;
+export const PROGRESS_VERSION = 4;
+
+/** Store transactions remembered on the device (spec §14). */
+export const PROCESSED_TRANSACTIONS_KEPT = 200;
+
+/** How long the Starter Pack offer stays up once it started (spec §12.1). */
+export const STARTER_PACK_OFFER_MS = 72 * 3_600_000;
+
+/** The offer starts once this level has been won. */
+export const STARTER_PACK_AFTER_LEVEL = 8;
+
+/** The "Free coins" rewarded ad's counters (device-local). */
+export interface FreeCoinsState {
+  /** Claims on `date`. */
+  claimsToday: number;
+  /** Local date key of the counted claims. */
+  date: string | null;
+  /** When the last claim was made (ms, 0 = never). */
+  lastAt: number;
+}
 
 export interface Entitlements {
   noAds: boolean;
@@ -81,8 +109,18 @@ export interface ProgressState {
   entitlements: Entitlements;
   /** Guided levels 1–5 completed. */
   tutorialDone: boolean;
-  /** Store transactions already granted on this account (Phase 4 fills it; synced, spec §20.3). */
+  /** Store transactions and grant ids already applied (newest last, last 200; synced, spec §20.3). */
   processedTransactions: string[];
+  /** Date key of the last VIP daily claim (device-local). */
+  lastVipClaimDate: string | null;
+  /** The 72-hour Starter Pack offer; `startedAt` is set once, after level 8 (device-local). */
+  starterPackOffer: { startedAt: number | null };
+  /** The Starter Pack was bought (device-local; owning the Aurora skin implies it too). */
+  starterPackPurchased: boolean;
+  /** Free-coins ad counters: 5 per local day, 300 s apart (device-local). */
+  freeCoins: FreeCoinsState;
+  /** A guest bought something consumable: the Shop shows the sign-in prompt (device-local). */
+  signInNudge: boolean;
 }
 
 export function createDefaultProgress(now: number): ProgressState {
@@ -112,15 +150,20 @@ export function createDefaultProgress(now: number): ProgressState {
     entitlements: { noAds: false, vip: false },
     tutorialDone: false,
     processedTransactions: [],
+    lastVipClaimDate: null,
+    starterPackOffer: { startedAt: null },
+    starterPackPurchased: false,
+    freeCoins: { claimsToday: 0, date: null, lastAt: 0 },
+    signInNudge: false,
   };
 }
 
-export const touchOpen = (state: ProgressState, now: number): ProgressState => ({
-  ...state,
-  sessionCount: state.sessionCount + 1,
-  lastOpenAt: now,
-  lastSeenAt: now,
-});
+/** A cold launch; also starts the Starter Pack offer for a player already past level 8. */
+export const touchOpen = (state: ProgressState, now: number): ProgressState =>
+  startStarterPackOffer(
+    { ...state, sessionCount: state.sessionCount + 1, lastOpenAt: now, lastSeenAt: now },
+    now,
+  );
 
 /** Adds a bundle of consumables. */
 export const grantReward = (state: ProgressState, reward: Reward): ProgressState => ({
@@ -159,6 +202,8 @@ export interface WinInput {
   level: number;
   stars: Stars;
   hard: boolean;
+  /** The clock at the win; starts the Starter Pack offer (the store fills it in). */
+  now?: number;
 }
 
 export interface WinOutcome {
@@ -187,7 +232,8 @@ export function applyWin(state: ProgressState, win: WinInput): WinOutcome {
     tutorialDone: state.tutorialDone || win.level >= 5,
   };
   const album = grantAlbumRewards(won);
-  return { previousStars, coins, state: album.state, albumRewards: album.rewards };
+  const next = win.now === undefined ? album.state : startStarterPackOffer(album.state, win.now);
+  return { previousStars, coins, state: next, albumRewards: album.rewards };
 }
 
 export interface DailyWinInput {
@@ -336,12 +382,20 @@ export function resetProgress(state: ProgressState, now: number): ProgressState 
     lastOpenAt: state.lastOpenAt,
     entitlements: state.entitlements,
     ownedSkins: [...fresh.ownedSkins, ...purchased],
+    // Purchases and once-only claims survive a reset, so nothing is granted or offered twice.
+    processedTransactions: state.processedTransactions,
+    lastVipClaimDate: state.lastVipClaimDate,
+    starterPackOffer: state.starterPackOffer,
+    starterPackPurchased: state.starterPackPurchased,
+    freeCoins: state.freeCoins,
+    signInNudge: state.signInNudge,
   };
 }
 
 export interface SpendOutcome {
   state: ProgressState;
-  source: Exclude<PowerUpSource, 'insufficient'>;
+  /** `vip`: VIP's free Extra Punch of the level (nothing was charged). */
+  source: Exclude<PowerUpSource, 'insufficient'> | 'vip';
 }
 
 /** Takes one hint from stock, otherwise its coin price; null when neither is available. */
@@ -355,11 +409,213 @@ export function spendHint(state: ProgressState): SpendOutcome | null {
 
 export type ExtraPunchSpend = SpendOutcome | 'limit' | 'insufficient';
 
-/** Extra Punch: the per-level limit, then stock, then coins (spec §6). */
+/** Extra Punch: the per-level limit, then VIP's free one, then stock, then coins (spec §6, §13). */
 export function spendExtraPunch(state: ProgressState, usedThisLevel: number): ExtraPunchSpend {
-  const source = extraPunchSource({ coins: state.coins, stock: state.extraPunches }, usedThisLevel);
+  const source = extraPunchSource(
+    { coins: state.coins, stock: state.extraPunches },
+    usedThisLevel,
+    state.entitlements.vip,
+  );
   if (source === 'limit' || source === 'insufficient') return source;
+  if (source === 'vip') return { source, state };
   if (source === 'stock')
     return { source, state: { ...state, extraPunches: state.extraPunches - 1 } };
   return { source, state: { ...state, coins: state.coins - ECONOMY.extraPunchCost } };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Phase 4: monetization (spec §12.6, §13, §14)
+
+/** Buys a coins-only bundle (3 hints for 60, 3 Extra Punches for 100); null when unaffordable. */
+export function buyBundle(state: ProgressState, bundle: BundleId): SpendOutcome | null {
+  const { price, reward } = BUNDLES[bundle];
+  if (state.coins < price) return null;
+  return { source: 'coins', state: grantReward({ ...state, coins: state.coins - price }, reward) };
+}
+
+/** Free-coins ad claims counted today (0 once the local date changed). */
+const claimsOn = (free: FreeCoinsState, today: string): number =>
+  free.date === today ? free.claimsToday : 0;
+
+export interface FreeCoinsAvailability {
+  ready: boolean;
+  /** When it becomes ready (cooldown end, or the next local midnight), null when ready. */
+  nextAt: number | null;
+  leftToday: number;
+}
+
+/** Whether the "Free coins" ad may be claimed now: 300 s apart, at most 5 per local day. */
+export function freeCoinsAvailability(
+  state: Pick<ProgressState, 'freeCoins'>,
+  now: number,
+): FreeCoinsAvailability {
+  const free = state.freeCoins;
+  const leftToday = Math.max(0, ECONOMY.freeCoinsAdDailyMax - claimsOn(free, localDateKey(now)));
+  const cooldownMs = ECONOMY.freeCoinsAdCooldownSec * 1000;
+  // A clock set back never locks the button for longer than one cooldown.
+  const cooldownEnd = free.lastAt > 0 ? Math.min(free.lastAt, now) + cooldownMs : 0;
+  if (leftToday === 0) {
+    return {
+      ready: false,
+      leftToday,
+      nextAt: Math.max(now + msUntilNextLocalMidnight(now), cooldownEnd),
+    };
+  }
+  if (now < cooldownEnd) return { ready: false, leftToday, nextAt: cooldownEnd };
+  return { ready: true, leftToday, nextAt: null };
+}
+
+/** Grants the free-coins ad reward and counts it; null on cooldown or over the daily cap. */
+export function claimFreeCoinsAd(
+  state: ProgressState,
+  now: number,
+): { state: ProgressState; reward: Reward } | null {
+  if (!freeCoinsAvailability(state, now).ready) return null;
+  const today = localDateKey(now);
+  const reward = freeCoinsReward();
+  return {
+    reward,
+    state: {
+      ...grantReward(state, reward),
+      freeCoins: { claimsToday: claimsOn(state.freeCoins, today) + 1, date: today, lastAt: now },
+    },
+  };
+}
+
+/**
+ * Skips a stuck level (rewarded ad): the next level opens, with no stars, no coins and no album
+ * card. Unchanged when the level is not the frontier or earlier (never skips ahead).
+ */
+export function skipLevel(state: ProgressState, level: number): ProgressState {
+  if (!Number.isInteger(level) || level < 1 || level > state.level) return state;
+  return {
+    ...state,
+    level: Math.max(state.level, level + 1),
+    tutorialDone: state.tutorialDone || level >= 5,
+  };
+}
+
+/** VIP's daily coins and hints are claimable once per local date while VIP is active. */
+export const canClaimVipDaily = (
+  state: Pick<ProgressState, 'entitlements' | 'lastVipClaimDate'>,
+  today: string,
+): boolean =>
+  state.entitlements.vip && (state.lastVipClaimDate === null || today > state.lastVipClaimDate);
+
+export function claimVipDaily(
+  state: ProgressState,
+  today: string,
+): { state: ProgressState; reward: Reward } | null {
+  if (!canClaimVipDaily(state, today)) return null;
+  const reward = vipDailyReward();
+  return { reward, state: { ...grantReward(state, reward), lastVipClaimDate: today } };
+}
+
+/** What the Starter Pack offer reads (`ownedSkins` optional: owning Aurora means it was bought). */
+export type StarterPackFields = Pick<ProgressState, 'starterPackOffer' | 'starterPackPurchased'> & {
+  level?: number;
+  ownedSkins?: readonly string[];
+};
+
+const starterPackBought = (state: StarterPackFields): boolean =>
+  state.starterPackPurchased ||
+  (state.ownedSkins ?? []).some((id) => PRODUCTS.starter_pack.skins.includes(id));
+
+/** Starts the 72-hour offer once level 8 is won (once ever; never after a purchase). */
+export function startStarterPackOffer(state: ProgressState, now: number): ProgressState {
+  if (state.starterPackOffer.startedAt !== null) return state;
+  if (state.level <= STARTER_PACK_AFTER_LEVEL || starterPackBought(state)) return state;
+  return { ...state, starterPackOffer: { startedAt: now } };
+}
+
+/** When the offer ends (ms), or null when it never started. */
+export const starterPackExpiresAt = (
+  state: Pick<ProgressState, 'starterPackOffer'>,
+): number | null =>
+  state.starterPackOffer.startedAt === null
+    ? null
+    : state.starterPackOffer.startedAt + STARTER_PACK_OFFER_MS;
+
+/** The Home banner and Shop card: started, within 72 h, and not bought. */
+export function starterPackOfferVisible(state: StarterPackFields, now: number): boolean {
+  const expiresAt = starterPackExpiresAt(state);
+  return expiresAt !== null && now < expiresAt && !starterPackBought(state);
+}
+
+/** Entitlements from customer info; the same state (reference) when unchanged. */
+export const setEntitlements = (state: ProgressState, e: Entitlements): ProgressState =>
+  state.entitlements.noAds === e.noAds && state.entitlements.vip === e.vip
+    ? state
+    : { ...state, entitlements: { noAds: e.noAds, vip: e.vip } };
+
+/** One purchase grant: a store transaction (guest) or a `users/{uid}/grants` document. */
+export interface PurchaseGrant {
+  /** Transaction id or grant document id (`refund_…` for refunds); the dedupe key. */
+  id: string;
+  /** Other ids of the same purchase (the same transaction as another API reports it). */
+  aliases?: readonly string[];
+  productId: ProductId | null;
+  coins: number;
+  hints: number;
+  extraPunches: number;
+}
+
+/** Whether a transaction or grant id was already applied. */
+export const isProcessed = (state: Pick<ProgressState, 'processedTransactions'>, id: string) =>
+  state.processedTransactions.includes(id);
+
+/** Appends ids (deduplicated), keeping the newest `PROCESSED_TRANSACTIONS_KEPT`. */
+export function recordTransactions(list: readonly string[], ids: readonly string[]): string[] {
+  const out = [...list];
+  for (const id of ids) if (id.length > 0 && !out.includes(id)) out.push(id);
+  return out.slice(-PROCESSED_TRANSACTIONS_KEPT);
+}
+
+export interface GrantOutcome {
+  state: ProgressState;
+  /** False when the grant was already applied (the state then only records its aliases). */
+  applied: boolean;
+}
+
+/**
+ * Applies a purchase grant once (spec §14): balances change by the grant, never below 0 (refunds
+ * are negative); a positive Starter Pack grant also unlocks its skin (by product id) and ends the
+ * offer. `nudge` (a guest's purchase with balances) raises the sign-in prompt.
+ */
+export function applyPurchaseGrant(
+  state: ProgressState,
+  grant: PurchaseGrant,
+  options: { nudge: boolean } = { nudge: false },
+): GrantOutcome {
+  const ids = [grant.id, ...(grant.aliases ?? [])];
+  if (ids.some((id) => isProcessed(state, id))) {
+    const recorded = recordTransactions(state.processedTransactions, ids);
+    const changed =
+      recorded.length !== state.processedTransactions.length ||
+      recorded.some((id, i) => id !== state.processedTransactions[i]);
+    return {
+      applied: false,
+      state: changed ? { ...state, processedTransactions: recorded } : state,
+    };
+  }
+  const positive = grant.coins > 0 || grant.hints > 0 || grant.extraPunches > 0;
+  const refund = grant.coins < 0 || grant.hints < 0 || grant.extraPunches < 0;
+  const product = grant.productId === null ? null : PRODUCTS[grant.productId];
+  const skins = product !== null && !refund ? product.skins : [];
+  let ownedSkins = state.ownedSkins;
+  for (const skin of skins) if (!ownedSkins.includes(skin)) ownedSkins = [...ownedSkins, skin];
+  const starterPack = grant.productId === 'starter_pack' && !refund;
+  return {
+    applied: true,
+    state: {
+      ...state,
+      coins: addClamped(state.coins, grant.coins),
+      hints: addClamped(state.hints, grant.hints),
+      extraPunches: addClamped(state.extraPunches, grant.extraPunches),
+      ownedSkins,
+      starterPackPurchased: state.starterPackPurchased || starterPack,
+      signInNudge: state.signInNudge || (options.nudge && positive),
+      processedTransactions: recordTransactions(state.processedTransactions, ids),
+    },
+  };
 }

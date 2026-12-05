@@ -12,6 +12,10 @@
  *   rewarded on their next win (`grantAlbumRewards` is idempotent).
  * - progress v3 (Phase 3): adds processedTransactions (store transactions already granted, synced
  *   with the cloud save so a purchase is never granted twice); a v2 save has none.
+ * - progress v4 (Phase 4): adds the device-local monetization fields lastVipClaimDate,
+ *   starterPackOffer, starterPackPurchased, freeCoins and signInNudge (a v3 save has none, so each
+ *   takes its default; a v3 player who owns the Aurora skin counts as having bought the Starter
+ *   Pack). processedTransactions keeps its newest 200.
  * - settings v2 (Phase 2): adds highContrast (off).
  * - game v2 (Phase 2): the numbered-level snapshot is unchanged; adds `daily` (the daily puzzle in
  *   progress, kept apart so a daily never overwrites a level in progress), `lastPlayed` (which of
@@ -29,7 +33,13 @@ import { isHoleShapeId } from '@/render/holeShapes';
 import { isSkinId, SKINS } from '@/render/skins';
 import { isDateKey } from '@/utils/date';
 
-import { createDefaultProgress, PROGRESS_VERSION, type ProgressState } from './progressModel';
+import {
+  createDefaultProgress,
+  PROCESSED_TRANSACTIONS_KEPT,
+  PROGRESS_VERSION,
+  type FreeCoinsState,
+  type ProgressState,
+} from './progressModel';
 import { DEFAULT_SETTINGS, type SettingsState } from './settingsModel';
 
 type UnknownRecord = Record<string, unknown>;
@@ -52,6 +62,9 @@ const count = (value: unknown, fallback: number): number =>
 /** Finite timestamp, otherwise the fallback. */
 const time = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
+
+const timeOrNull = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 
 const oneOf = <T extends string>(value: unknown, options: readonly T[], fallback: T): T =>
   typeof value === 'string' && (options as readonly string[]).includes(value)
@@ -105,12 +118,22 @@ const dailyHistoryRecord = (value: unknown): Record<string, DailyRecord> => {
   return out;
 };
 
-/** Processed store transaction ids: non-empty strings, unique, in stored order. */
+/** Processed store transaction ids: non-empty strings, unique, in stored order, newest 200. */
 const transactionList = (value: unknown): string[] => {
   if (!Array.isArray(value)) return [];
   const out = new Set<string>();
   for (const id of value) if (typeof id === 'string' && id.length > 0) out.add(id);
-  return [...out];
+  return [...out].slice(-PROCESSED_TRANSACTIONS_KEPT);
+};
+
+const freeCoinsRecord = (value: unknown): FreeCoinsState => {
+  const input = asRecord(value);
+  const date = dateOrNull(input.date);
+  return {
+    claimsToday: date === null ? 0 : count(input.claimsToday, 0),
+    date,
+    lastAt: time(input.lastAt, 0),
+  };
 };
 
 const idList = (value: unknown, isKnown: (id: unknown) => boolean, required: string): string[] => {
@@ -171,6 +194,13 @@ export function migrateProgress(persisted: unknown, _version: number, now: numbe
     },
     tutorialDone: bool(input.tutorialDone, defaults.tutorialDone),
     processedTransactions: transactionList(input.processedTransactions),
+    lastVipClaimDate: dateOrNull(input.lastVipClaimDate),
+    starterPackOffer: { startedAt: timeOrNull(asRecord(input.starterPackOffer).startedAt) },
+    starterPackPurchased:
+      bool(input.starterPackPurchased, defaults.starterPackPurchased) ||
+      ownedSkins.some((id) => isSkinId(id) && SKINS[id].unlock.kind === 'starterPack'),
+    freeCoins: freeCoinsRecord(input.freeCoins),
+    signInNudge: bool(input.signInNudge, defaults.signInNudge),
   };
 }
 

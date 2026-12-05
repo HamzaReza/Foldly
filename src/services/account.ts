@@ -23,6 +23,7 @@ import { logger } from '@/utils/logger';
 
 import { forgetBaseline, resumeCloudSync, suspendCloudSync, syncNow } from './cloudSync';
 import { getFirebase, googleWebClientId } from './firebase';
+import { syncPurchaserIdentity } from './iap';
 
 export type SignInResult =
   | { ok: true }
@@ -158,6 +159,8 @@ export async function signIn(): Promise<SignInResult> {
     }
     const credential = await signInWithCredential(fb.auth, GoogleAuthProvider.credential(idToken));
     store.setState({ status: 'signedIn', user: toAccountUser(credential.user) });
+    // Purchases.logIn(uid): guest purchases move to the account (never blocks the sign-in).
+    void syncPurchaserIdentity(credential.user.uid);
   } catch (error: unknown) {
     logger.warn('Sign-in failed', error);
     store.setState({ status: fb.auth.currentUser === null ? 'guest' : 'signedIn' });
@@ -195,6 +198,8 @@ async function signOutEverywhere(): Promise<void> {
   } catch (error: unknown) {
     logger.warn('Google sign-out failed', error);
   }
+  // Purchases.logOut(): the device goes back to an anonymous RevenueCat user.
+  void syncPurchaserIdentity(null);
   useAccountStore.setState({
     status: fb === null ? 'disabled' : 'guest',
     user: null,

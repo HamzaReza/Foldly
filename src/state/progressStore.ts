@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { STORAGE_KEYS } from '@/config/constants';
+import type { BundleId, Reward } from '@/config/economy';
 import { isChapterOpen } from '@/game/chapters';
 import { displayStreak, type DailyRecord } from '@/game/dailySeed';
 import type { HoleShapeId } from '@/render/holeShapes';
@@ -19,15 +20,25 @@ import {
   activateShape,
   activateSkin,
   applyDailyWin,
+  applyPurchaseGrant,
   applyWin,
+  buyBundle,
   canClaimGift,
+  canClaimVipDaily,
+  claimFreeCoinsAd,
   claimGift,
+  claimVipDaily,
   createDefaultProgress,
+  freeCoinsAvailability,
+  grantReward,
   markDailyVerified,
   PROGRESS_VERSION,
   resetProgress,
+  setEntitlements,
+  skipLevel,
   spendExtraPunch,
   spendHint,
+  starterPackOfferVisible,
   touchOpen,
   unlockShape,
   unlockSkin,
@@ -35,8 +46,12 @@ import {
   type DailyWinInput,
   type Entitlements,
   type ExtraPunchSpend,
+  type FreeCoinsAvailability,
+  type FreeCoinsState,
   type GiftOutcome,
+  type GrantOutcome,
   type ProgressState,
+  type PurchaseGrant,
   type SpendOutcome,
   type UnlockOutcome,
   type WinInput,
@@ -67,6 +82,29 @@ export interface ProgressActions {
   payExtraPunch: (usedThisLevel: number) => ExtraPunchSpend;
   /** The leaderboard accepted the daily of `dateKey` (spec §20.5): its record becomes verified. */
   markDailyVerified: (dateKey: string) => void;
+
+  // Phase 4: monetization
+  /** Shop bundle: spends coins and grants 3 items in one update; null (no change) when unaffordable. */
+  buyBundle: (bundle: BundleId) => SpendOutcome | null;
+  /** Ad rewards (double coins, free coins, gift x2): adds the reward. */
+  grantReward: (reward: Reward) => void;
+  /** Free-coins ad watched: grants 50 coins; null (no change) on cooldown or over 5 a day. */
+  claimFreeCoinsAd: (now: number) => Reward | null;
+  /** Free-coins ad state for the Shop button (reads the store; components use the pure helper). */
+  freeCoinsAvailability: (now: number) => FreeCoinsAvailability;
+  /** Rewarded skip: the next level opens with no stars, coins or album card. */
+  skipLevel: (level: number) => void;
+  /** VIP daily coins and hints; null (no change) when not VIP or already claimed today. */
+  claimVipDaily: (today: string) => Reward | null;
+  /** Whether the Starter Pack banner and Shop card show (started, within 72 h, not bought). */
+  starterPackOfferVisible: (now: number) => boolean;
+  clearSignInNudge: () => void;
+  /** Customer info lists a Starter Pack purchase (bought on another device or install). */
+  markStarterPackPurchased: () => void;
+  /** Customer info changed (iap): stores the entitlements when they differ. */
+  setEntitlements: (entitlements: Entitlements) => void;
+  /** Applies a purchase grant once (fulfilment). */
+  applyPurchaseGrant: (grant: PurchaseGrant, options?: { nudge: boolean }) => GrantOutcome;
 }
 
 export type ProgressStore = ProgressState & ProgressActions;
@@ -98,6 +136,11 @@ export const pickProgress = (s: ProgressState): ProgressState => ({
   entitlements: s.entitlements,
   tutorialDone: s.tutorialDone,
   processedTransactions: s.processedTransactions,
+  lastVipClaimDate: s.lastVipClaimDate,
+  starterPackOffer: s.starterPackOffer,
+  starterPackPurchased: s.starterPackPurchased,
+  freeCoins: s.freeCoins,
+  signInNudge: s.signInNudge,
 });
 
 export const useProgressStore = create<ProgressStore>()(
@@ -115,7 +158,7 @@ export const useProgressStore = create<ProgressStore>()(
         ...createDefaultProgress(Date.now()),
         touchOpen: (now) => set(touchOpen(pickProgress(get()), now)),
         markSeen: (now) => set({ lastSeenAt: now }),
-        recordWin: (win) => apply((s) => applyWin(s, win)),
+        recordWin: (win) => apply((s) => applyWin(s, { ...win, now: win.now ?? Date.now() })),
         recordDailyWin: (win) => apply((s) => applyDailyWin(s, win)),
         claimGift: (today) => {
           const outcome = claimGift(pickProgress(get()), today);
@@ -158,6 +201,48 @@ export const useProgressStore = create<ProgressStore>()(
           const next = markDailyVerified(current, dateKey);
           if (next !== current) set({ dailyHistory: next.dailyHistory });
         },
+        buyBundle: (bundle) => {
+          const outcome = buyBundle(pickProgress(get()), bundle);
+          if (outcome !== null) set(outcome.state);
+          return outcome;
+        },
+        grantReward: (reward) => set(grantReward(pickProgress(get()), reward)),
+        claimFreeCoinsAd: (now) => {
+          const outcome = claimFreeCoinsAd(pickProgress(get()), now);
+          if (outcome === null) return null;
+          set(outcome.state);
+          return outcome.reward;
+        },
+        freeCoinsAvailability: (now) => freeCoinsAvailability(get(), now),
+        skipLevel: (level) => {
+          const current = pickProgress(get());
+          const next = skipLevel(current, level);
+          if (next !== current) set(next);
+        },
+        claimVipDaily: (today) => {
+          const outcome = claimVipDaily(pickProgress(get()), today);
+          if (outcome === null) return null;
+          set(outcome.state);
+          return outcome.reward;
+        },
+        starterPackOfferVisible: (now) => starterPackOfferVisible(get(), now),
+        clearSignInNudge: () => {
+          if (get().signInNudge) set({ signInNudge: false });
+        },
+        markStarterPackPurchased: () => {
+          if (!get().starterPackPurchased) set({ starterPackPurchased: true });
+        },
+        setEntitlements: (entitlements) => {
+          const current = pickProgress(get());
+          const next = setEntitlements(current, entitlements);
+          if (next !== current) set({ entitlements: next.entitlements });
+        },
+        applyPurchaseGrant: (grant, options) => {
+          const current = pickProgress(get());
+          const outcome = applyPurchaseGrant(current, grant, options);
+          if (outcome.state !== current) set(outcome.state);
+          return outcome;
+        },
       };
     },
     {
@@ -198,6 +283,12 @@ export const selectActiveShape = (s: ProgressStore): string => s.activeShape;
 export const selectEntitlements = (s: ProgressStore): Entitlements => s.entitlements;
 export const selectIsVip = (s: ProgressStore): boolean => s.entitlements.vip;
 export const selectTutorialDone = (s: ProgressStore): boolean => s.tutorialDone;
+export const selectStarterPackOffer = (s: ProgressStore): { startedAt: number | null } =>
+  s.starterPackOffer;
+export const selectStarterPackPurchased = (s: ProgressStore): boolean => s.starterPackPurchased;
+export const selectFreeCoins = (s: ProgressStore): FreeCoinsState => s.freeCoins;
+export const selectSignInNudge = (s: ProgressStore): boolean => s.signInNudge;
+export const selectLastVipClaimDate = (s: ProgressStore): string | null => s.lastVipClaimDate;
 
 /** Best stars on a level, or undefined when not solved. */
 export const selectStarsFor =
@@ -226,6 +317,12 @@ export const selectDailyRecordFor =
   (dateKey: string) =>
   (s: ProgressStore): DailyRecord | undefined =>
     s.dailyHistory[dateKey];
+
+/** VIP daily coins and hints can be claimed today. Pass `useToday()`. */
+export const selectVipDailyClaimableFor =
+  (today: string) =>
+  (s: ProgressStore): boolean =>
+    canClaimVipDaily(s, today);
 
 export const selectGiftClaimableFor =
   (today: string) =>

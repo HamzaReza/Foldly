@@ -60,15 +60,26 @@ export interface Wallet {
 /** Where a power-up comes from: owned stock first, then coins. */
 export type PowerUpSource = 'stock' | 'coins' | 'insufficient';
 
+/** Where an Extra Punch comes from: VIP's free one per level first, then stock, then coins. */
+export type ExtraPunchSource = PowerUpSource | 'vip' | 'limit';
+
 export function powerUpSource(wallet: Wallet, price: number): PowerUpSource {
   if (wallet.stock > 0) return 'stock';
   if (wallet.coins >= price) return 'coins';
   return 'insufficient';
 }
 
-/** Extra Punch: at most `extraPunchesPerLevelMax` per level, then stock, then 40 coins. */
-export function extraPunchSource(wallet: Wallet, usedThisLevel: number): PowerUpSource | 'limit' {
+/**
+ * Extra Punch: at most `extraPunchesPerLevelMax` per level; a VIP's first
+ * `vipFreeExtraPunchPerLevel` of a level are free; then stock, then 40 coins.
+ */
+export function extraPunchSource(
+  wallet: Wallet,
+  usedThisLevel: number,
+  vip = false,
+): ExtraPunchSource {
   if (usedThisLevel >= ECONOMY.extraPunchesPerLevelMax) return 'limit';
+  if (vip && usedThisLevel < ECONOMY.vipFreeExtraPunchPerLevel) return 'vip';
   return powerUpSource(wallet, ECONOMY.extraPunchCost);
 }
 
@@ -141,3 +152,23 @@ export function coinUnlockCheck(input: {
   if (input.coins < input.price) return { ok: false, reason: 'insufficient' };
   return { ok: true, price: input.price };
 }
+
+/** A coins-only power-up bundle of the Shop (spec §12.6). */
+export type BundleId = keyof typeof ECONOMY.bundles;
+
+/** What one bundle costs and adds (3 of the item each). */
+export const BUNDLES: Readonly<Record<BundleId, { price: number; reward: Reward }>> = {
+  hints3: { price: ECONOMY.bundles.hints3, reward: toReward({ hints: 3 }) },
+  extraPunches3: { price: ECONOMY.bundles.extraPunches3, reward: toReward({ extraPunches: 3 }) },
+};
+
+/** The rewarded "Free coins" ad's reward. */
+export const freeCoinsReward = (): Reward => toReward({ coins: ECONOMY.freeCoinsAdReward });
+
+/** VIP's daily claim: coins and hints, once per local date. */
+export const vipDailyReward = (): Reward =>
+  toReward({ coins: ECONOMY.vipDailyCoins, hints: ECONOMY.vipDailyHints });
+
+/** Adds a (possibly negative, for refunds) change to a balance; never below 0. */
+export const addClamped = (balance: number, delta: number): number =>
+  Math.max(0, Math.floor(balance + delta));

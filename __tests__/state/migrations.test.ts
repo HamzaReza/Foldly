@@ -74,7 +74,7 @@ describe('progress migration', () => {
   });
 });
 
-describe('progress v1 → v3', () => {
+describe('progress v1 → v4', () => {
   /** Exactly what a Phase 1 build persisted (progress v1). */
   const V1 = {
     schemaVersion: 1,
@@ -95,12 +95,12 @@ describe('progress v1 → v3', () => {
     tutorialDone: true,
   };
 
-  test('keeps every v1 field and adds the Phase 2 and 3 fields with their defaults', () => {
+  test('keeps every v1 field and adds the Phase 2, 3 and 4 fields with their defaults', () => {
     const out = migrateProgress(V1, 1, NOW);
-    expect(PROGRESS_VERSION).toBe(3);
+    expect(PROGRESS_VERSION).toBe(4);
     expect(out).toEqual({
       ...V1,
-      schemaVersion: 3,
+      schemaVersion: 4,
       albumRewards: [],
       streak: 0,
       bestStreak: 0,
@@ -110,6 +110,11 @@ describe('progress v1 → v3', () => {
       lastGiftDate: null,
       entitlements: { noAds: false, vip: false },
       processedTransactions: [],
+      lastVipClaimDate: null,
+      starterPackOffer: { startedAt: null },
+      starterPackPurchased: false,
+      freeCoins: { claimsToday: 0, date: null, lastAt: 0 },
+      signInNudge: false,
     });
   });
 
@@ -128,6 +133,8 @@ describe('progress v1 → v3', () => {
       ownedShapes: ['circle', 'heart'],
       activeShape: 'heart',
       entitlements: { noAds: true, vip: true },
+      // Owning the Aurora skin means the Starter Pack was bought (v4 reads it from the skin).
+      starterPackPurchased: true,
     };
     expect(migrateProgress(JSON.parse(JSON.stringify(v2)), 2, NOW)).toEqual(v2);
   });
@@ -287,5 +294,70 @@ describe('progress v2 → v3', () => {
       migrateProgress({ ...v2, processedTransactions: ['GPA.1', '', 7, 'GPA.2', 'GPA.1'] }, 3, NOW)
         .processedTransactions,
     ).toEqual(['GPA.1', 'GPA.2']);
+  });
+});
+
+describe('progress v3 → v4 (Phase 4)', () => {
+  test('a v3 save gets the device-local monetization defaults', () => {
+    const v3 = {
+      ...migrateProgress({ level: 12, coins: 50 }, 3, NOW),
+      processedTransactions: ['GPA.1'],
+    };
+    const {
+      lastVipClaimDate: _a,
+      starterPackOffer: _b,
+      starterPackPurchased: _c,
+      freeCoins: _d,
+      signInNudge: _e,
+      ...stored
+    } = v3;
+    const out = migrateProgress({ ...stored, schemaVersion: 3 }, 3, NOW);
+    expect(out.level).toBe(12);
+    expect(out.processedTransactions).toEqual(['GPA.1']);
+    expect(out.lastVipClaimDate).toBeNull();
+    expect(out.starterPackOffer).toEqual({ startedAt: null });
+    expect(out.starterPackPurchased).toBe(false);
+    expect(out.freeCoins).toEqual({ claimsToday: 0, date: null, lastAt: 0 });
+    expect(out.signInNudge).toBe(false);
+  });
+
+  test('a valid v4 state round-trips through JSON unchanged', () => {
+    const v4 = {
+      ...migrateProgress({}, 4, NOW),
+      lastVipClaimDate: '2026-12-04',
+      starterPackOffer: { startedAt: NOW - 1000 },
+      starterPackPurchased: true,
+      freeCoins: { claimsToday: 3, date: '2026-12-05', lastAt: NOW - 60_000 },
+      signInNudge: true,
+    };
+    expect(migrateProgress(JSON.parse(JSON.stringify(v4)), 4, NOW)).toEqual(v4);
+  });
+
+  test('bad Phase 4 fields fall back one by one', () => {
+    const out = migrateProgress(
+      {
+        lastVipClaimDate: '2026-02-30',
+        starterPackOffer: { startedAt: -5 },
+        starterPackPurchased: 'yes',
+        freeCoins: { claimsToday: 4, date: 'today', lastAt: 'x' },
+        signInNudge: 1,
+      },
+      4,
+      NOW,
+    );
+    expect(out.lastVipClaimDate).toBeNull();
+    expect(out.starterPackOffer).toEqual({ startedAt: null });
+    expect(out.starterPackPurchased).toBe(false);
+    // Claims without a valid date count for no day.
+    expect(out.freeCoins).toEqual({ claimsToday: 0, date: null, lastAt: 0 });
+    expect(out.signInNudge).toBe(false);
+  });
+
+  test('processed transactions keep the newest 200, deduplicated', () => {
+    const ids = Array.from({ length: 250 }, (_, i) => `T${i}`);
+    const out = migrateProgress({ processedTransactions: [...ids, 'T249', '', 7] }, 4, NOW);
+    expect(out.processedTransactions).toHaveLength(200);
+    expect(out.processedTransactions[0]).toBe('T50');
+    expect(out.processedTransactions[199]).toBe('T249');
   });
 });
