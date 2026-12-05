@@ -32,7 +32,7 @@ Use `yarn` for everything and `npx expo install` for Expo packages. Never npm or
 | `yarn doctor`               | `expo-doctor`                                                               |
 | `yarn android`              | Builds and installs the dev client on a connected phone                     |
 | `yarn export:android`       | `expo export --platform android` (JS bundle check, output in `dist/`)       |
-| `yarn assets:generate`      | Draws the app icon, splash, notification icon and 512 px Play Store icon    |
+| `yarn gen:assets`      | Draws the app icon, splash, notification icon and 512 px Play Store icon    |
 
 ## Puzzle engine (`shared/fold`)
 
@@ -231,7 +231,7 @@ overlay does not show `WinOutcome.albumRewards` yet.
   sheet (`expo-store-review`) after three 3-star wins in a row from level 10, at most once every
   60 days and 3 times in all, never within 2 minutes of an ad. Its state is per device in
   `foldly.review`.
-- App images: `yarn assets:generate` (`scripts/generate-assets.mjs`, sharp) draws every image in
+- App images: `yarn gen:assets` (`scripts/generate-assets.mjs`, sharp) draws every image in
   `assets/images/` and `store-listing/assets/play-icon-512.png`. Re-run it after a palette or motif
   change, then rebuild the native app; the icon, the notifications plugin and `expo-store-review`
   all need a native rebuild.

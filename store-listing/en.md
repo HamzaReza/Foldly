@@ -98,4 +98,4 @@ Answers the listing must stay consistent with. Details: `docs/STORE_CHECKLIST.ht
   advertising id goes to AdMob; purchase history to RevenueCat. No analytics data leaves the device
   in release builds. Reminders are local notifications scheduled on the phone (no push server).
   Account and data deletion is in Settings → Account and on the hosted delete-account page.
-- **App icon:** `store-listing/assets/play-icon-512.png` (512 × 512, from `yarn assets:generate`).
+- **App icon:** `store-listing/assets/play-icon-512.png` (512 × 512, from `yarn gen:assets`).

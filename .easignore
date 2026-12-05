@@ -1,0 +1,63 @@
+# EAS local builds only (yarn build / yarn preview). Same as .gitignore, except .env is kept so
+# the EXPO_PUBLIC_* keys reach the bundle. Never run a cloud EAS build with this file: it would upload .env.
+
+# dependencies
+node_modules/
+functions/node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native (Continuous Native Generation)
+/android
+/ios
+.kotlin/
+*.orig.*
+
+# Signing keys and native service files
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+google-services.json
+
+# Firebase
+functions/lib/
+functions/src/shared/
+functions/.secret.local
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+
+.env*.local
+
+# typescript
+*.tsbuildinfo
+.firebase/
+
+
+# Not needed in a build
+handoff/
+HANDOFF.md
+docs/
+store-listing/
+public/
+__tests__/
+firebase/rules-tests/
