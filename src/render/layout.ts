@@ -40,7 +40,14 @@ export const MIN_SIDE_MARGIN = 4;
 /** Room above and below the paper for the fold arrow buttons. */
 export const ARROW_ROOM = 60;
 export const MIN_ARROW_ROOM = 8;
+/**
+ * Cell cap for large grids. Small grids may grow past it until the paper spans
+ * MAX_BOARD_SHARE of the board width, so a 3×3 sheet doesn't float in empty space.
+ */
 export const MAX_CELL = 72;
+export const MAX_BOARD_SHARE = 0.82;
+/** Hard ceiling for grown cells, so tablets don't get giant paper. */
+export const MAX_GROWN_CELL = 128;
 /** Smallest comfortable paper cell (spec §9: ≥ 36 dp up to 8×8 on a 360 dp wide screen). */
 export const MIN_CELL = 36;
 /** Fold arrow buttons (spec §10: ≥ 48 dp). */
@@ -73,7 +80,8 @@ export interface PlayLayout {
 
 const fitCell = (board: Rect, w0: number, h0: number, side: number, arrow: number): number => {
   'worklet';
-  return Math.min(MAX_CELL, (board.width - 2 * side) / w0, (board.height - 2 * arrow) / h0);
+  const cap = Math.min(MAX_GROWN_CELL, Math.max(MAX_CELL, (MAX_BOARD_SHARE * board.width) / w0));
+  return Math.min(cap, (board.width - 2 * side) / w0, (board.height - 2 * arrow) / h0);
 };
 
 export function computePlayLayout(

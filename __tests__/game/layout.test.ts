@@ -8,6 +8,9 @@ import {
   creaseLine,
   decodeCrease,
   encodeCrease,
+  MAX_BOARD_SHARE,
+  MAX_CELL,
+  MAX_GROWN_CELL,
   MIN_CELL,
   NO_CREASE,
   PUNCH_SLOP,
@@ -72,7 +75,15 @@ describe('computePlayLayout', () => {
 
   test('tablets cap the cell size', () => {
     const layout = computePlayLayout(800, 1280, PHONE_INSETS, 3, 3);
-    expect(layout.cell).toBe(72);
+    expect(layout.cell).toBe(MAX_GROWN_CELL);
+  });
+
+  test('small grids grow past the large-grid cap on a phone', () => {
+    const small = computePlayLayout(462, 1027, PHONE_INSETS, 3, 3);
+    expect(small.cell).toBeGreaterThan(MAX_CELL);
+    expect(small.cell * 3).toBeLessThanOrEqual(Math.ceil(MAX_BOARD_SHARE * small.board.width));
+    const large = computePlayLayout(462, 1027, PHONE_INSETS, 8, 8);
+    expect(large.cell).toBeLessThanOrEqual(MAX_CELL);
   });
 });
 
