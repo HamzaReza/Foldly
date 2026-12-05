@@ -4,9 +4,10 @@ Android-only paper-folding logic puzzle (Expo, React Native). Fold a gridded she
 creases, punch through every layer at once, and make the unfolded hole pattern match the target
 in as few punches as the level allows.
 
-Status: **Phase 2 (content and meta), in progress**. The shared data layer for chapters, album,
-daily puzzle, streak, gifts, skins and hole shapes is in place (see "Phase 2 contract"); the
-Phase 2 screens build on it. No shop, Firebase, purchases or ads yet.
+Status: **Phase 5 (retention and polish), in progress**. Phases 0–4 (engine and levels, playable
+core, content and meta, Firebase, monetization) are done. Phase 5 adds reminders, the analytics
+adapter, the review prompt, generated app images and the "Origami arcade" UI revamp (see
+"Phase 5"). Phase 6 (release hardening) is next.
 
 ## Setup
 
@@ -31,6 +32,7 @@ Use `yarn` for everything and `npx expo install` for Expo packages. Never npm or
 | `yarn doctor`               | `expo-doctor`                                                               |
 | `yarn android`              | Builds and installs the dev client on a connected phone                     |
 | `yarn export:android`       | `expo export --platform android` (JS bundle check, output in `dist/`)       |
+| `yarn assets:generate`      | Draws the app icon, splash, notification icon and 512 px Play Store icon    |
 
 ## Puzzle engine (`shared/fold`)
 
@@ -215,6 +217,40 @@ overlay does not show `WinOutcome.albumRewards` yet.
 - Shop: `app/shop.tsx` and `src/ui/shop/*`. The contract the three parts were built against is
   `handoff/phase4-contract.md`.
 
+## Phase 5: Retention and polish
+
+- Reminders (`src/services/notifications.ts`, started by `initNotifications()` in the root layout):
+  local notifications only, no push tokens. The pure planner is `src/services/notificationPlanner.ts`
+  (daily, streak, gift and comeback reminders, quiet hours 22:00–08:00, one per local day). The soft
+  prompt is `src/ui/game/NotificationPromptDialog.tsx`; the preference is in the settings store
+  (v3). Planned times are kept in AsyncStorage `foldly.notifications`.
+- Analytics: `track()` from `@/services/analytics`; logs in development, no-op in release; plug a
+  vendor in with `setAnalyticsAdapter`. All 30 spec §21 events are typed; add new events to
+  `AnalyticsEvents` rather than passing loose strings.
+- Review prompt: `@/game/reviewRules` (pure) and `@/services/review`. It asks Google Play's review
+  sheet (`expo-store-review`) after three 3-star wins in a row from level 10, at most once every
+  60 days and 3 times in all, never within 2 minutes of an ad. Its state is per device in
+  `foldly.review`.
+- App images: `yarn assets:generate` (`scripts/generate-assets.mjs`, sharp) draws every image in
+  `assets/images/` and `store-listing/assets/play-icon-512.png`. Re-run it after a palette or motif
+  change, then rebuild the native app; the icon, the notifications plugin and `expo-store-review`
+  all need a native rebuild.
+- Design system (`src/ui`, "Origami arcade", `handoff/ui-revamp-brief.md`): colours, tones, spacing,
+  radii and lip heights are in `tokens.ts`. Shared components:
+  - `Text` (variants display, title, heading, body, label, caption, number); use it instead of the
+    React Native `Text`.
+  - `Raised` (a pressable face on a lip) and `Button` (primary, secondary, gold, mint, danger,
+    ghost; lg, md, sm), `RoundButton`, `IconButton`.
+  - `Card` (optional `dogEar`), `IconTile`, `CoinPill`, `Badge`, `ProgressBar`, `SectionLabel`,
+    `SegmentedControl`, `ToggleRow`.
+  - `ScreenBackground` (the sky-blue paper desk every screen sits on) and `Dialog` (optional `icon`,
+    `tone`, `ribbon`).
+- Fonts: Baloo 2 (display) and Nunito (body), loaded in `app/_layout.tsx` from `FONT_ASSETS`.
+  `displayFont(lng)` and `bodyFont(lng)` in `src/ui/fonts.ts` fall back to the system face where
+  the fonts have no glyphs (display: ru, ar, ja, ko; body: ar, hi, ja, ko). `Text` applies them;
+  call them directly only for text that does not go through `Text`.
+- Decisions for this phase: `docs/DECISIONS.md` rows 180–214.
+
 ## Resolved versions
 
 | Package                                   | Version |
@@ -235,4 +271,8 @@ overlay does not show `WinOutcome.albumRewards` yet.
 | zustand                                   | 5.1.0   |
 | i18next                                   | 27.2.10 |
 | typescript                                | 6.0.3   |
+| expo-notifications                        | 58.1.11 |
+| expo-store-review                         | 58.0.3  |
+| @expo-google-fonts/baloo-2                | 0.4.2   |
+| @expo-google-fonts/nunito                 | 0.4.2   |
 | jest-expo                                 | 58.0.16 |
