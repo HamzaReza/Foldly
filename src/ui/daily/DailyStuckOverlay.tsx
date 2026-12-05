@@ -35,10 +35,12 @@ export function DailyStuckOverlay({
       message={reason === 'wrongHole' ? t('stuck.wrongHoleBody') : t('daily.stuckBody')}
       onClose={onClose}
       reducedMotion={reducedMotion}
+      icon={reason === 'noPunches' ? 'radio-button-off' : 'help-buoy'}
+      tone="tangerine"
       testID="stuck-overlay"
     >
       <Button label={t('stuck.undo')} onPress={onUndo} disabled={!canUndo} />
-      <Button label={t('stuck.restart')} variant="ghost" onPress={onRestart} />
+      <Button label={t('stuck.restart')} variant="ghost" icon="refresh" onPress={onRestart} />
     </Dialog>
   );
 }

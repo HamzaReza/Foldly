@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   cancelAnimation,
@@ -12,9 +12,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, fontSizes, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
+import { Raised } from '@/ui/Raised';
+import { colors, lip, tones } from '@/ui/tokens';
 
 const PULSE_MS = 520;
+/** The same size as the round Settings button next to it. */
+const SIZE = 46;
 
 interface GiftButtonProps {
   claimable: boolean;
@@ -23,8 +26,8 @@ interface GiftButtonProps {
 }
 
 /**
- * Daily Gift entry (spec §12.1): pulses while a gift is waiting. A dot marks it too, so the state
- * never depends on motion (reduced motion shows the dot only).
+ * Daily Gift button in Home's top row (spec §12.1): a round paper button that turns pink and
+ * pulses while a gift is waiting. A red dot marks it too, so the state never depends on motion.
  */
 function GiftButtonComponent({ claimable, reducedMotion, onPress }: GiftButtonProps) {
   const { t } = useTranslation();
@@ -40,7 +43,7 @@ function GiftButtonComponent({ claimable, reducedMotion, onPress }: GiftButtonPr
     scale.set(
       withRepeat(
         withSequence(
-          withTiming(1.12, { duration: PULSE_MS, easing: ease }),
+          withTiming(1.1, { duration: PULSE_MS, easing: ease }),
           withTiming(1, { duration: PULSE_MS, easing: ease }),
         ),
         -1,
@@ -52,50 +55,46 @@ function GiftButtonComponent({ claimable, reducedMotion, onPress }: GiftButtonPr
   const pulse = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={claimable ? t('home.giftReady') : t('home.dailyGift')}
-      onPress={onPress}
-      hitSlop={4}
-      testID="daily-gift"
-      style={({ pressed }) => [styles.base, claimable && styles.ready, pressed && styles.pressed]}
-    >
-      <Animated.View style={pulse}>
-        <Ionicons name="gift" size={22} color={claimable ? colors.accent : colors.inkMuted} />
+    <Animated.View style={pulse}>
+      <Raised
+        accessibilityRole="button"
+        accessibilityLabel={claimable ? t('home.giftReady') : t('home.dailyGift')}
+        onPress={onPress}
+        hitSlop={4}
+        testID="daily-gift"
+        face={claimable ? tones.pink.color : colors.surface}
+        lip={claimable ? tones.pink.lip : colors.secondaryLip}
+        borderColor={claimable ? tones.pink.lip : colors.secondaryLip}
+        radius={SIZE / 2}
+        depth={lip.md}
+        style={styles.button}
+        faceStyle={styles.face}
+      >
+        <Ionicons
+          name="gift"
+          size={Math.round(SIZE * 0.5)}
+          color={claimable ? colors.surface : tones.pink.lip}
+        />
         {claimable ? <View style={styles.dot} /> : null}
-      </Animated.View>
-      <Text style={styles.label}>{t('home.dailyGift')}</Text>
-    </Pressable>
+      </Raised>
+    </Animated.View>
   );
 }
 
 export const GiftButton = memo(GiftButtonComponent);
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: MIN_TOUCH,
-    minWidth: MIN_TOUCH,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  ready: { borderColor: colors.accent, borderWidth: 1.5 },
-  pressed: { opacity: 0.75 },
+  button: { width: SIZE, height: SIZE + lip.md },
+  face: { height: SIZE, alignItems: 'center', justifyContent: 'center' },
   dot: {
     position: 'absolute',
-    top: -2,
-    end: -4,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+    top: -3,
+    end: -3,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: colors.danger,
-    borderWidth: 1.5,
+    borderWidth: 2.5,
     borderColor: colors.surface,
   },
-  label: { fontSize: fontSizes.small, fontWeight: '700', color: colors.ink },
 });

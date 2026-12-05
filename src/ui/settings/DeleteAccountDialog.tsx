@@ -41,6 +41,8 @@ export function DeleteAccountDialog({
       // While deleting, Back is swallowed: the call cannot be cancelled half-way.
       onBack={busy ? () => undefined : undefined}
       reducedMotion={reducedMotion}
+      icon={first ? 'trash' : 'warning'}
+      tone="coral"
       testID={`delete-dialog-${step}`}
     >
       <Button
@@ -51,6 +53,7 @@ export function DeleteAccountDialog({
               ? t('settings.deleting')
               : t('settings.deleteForever')
         }
+        variant={first ? 'primary' : 'danger'}
         onPress={onConfirm}
         disabled={busy}
         testID="delete-confirm"

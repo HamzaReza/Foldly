@@ -50,18 +50,21 @@ export function StuckOverlay({
       message={t(TEXT[reason].body)}
       onClose={onClose}
       reducedMotion={reducedMotion}
+      icon={reason === 'noPunches' ? 'radio-button-off' : 'help-buoy'}
+      tone="tangerine"
       testID="stuck-overlay"
     >
       <Button label={t('stuck.undo')} onPress={onUndo} disabled={!canUndo} />
       {reason !== 'wrongHole' ? (
         <Button
           label={extraLabel}
-          variant="secondary"
+          variant="gold"
+          icon="add-circle"
           onPress={onExtraPunch}
           disabled={!canExtraPunch}
         />
       ) : null}
-      <Button label={t('stuck.restart')} variant="ghost" onPress={onRestart} />
+      <Button label={t('stuck.restart')} variant="ghost" icon="refresh" onPress={onRestart} />
     </Dialog>
   );
 }

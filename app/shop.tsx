@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ensureAdsStarted, showRewarded, useRewardedReady } from '@/services/ads';
+import { track } from '@/services/analytics';
 import {
   manageSubscriptionsUrl,
   purchase,
@@ -30,6 +31,7 @@ import {
 } from '@/state/progressStore';
 import { useAccountActions } from '@/ui/account/useAccountActions';
 import { CoinBadge } from '@/ui/CoinBadge';
+import { ScreenBackground } from '@/ui/ScreenBackground';
 import { ScreenHeader } from '@/ui/settings/ScreenHeader';
 import { NavRow, SettingsNote, SettingsSection } from '@/ui/settings/SettingsSection';
 import { SETTINGS_LINKS } from '@/ui/settings/links';
@@ -60,8 +62,9 @@ import {
 import { StarterPackCard } from '@/ui/shop/StarterPackCard';
 import { useNow } from '@/ui/shop/useNow';
 import { VipCard } from '@/ui/shop/VipCard';
+import { Text } from '@/ui/Text';
 import { Toast } from '@/ui/Toast';
-import { colors, fontSizes, radii, spacing } from '@/ui/tokens';
+import { colors, lip, radii, spacing, type ToneName } from '@/ui/tokens';
 import { ECONOMY } from '@/config/economy';
 import { logger } from '@/utils/logger';
 import { PRODUCTS, type ProductId } from '@shared/products';
@@ -73,6 +76,7 @@ type Busy = ProductId | 'restore' | 'freeCoins' | null;
 
 const NONE: ShopDialog = { kind: 'none' };
 const COIN_PACK_ICONS = ['ellipse', 'layers', 'cube'] as const;
+const COIN_PACK_TONES: readonly ToneName[] = ['sunshine', 'tangerine', 'coral'];
 
 /**
  * The Shop (spec §12.6, §14): Starter Pack, coin packs, Free coins ▶ (rewarded ad), power-up
@@ -212,6 +216,8 @@ export default function ShopScreen() {
     ensureAdsStarted(level);
   }, [level]);
 
+  useEffect(() => track('shop_opened'), []);
+
   // A guest who signs in some other way no longer needs the prompt.
   useEffect(() => {
     if (signInNudge && accountStatus === 'signedIn') {
@@ -295,7 +301,7 @@ export default function ShopScreen() {
   const signInPrompt = showSignInPrompt(signInNudge, accountStatus);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <ScreenBackground style={{ paddingTop: insets.top }}>
       <ScreenHeader
         title={t('shop.title')}
         backLabel={t('shop.back')}
@@ -308,16 +314,22 @@ export default function ShopScreen() {
       >
         {iapStatus === 'mock' ? (
           <View style={styles.testBanner} testID="shop-test-purchase">
-            <Text style={styles.testBadge}>{t('shop.testPurchase')}</Text>
-            <Text style={styles.testNote}>{t('shop.testPurchaseNote')}</Text>
+            <View style={styles.testBadge}>
+              <Text variant="caption" color={colors.accentInk}>
+                {t('shop.testPurchase')}
+              </Text>
+            </View>
+            <Text variant="caption" style={styles.testNote}>
+              {t('shop.testPurchaseNote')}
+            </Text>
           </View>
         ) : null}
         {iapStatus === 'disabled' ? (
-          <Text style={styles.notice} testID="shop-disabled">
+          <Text variant="caption" style={styles.notice} testID="shop-disabled">
             {t('shop.disabledNote')}
           </Text>
         ) : productsStatus === 'error' ? (
-          <Text style={styles.notice} testID="shop-load-error">
+          <Text variant="caption" style={styles.notice} testID="shop-load-error">
             {t('shop.loadError')}
           </Text>
         ) : null}
@@ -335,6 +347,8 @@ export default function ShopScreen() {
         <SettingsSection title={t('shop.sectionCoins')}>
           <ShopRow
             icon="play-circle"
+            tone="mint"
+            labelLook="mint"
             title={t('shop.freeCoins')}
             subtitle={
               freeCoinsSubtitle.length > 0
@@ -359,7 +373,7 @@ export default function ShopScreen() {
               <ShopRow
                 key={id}
                 icon={COIN_PACK_ICONS[index] ?? 'ellipse'}
-                iconColor={colors.coin}
+                tone={COIN_PACK_TONES[index] ?? 'sunshine'}
                 title={name}
                 button={button}
                 busy={busy === id}
@@ -380,6 +394,7 @@ export default function ShopScreen() {
               <ShopRow
                 key={bundle}
                 icon={bundle === 'hints3' ? 'bulb' : 'radio-button-on'}
+                tone={bundle === 'hints3' ? 'sunshine' : 'violet'}
                 title={name}
                 subtitle={t('shop.bundleCoinsOnly')}
                 button={{ kind: 'label', text: t('common.coins', { count: price }) }}
@@ -407,6 +422,7 @@ export default function ShopScreen() {
         <SettingsSection title={t('shop.sectionNoAds')}>
           <ShopRow
             icon="ban"
+            tone="pink"
             title={t('shop.removeAdsTitle')}
             subtitle={t('shop.removeAdsBody')}
             button={removeAdsButton}
@@ -420,6 +436,8 @@ export default function ShopScreen() {
 
         <SettingsSection title={t('shop.sectionPurchases')}>
           <NavRow
+            icon="refresh"
+            tone="mint"
             label={busy === 'restore' ? t('shop.restoring') : t('shop.restore')}
             onPress={restore}
             disabled={locked || iapStatus === 'disabled'}
@@ -427,6 +445,8 @@ export default function ShopScreen() {
           />
           <SettingsNote>{t('shop.restoreNote')}</SettingsNote>
           <NavRow
+            icon="card"
+            tone="sky"
             label={t('shop.manage')}
             external
             onPress={() => open(manageSubscriptionsUrl())}
@@ -470,12 +490,11 @@ export default function ShopScreen() {
           onDone={hideToast}
         />
       ) : null}
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.xl },
   testBanner: {
     flexDirection: 'row',
@@ -486,24 +505,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: colors.danger,
+    backgroundColor: colors.surface,
   },
   testBadge: {
-    fontSize: fontSizes.caption,
-    fontWeight: '800',
-    color: colors.accentInk,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.dangerLip,
     borderRadius: radii.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    overflow: 'hidden',
   },
-  testNote: { flex: 1, fontSize: fontSizes.small, color: colors.ink, textAlign: 'start' },
+  testNote: { flex: 1 },
   notice: {
-    fontSize: fontSizes.small,
-    color: colors.ink,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.surface,
     borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderBottomWidth: 1 + lip.sm,
     padding: spacing.md,
-    textAlign: 'start',
   },
 });

@@ -8,15 +8,19 @@ import {
   type SkCanvas,
 } from '@shopify/react-native-skia';
 import { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { albumChapterReward, chapterLevels, chapterSummary } from '@/game/chapters';
 import { addHoleShape, HOLE_SHAPES, type HoleShapeId } from '@/render/holeShapes';
 import { makeFillPaint, makeLinePaint } from '@/render/scene';
 import type { PaperSkin } from '@/render/skins';
+import { Card } from '@/ui/Card';
+import { skinTone } from '@/ui/levels/levelGrid';
 import { SkinSwatch } from '@/ui/levels/SkinSwatch';
-import { colors, fontSizes, radii, spacing } from '@/ui/tokens';
+import { ProgressBar } from '@/ui/ProgressBar';
+import { Text } from '@/ui/Text';
+import { colors, lip, radii, spacing, tones } from '@/ui/tokens';
 import type { Stars } from '@shared/fold';
 
 import { ALBUM_COLUMNS, albumGrid, fitSheet, STAR_ROW, type AlbumGrid } from './albumLayout';
@@ -25,6 +29,12 @@ import { useAlbumPatterns, type Pattern } from './useAlbumPatterns';
 const GAP = spacing.sm;
 const CARD_RADIUS = 8;
 const SHEET_INSET = 8;
+/** The little sheet's raised edge, drawn inside its rectangle. */
+const CARD_LIP = 3;
+/** Folded corner of a collected card. */
+const CARD_EAR = 9;
+/** Padding of the chapter card around its grid, plus its 1 dp border. */
+export const ALBUM_CARD_INSET = spacing.md + 1;
 /** Holes in the album read like the minimap's target holes. */
 const HOLE_COLOR = '#3A3227';
 
@@ -51,27 +61,54 @@ function drawCards(
 ): void {
   const cardFill = makeFillPaint(colors.surface);
   const cardLine = makeLinePaint(colors.border, 1);
+  const cardLip = makeFillPaint(colors.secondaryLip);
   const missingFill = makeFillPaint(colors.surfaceMuted);
+  const missingLip = makeFillPaint(colors.border);
+  const ear = makeFillPaint(skin.back);
+  const earCut = makeFillPaint(colors.surface);
   const paper = makeFillPaint(skin.front);
   const edge = makeLinePaint(skin.edge, 1);
   const grid1 = makeLinePaint(skin.crease, 0.5);
   const hole = makeFillPaint(HOLE_COLOR);
   levels.forEach((level, i) => {
     const card = grid.cards[i]!;
+    // A small sheet of paper: its darker edge peeks out under the face.
+    const edgeRect = Skia.RRectXY(
+      Skia.XYWHRect(card.x, card.y + CARD_LIP, card.size, grid.cardHeight - CARD_LIP),
+      CARD_RADIUS,
+      CARD_RADIUS,
+    );
     const rect = Skia.RRectXY(
-      Skia.XYWHRect(card.x + 0.5, card.y + 0.5, card.size - 1, grid.cardHeight - 1),
+      Skia.XYWHRect(card.x + 0.5, card.y + 0.5, card.size - 1, grid.cardHeight - CARD_LIP - 1),
       CARD_RADIUS,
       CARD_RADIUS,
     );
     const pattern = patterns.get(level);
     if (pattern === undefined) {
       // Silhouette: a blank, muted card (the level number is drawn above it in React Native).
+      canvas.drawRRect(edgeRect, missingLip);
       canvas.drawRRect(rect, missingFill);
-      canvas.drawRRect(rect, cardLine);
       return;
     }
+    canvas.drawRRect(edgeRect, cardLip);
     canvas.drawRRect(rect, cardFill);
     canvas.drawRRect(rect, cardLine);
+    // The top-right corner folded down, back side up.
+    const right = card.x + card.size;
+    const corner = Skia.PathBuilder.Make();
+    corner.moveTo(right - CARD_EAR - 1, card.y);
+    corner.lineTo(right, card.y);
+    corner.lineTo(right, card.y + CARD_EAR + 1);
+    corner.close();
+    canvas.drawPath(corner.build(), earCut);
+    const flap = Skia.PathBuilder.Make();
+    flap.moveTo(right - CARD_EAR - 1, card.y + 0.5);
+    flap.lineTo(right - 0.5, card.y + CARD_EAR + 1);
+    flap.lineTo(right - CARD_EAR - 1, card.y + CARD_EAR + 1);
+    flap.close();
+    const flapPath = flap.build();
+    canvas.drawPath(flapPath, ear);
+    canvas.drawPath(flapPath, cardLine);
     const fit = fitSheet(pattern.w, pattern.h, card.size, SHEET_INSET);
     const ox = card.x + fit.x;
     const oy = card.y + fit.y;
@@ -136,26 +173,41 @@ function AlbumChapterComponent({
     rewardText = t('album.rewardPending', { count: reward.coins, skin: skinName });
   } else rewardText = t('album.rewardPendingCoins', { count: reward.coins });
 
+  const tone = tones[skinTone(summary.skin)];
+  const done = summary.rewardGranted;
+
   return (
-    <View style={styles.section}>
+    <Card dogEar={tone.color} style={styles.section}>
       <View style={styles.header}>
-        <SkinSwatch skin={summary.skin} size={40} />
+        <View style={[styles.swatch, { backgroundColor: tone.tint }]}>
+          <SkinSwatch skin={summary.skin} size={36} />
+        </View>
         <View style={styles.headerText}>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text variant="heading" accessibilityRole="header">
             {t('album.chapter', { chapter })}
           </Text>
-          <Text style={styles.sub}>
-            {t('album.cards', { count: summary.cards, total: levels.length })}
-          </Text>
+          <View style={styles.progressRow}>
+            <ProgressBar
+              value={summary.cards / levels.length}
+              tone={skinTone(summary.skin)}
+              height={8}
+              style={styles.bar}
+            />
+            <Text variant="caption" color={colors.inkMuted}>
+              {t('album.cards', { count: summary.cards, total: levels.length })}
+            </Text>
+          </View>
         </View>
       </View>
-      <View style={[styles.reward, summary.rewardGranted && styles.rewardDone]}>
+      <View style={[styles.reward, done && styles.rewardDone]}>
         <Ionicons
-          name={summary.rewardGranted ? 'checkmark-circle' : 'gift-outline'}
-          size={18}
-          color={summary.rewardGranted ? colors.accent : colors.inkMuted}
+          name={done ? 'checkmark-circle' : 'gift'}
+          size={20}
+          color={done ? colors.mintText : colors.coin}
         />
-        <Text style={styles.rewardText}>{rewardText}</Text>
+        <Text variant="caption" style={styles.rewardText}>
+          {rewardText}
+        </Text>
       </View>
       {/* The cards are drawn on the canvas at physical x, so their overlays stay left-to-right. */}
       <View style={[styles.grid, { width: grid.width, height: grid.height }]}>
@@ -185,33 +237,37 @@ function AlbumChapterComponent({
                     <Ionicons
                       key={n}
                       name={best !== undefined && n <= best ? 'star' : 'star-outline'}
-                      size={10}
+                      size={11}
                       color={best !== undefined && n <= best ? colors.star : colors.starEmpty}
                     />
                   ))}
                 </View>
               ) : (
                 <View style={styles.missing}>
-                  <Ionicons name="help" size={18} color={colors.starEmpty} />
-                  <Text style={styles.missingText}>{level}</Text>
+                  <Ionicons name="help" size={18} color={colors.inkMuted} />
+                  <Text variant="label" color={colors.inkMuted}>
+                    {level}
+                  </Text>
                 </View>
               )}
             </View>
           );
         })}
       </View>
-    </View>
+    </Card>
   );
 }
 
 export const AlbumChapter = memo(AlbumChapterComponent);
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.sm, paddingBottom: spacing.lg },
+  section: { gap: spacing.md, padding: spacing.md, marginBottom: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  headerText: { flex: 1, gap: 2 },
-  title: { fontSize: fontSizes.title, fontWeight: '800', color: colors.ink, textAlign: 'start' },
-  sub: { fontSize: fontSizes.small, color: colors.inkMuted, textAlign: 'start' },
+  swatch: { padding: 6, borderRadius: radii.md },
+  headerText: { flex: 1, gap: 2, paddingEnd: spacing.lg },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  bar: { flex: 1 },
+  // The chapter reward: a gold paper slip, mint once collected.
   reward: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -219,15 +275,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.sunshineTint,
+    borderWidth: 1,
+    borderColor: colors.sunshine,
+    borderBottomWidth: 1 + lip.sm,
+    borderBottomColor: colors.sunshineLip,
   },
-  rewardDone: { borderWidth: 1, borderColor: colors.accent },
-  rewardText: { flex: 1, fontSize: fontSizes.small, color: colors.ink, textAlign: 'start' },
+  rewardDone: {
+    backgroundColor: colors.mintTint,
+    borderColor: colors.mint,
+    borderBottomColor: colors.mintLip,
+  },
+  rewardText: { flex: 1 },
   grid: { direction: 'ltr' },
   card: { position: 'absolute' },
   stars: {
     position: 'absolute',
-    bottom: 4,
+    bottom: CARD_LIP + 2,
     left: 0,
     right: 0,
     height: STAR_ROW - 4,
@@ -235,6 +299,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 1,
   },
-  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  missingText: { fontSize: fontSizes.small, fontWeight: '700', color: colors.inkMuted },
+  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: CARD_LIP },
 });

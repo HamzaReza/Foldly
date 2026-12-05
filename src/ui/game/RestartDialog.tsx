@@ -21,9 +21,16 @@ export function RestartDialog({ reducedMotion, onConfirm, onCancel }: RestartDia
       message={t('restart.body')}
       onClose={onCancel}
       reducedMotion={reducedMotion}
+      icon="refresh"
+      tone="sky"
       testID="restart-dialog"
     >
-      <Button label={t('restart.confirm')} onPress={onConfirm} testID="restart-confirm" />
+      <Button
+        label={t('restart.confirm')}
+        icon="refresh"
+        onPress={onConfirm}
+        testID="restart-confirm"
+      />
       <Button label={t('restart.cancel')} variant="secondary" onPress={onCancel} />
     </Dialog>
   );

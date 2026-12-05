@@ -1,10 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { HoleShapeId } from '@/render/holeShapes';
 import type { PaperSkin } from '@/render/skins';
-import { colors, fontSizes, radii, spacing } from '@/ui/tokens';
+import { CoinIcon } from '@/ui/CoinPill';
+import { Raised } from '@/ui/Raised';
+import { Text } from '@/ui/Text';
+import { colors, lip, radii, spacing } from '@/ui/tokens';
 
 import { ThemePreview } from './ThemePreview';
 
@@ -31,7 +34,55 @@ interface ThemeCardProps {
 }
 
 const PREVIEW_RATIO = 0.62;
+const PAD = spacing.sm;
 
+/** The status line: a gold coin price, a lock for Starter Pack / VIP, or a plain label. */
+function StatusTag({ status, text }: { status: ThemeItemStatus; text: string }) {
+  switch (status.kind) {
+    case 'coins':
+      return (
+        <View style={[styles.tag, styles.priceTag]}>
+          <CoinIcon size={18} />
+          <Text variant="label" numberOfLines={1} style={styles.tagText}>
+            {text}
+          </Text>
+        </View>
+      );
+    case 'starterPack':
+    case 'vip':
+      return (
+        <View style={[styles.tag, styles.lockedTag]}>
+          <Ionicons
+            name={status.kind === 'vip' ? 'diamond' : 'lock-closed'}
+            size={14}
+            color={colors.sunshine}
+          />
+          <Text variant="label" color={colors.surface} numberOfLines={1} style={styles.tagText}>
+            {text}
+          </Text>
+        </View>
+      );
+    case 'inUse':
+      return (
+        <View style={[styles.tag, styles.inUseTag]}>
+          <Ionicons name="checkmark-circle" size={16} color={colors.mintText} />
+          <Text variant="label" color={colors.mintText} numberOfLines={1} style={styles.tagText}>
+            {text}
+          </Text>
+        </View>
+      );
+    case 'owned':
+      return (
+        <View style={styles.tag}>
+          <Text variant="caption" color={colors.inkMuted} numberOfLines={1} style={styles.tagText}>
+            {text}
+          </Text>
+        </View>
+      );
+  }
+}
+
+/** A paper skin or hole shape: a live preview on a raised sheet, its name and what it costs. */
 function ThemeCardComponent({
   name,
   statusText,
@@ -44,21 +95,22 @@ function ThemeCardComponent({
   testID,
 }: ThemeCardProps) {
   const inUse = status.kind === 'inUse';
-  const locked = status.kind !== 'inUse' && status.kind !== 'owned';
-  const previewWidth = width - spacing.sm * 2;
+  // Face padding plus the 1 dp border on each side.
+  const previewWidth = width - PAD * 2 - 2;
   return (
-    <Pressable
+    <Raised
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: inUse }}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [
-        styles.card,
-        { width },
-        inUse && styles.inUse,
-        pressed && styles.pressed,
-      ]}
+      face={colors.surface}
+      lip={inUse ? colors.accentLip : colors.secondaryLip}
+      borderColor={inUse ? colors.accent : colors.secondaryLip}
+      radius={radii.lg}
+      depth={lip.md}
+      style={{ width }}
+      faceStyle={styles.face}
     >
       <View style={styles.preview}>
         <ThemePreview
@@ -73,67 +125,51 @@ function ThemeCardComponent({
           </View>
         ) : null}
       </View>
-      <Text style={styles.name} numberOfLines={1}>
+      <Text variant="heading" numberOfLines={1} style={styles.name}>
         {name}
       </Text>
-      <View style={styles.status}>
-        {status.kind === 'coins' ? (
-          <View style={styles.coin} />
-        ) : locked ? (
-          <Ionicons name="lock-closed" size={13} color={colors.inkMuted} />
-        ) : null}
-        <Text
-          style={[styles.statusText, inUse && styles.inUseText, locked && styles.lockedText]}
-          numberOfLines={1}
-        >
-          {statusText}
-        </Text>
-      </View>
-    </Pressable>
+      <StatusTag status={status} text={statusText} />
+    </Raised>
   );
 }
 
 export const ThemeCard = memo(ThemeCardComponent);
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 2,
-    borderColor: colors.border,
-    padding: spacing.sm - 2,
-    paddingBottom: spacing.sm,
-    gap: spacing.xs,
-  },
-  inUse: { borderColor: colors.accent },
-  pressed: { opacity: 0.8 },
-  preview: { borderRadius: radii.sm, overflow: 'hidden' },
+  face: { padding: PAD, gap: spacing.xs },
+  preview: { borderRadius: radii.md, overflow: 'hidden' },
   check: {
     position: 'absolute',
     top: spacing.xs,
     end: spacing.xs,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.accent,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.accentLip,
+    borderWidth: 2,
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: {
-    fontSize: fontSizes.body,
-    fontWeight: '700',
-    color: colors.ink,
-    paddingHorizontal: spacing.xs,
-  },
-  status: {
+  name: { paddingHorizontal: spacing.xs, fontSize: 18, lineHeight: 24 },
+  tag: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: spacing.xs,
+    minHeight: 30,
     paddingHorizontal: spacing.xs,
-    minHeight: 20,
+    borderRadius: radii.pill,
   },
-  coin: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.coin },
-  statusText: { flexShrink: 1, fontSize: fontSizes.small, color: colors.inkMuted },
-  inUseText: { color: colors.ink, fontWeight: '700' },
-  lockedText: { color: colors.ink, fontWeight: '700' },
+  tagText: { flexShrink: 1 },
+  // Looks like a gold price button; the whole card is the button.
+  priceTag: {
+    paddingStart: 4,
+    paddingEnd: spacing.md,
+    backgroundColor: colors.sunshine,
+    borderBottomWidth: lip.sm,
+    borderBottomColor: colors.sunshineLip,
+  },
+  lockedTag: { paddingHorizontal: spacing.md, backgroundColor: colors.brand },
+  inUseTag: { paddingHorizontal: spacing.sm, backgroundColor: colors.mintTint },
 });

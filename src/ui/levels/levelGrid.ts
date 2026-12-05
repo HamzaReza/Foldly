@@ -2,6 +2,8 @@
  * Pure layout and state for the level select (spec §12.3), unit-tested.
  */
 import { isLevelUnlocked } from '@/game/chapters';
+import type { SkinId } from '@/render/skins';
+import type { ToneName } from '@/ui/tokens';
 import { isHardLevel, type Stars } from '@shared/fold';
 
 export const GRID_COLUMNS = 5;
@@ -29,6 +31,20 @@ export function tileState(
   if (best !== undefined) return { level, kind: 'solved', stars: best, hard };
   return { level, kind: level === nextLevel ? 'current' : 'open', stars: 0, hard };
 }
+
+/** The paper colour a chapter's cards are drawn in: the accent closest to its skin. */
+const SKIN_TONES: Readonly<Record<SkinId, ToneName>> = {
+  notebook: 'sky',
+  kraft: 'tangerine',
+  washi: 'pink',
+  blueprint: 'indigo',
+  pastel: 'violet',
+  sunset: 'coral',
+  aurora: 'mint',
+  gold: 'sunshine',
+};
+
+export const skinTone = (skin: SkinId): ToneName => SKIN_TONES[skin];
 
 /** Square tile side for `columns` tiles across `width` (padding on both sides, gaps between). */
 export function tileSize(width: number, columns: number, padding: number, gap: number): number {

@@ -33,9 +33,11 @@ export function CoinsDialog({
       })}
       onClose={onClose}
       reducedMotion={reducedMotion}
+      icon="wallet"
+      tone="sunshine"
       testID="coins-dialog"
     >
-      <Button label={t('shop.title')} onPress={onShop} testID="coins-shop" />
+      <Button label={t('shop.title')} icon="cart" onPress={onShop} testID="coins-shop" />
       <Button label={t('common.close')} variant="secondary" onPress={onClose} />
     </Dialog>
   );

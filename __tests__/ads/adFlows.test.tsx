@@ -26,6 +26,7 @@ jest.mock('react-native-reanimated', () => {
     FadeIn: animation,
     FadeOut: animation,
     ZoomIn: animation,
+    BounceIn: animation,
     useReducedMotion: () => false,
   };
 });

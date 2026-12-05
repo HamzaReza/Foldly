@@ -5,13 +5,13 @@ import {
   I18nManager,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
-import { colors, fontSizes, MIN_TOUCH, radii } from './tokens';
+import { Text } from './Text';
+import { colors, MIN_TOUCH, radii } from './tokens';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -70,17 +70,27 @@ function IconButtonComponent({
         <Ionicons
           name={icon}
           size={size}
-          color={highlighted ? colors.accent : colors.ink}
+          color={highlighted ? colors.accentText : colors.secondaryInk}
           style={mirrorInRTL && I18nManager.isRTL ? styles.mirrored : undefined}
         />
         {badge !== undefined ? (
           <View style={[styles.badge, badgeIsPrice && styles.priceBadge]}>
             {badgeIsPrice ? <View style={styles.coin} /> : null}
-            <Text style={[styles.badgeText, badgeIsPrice && styles.priceText]}>{badge}</Text>
+            <Text
+              variant="caption"
+              color={badgeIsPrice ? colors.ink : colors.accentInk}
+              style={styles.badgeText}
+            >
+              {badge}
+            </Text>
           </View>
         ) : null}
       </View>
-      {label !== undefined ? <Text style={styles.label}>{label}</Text> : null}
+      {label !== undefined ? (
+        <Text variant="caption" color={colors.ink} align="center" style={styles.label}>
+          {label}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -97,10 +107,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  highlighted: { backgroundColor: 'rgba(200, 80, 42, 0.14)' },
+  highlighted: { backgroundColor: colors.accentTint },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.4 },
-  label: { marginTop: 2, fontSize: fontSizes.caption, fontWeight: '600', color: colors.ink },
+  label: { marginTop: 2 },
   badge: {
     position: 'absolute',
     top: -6,
@@ -109,19 +119,26 @@ const styles = StyleSheet.create({
     height: 18,
     paddingHorizontal: 4,
     borderRadius: radii.pill,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentLip,
+    borderWidth: 1.5,
+    borderColor: colors.surface,
     flexDirection: 'row',
     gap: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: colors.accentInk, fontSize: 11, fontWeight: '700' },
+  badgeText: { fontSize: 11, lineHeight: 14 },
   priceBadge: {
     end: -20,
     backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  priceText: { color: colors.ink },
-  coin: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coin },
+  coin: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: colors.sunshine,
+    borderWidth: 1,
+    borderColor: colors.sunshineLip,
+  },
 });

@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo, useMemo, useState } from 'react';
-import { I18nManager, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { DailyHistory } from '@/game/dailySeed';
-import { IconButton } from '@/ui/IconButton';
-import { colors, fontSizes, spacing } from '@/ui/tokens';
+import { RoundButton } from '@/ui/RoundButton';
+import { Text } from '@/ui/Text';
+import { colors, lip, spacing } from '@/ui/tokens';
 
 import { DailySection } from './DailySection';
 import {
@@ -49,9 +50,11 @@ const DayCell = memo(function DayCell({ dateKey, done, actions, isToday, languag
     >
       <View style={[styles.day, done && styles.dayDone, isToday && styles.dayToday]}>
         {done ? (
-          <Ionicons name="checkmark" size={18} color={colors.accentInk} />
+          <Ionicons name="checkmark" size={18} color={colors.ink} />
         ) : (
-          <Text style={styles.dayText}>{Number(dateKey.slice(8, 10))}</Text>
+          <Text variant="caption" color={isToday ? colors.secondaryInk : colors.ink}>
+            {Number(dateKey.slice(8, 10))}
+          </Text>
         )}
       </View>
     </View>
@@ -74,34 +77,52 @@ function DailyCalendarComponent({ history, today, language }: DailyCalendarProps
   const title = formatDateKey(firstDayOf(month), language, { month: 'long', year: 'numeric' });
   const canPrev = compareMonths(month, earliest) > 0;
   const canNext = compareMonths(month, current) < 0;
-  const flip = I18nManager.isRTL ? styles.mirrored : undefined;
 
   return (
-    <DailySection title={t('daily.calendarTitle')} testID="daily-calendar">
+    <DailySection
+      title={t('daily.calendarTitle')}
+      icon="calendar-clear"
+      tone="mint"
+      testID="daily-calendar"
+    >
       <View style={styles.nav}>
-        <IconButton
+        <RoundButton
           icon="chevron-back"
           accessibilityLabel={t('daily.prevMonth')}
           onPress={() => setShown(shiftMonth(month, -1))}
           disabled={!canPrev}
-          style={flip}
+          size={40}
+          mirrorInRTL
           testID="daily-prev-month"
         />
-        <Text style={styles.month} accessibilityRole="header" testID="daily-month">
+        <Text
+          variant="heading"
+          align="center"
+          accessibilityRole="header"
+          testID="daily-month"
+          style={styles.month}
+        >
           {title}
         </Text>
-        <IconButton
+        <RoundButton
           icon="chevron-forward"
           accessibilityLabel={t('daily.nextMonth')}
           onPress={() => setShown(shiftMonth(month, 1))}
           disabled={!canNext}
-          style={flip}
+          size={40}
+          mirrorInRTL
           testID="daily-next-month"
         />
       </View>
       <View style={styles.week} importantForAccessibility="no-hide-descendants">
         {weekdays.map((name, i) => (
-          <Text key={i} style={styles.weekday}>
+          <Text
+            key={i}
+            variant="caption"
+            color={colors.inkMuted}
+            align="center"
+            style={styles.weekday}
+          >
             {name}
           </Text>
         ))}
@@ -137,31 +158,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.xs,
   },
-  mirrored: { transform: [{ scaleX: -1 }] },
-  month: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: fontSizes.body,
-    fontWeight: '700',
-    color: colors.ink,
-  },
+  month: { flex: 1 },
   week: { flexDirection: 'row' },
-  weekday: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: fontSizes.caption,
-    fontWeight: '700',
-    color: colors.inkMuted,
-  },
-  cell: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 2 },
+  weekday: { flex: 1 },
+  cell: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 3 },
   day: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dayDone: { backgroundColor: colors.accent },
-  dayToday: { borderWidth: 2, borderColor: colors.ink },
-  dayText: { fontSize: fontSizes.small, color: colors.ink },
+  // A played day: a mint paper circle with an ink tick.
+  dayDone: {
+    backgroundColor: colors.mint,
+    borderBottomWidth: lip.sm,
+    borderBottomColor: colors.mintLip,
+  },
+  dayToday: { borderWidth: 2, borderColor: colors.brand },
 });

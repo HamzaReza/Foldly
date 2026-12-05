@@ -9,27 +9,8 @@ import type { DeleteResult, SignInResult } from '@/services/account';
 import type { BoardState, DailyBoard, LeaderboardEntry } from '@/services/leaderboard';
 import { localDateKey } from '@/utils/date';
 
-/** Home's sign-in card appears for guests from level 6 (spec §20.2 "after level 5"). */
-export const SIGN_IN_CARD_FROM_LEVEL = 6;
-
 /** Pull-to-refresh on the Daily screen loads the board at most once per 30 s (spec §12.4). */
 export const LEADERBOARD_REFRESH_MS = 30_000;
-
-export interface SignInCardInputs {
-  status: AccountStatus;
-  level: number;
-  dismissed: boolean;
-}
-
-/**
- * Home shows the sign-in card to a guest who reached level 6 and has not dismissed it. It stays
- * while a sign-in it started is running (busy), and never shows when sign-in is unavailable or
- * the player is signed in.
- */
-export function showSignInCard({ status, level, dismissed }: SignInCardInputs): boolean {
-  if (dismissed || level < SIGN_IN_CARD_FROM_LEVEL) return false;
-  return status === 'guest' || status === 'signingIn';
-}
 
 export type SignInFailure = Extract<SignInResult, { ok: false }>['reason'];
 export type DeleteFailure = Extract<DeleteResult, { ok: false }>['reason'];

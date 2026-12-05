@@ -20,11 +20,13 @@ jest.mock('react-native-safe-area-context', () => ({
 // Only the parts the dialogs and toasts use: entering/exiting animations are plain Views here.
 jest.mock('react-native-reanimated', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  const animation = { duration: () => animation };
+  const animation = { duration: () => animation, delay: () => animation };
   return {
     __esModule: true,
     default: { View },
     FadeIn: animation,
+    // Home's staggered entrance.
+    FadeInDown: animation,
     FadeOut: animation,
     ZoomIn: animation,
     useReducedMotion: () => false,
@@ -42,8 +44,8 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-linking', () => ({ getLinkingURL: () => null }));
 // Home stays put (no jump into a level) as after a launch through a link.
 jest.mock('../../src/ui/home/launch', () => ({ launchedIntoRoute: () => true }));
-// Animated Home pieces (covered on device); the sign-in card is what these tests look at.
-jest.mock('../../src/ui/home/FoldingLogo', () => ({ FoldingLogo: () => null }));
+// Animated Home pieces (covered on device).
+jest.mock('../../src/ui/home/HomeHero', () => ({ HomeHero: () => null }));
 jest.mock('../../src/ui/home/GiftButton', () => ({ GiftButton: () => null }));
 jest.mock('../../src/ui/home/GiftDialog', () => ({ GiftDialog: () => null }));
 jest.mock('../../src/services/account', () => ({
@@ -92,7 +94,6 @@ beforeEach(async () => {
       user: null,
       syncState: 'idle',
       lastSyncAt: null,
-      signInCardDismissed: false,
     });
   });
 });
@@ -214,31 +215,26 @@ describe('Settings → Account', () => {
   });
 });
 
-describe('Home sign-in card', () => {
-  test('appears for guests from level 6 and stays dismissed', async () => {
-    await act(() => useProgressStore.setState({ level: 5, tutorialDone: true }));
-    const view = await render(<Home />);
-    expect(screen.queryByTestId('sign-in-card')).toBeNull();
-    await act(() => useProgressStore.setState({ level: 6 }));
-    expect(screen.getByText('Sign in to keep your coins and join the leaderboard')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Close the sign-in card'));
-    expect(useAccountStore.getState().signInCardDismissed).toBe(true);
-    expect(screen.queryByTestId('sign-in-card')).toBeNull();
-    view.unmount();
-  });
-
-  test('signs in from the card; hidden when signed in or unavailable', async () => {
+describe('Home sign-in', () => {
+  test('Home carries no sign-in card or sign-in button', async () => {
     await act(() => useProgressStore.setState({ level: 12, tutorialDone: true }));
     await render(<Home />);
+    expect(screen.getByTestId('play')).toBeTruthy();
+    expect(screen.queryByTestId('sign-in-card')).toBeNull();
+    expect(screen.queryByLabelText('Sign in with Google')).toBeNull();
+  });
+
+  test('a guest past level 5 signs in from Settings instead', async () => {
+    await act(() => useProgressStore.setState({ level: 12, tutorialDone: true }));
+    await render(<SettingsScreen />);
     mockSignIn.mockImplementationOnce(async () => {
       useAccountStore.setState({ status: 'signedIn', user: USER });
       return { ok: true };
     });
-    await fireEvent.press(screen.getByTestId('sign-in-card-button'));
-    expect(mockSignIn).toHaveBeenCalled();
-    expect(screen.queryByTestId('sign-in-card')).toBeNull();
-    await setAccount({ status: 'disabled', user: null });
-    expect(screen.queryByTestId('sign-in-card')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Sign in with Google'));
+    expect(mockSignIn).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Signed in as Hana Kim. Your progress is backed up.')).toBeTruthy();
+    expect(screen.getByText('hana@example.com')).toBeTruthy();
   });
 });
 

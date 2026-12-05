@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -8,14 +9,17 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { initI18n } from '@/i18n';
 import { syncLayoutDirection } from '@/i18n/layoutDirection';
+import { track } from '@/services/analytics';
 import { initAudio, setSoundEnabled, shutdownAudio } from '@/services/audio';
 import { initFirebase } from '@/services/cloud';
 import { initIap } from '@/services/iap';
+import { initNotifications } from '@/services/notifications';
 import { flushSnapshotOnBackground } from '@/state/gameStore';
 import { waitForStoresHydrated } from '@/state/hydration';
 import { useProgressStore } from '@/state/progressStore';
 import { useSettingsStore } from '@/state/settingsStore';
 import { AdOverlayHost } from '@/ui/ads/AdOverlayHost';
+import { FONT_ASSETS } from '@/ui/fonts';
 import { revealApp } from '@/ui/splash';
 import { colors } from '@/ui/tokens';
 import { logger } from '@/utils/logger';
@@ -33,6 +37,7 @@ async function bootstrap(): Promise<boolean> {
   const lng = await initI18n(useSettingsStore.getState().language);
   if (await syncLayoutDirection(lng)) return false;
   useProgressStore.getState().touchOpen(Date.now());
+  track('app_open', { session: useProgressStore.getState().sessionCount });
   return true;
 }
 
@@ -44,6 +49,9 @@ async function changeLanguage(language: string): Promise<void> {
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
+  // Bundled font files; the splash stays up until they are in (a failed load falls back to the
+  // system face rather than blocking the app).
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
   const sound = useSettingsStore((s) => s.sound);
   const language = useSettingsStore((s) => s.language);
 
@@ -77,10 +85,14 @@ export default function RootLayout() {
 
   useEffect(flushSnapshotOnBackground, []);
 
-  // Purchases start after the first frame, once startup work is idle (spec §14).
+  // Purchases and reminders start after the first frame, once startup work is idle (spec §10,
+  // §14, §16). Reminders never ask for the permission here.
   useEffect(() => {
     if (!ready) return;
-    const id = requestIdleCallback(initIap);
+    const id = requestIdleCallback(() => {
+      initIap();
+      initNotifications();
+    });
     return () => cancelIdleCallback(id);
   }, [ready]);
 
@@ -91,7 +103,7 @@ export default function RootLayout() {
     );
   }, [language, ready]);
 
-  if (!ready) return null;
+  if (!ready || (!fontsLoaded && fontError === null)) return null;
 
   return (
     <GestureHandlerRootView style={styles.root}>

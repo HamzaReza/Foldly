@@ -1,11 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, fontSizes, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
+import { Badge } from '@/ui/Badge';
+import { Card } from '@/ui/Card';
+import { IconTile } from '@/ui/IconTile';
+import { Text } from '@/ui/Text';
+import { colors, spacing } from '@/ui/tokens';
 import { PRODUCTS } from '@shared/products';
 
+import { PriceButton } from './PriceButton';
 import type { ProductButton } from './shopModel';
 
 interface StarterPackCardProps {
@@ -43,72 +48,52 @@ function StarterPackCardComponent({
         : t('shop.loading');
 
   return (
-    <View style={styles.card} testID="starter-pack-card">
+    <Card dogEar={colors.accent} style={styles.card} testID="starter-pack-card">
       <View style={styles.header}>
-        <Ionicons name="gift" size={22} color={colors.accent} />
-        <Text style={styles.title} accessibilityRole="header">
-          {t('shop.starterTitle')}
-        </Text>
-        <Text style={styles.tag}>{countdown ?? t('shop.starterOneTime')}</Text>
+        <IconTile icon="gift" tone="coral" size={52} solid />
+        <View style={styles.headerText}>
+          <Text variant="title" accessibilityRole="header">
+            {t('shop.starterTitle')}
+          </Text>
+          <Badge
+            label={countdown ?? t('shop.starterOneTime')}
+            tone="coral"
+            icon={countdown !== null ? 'time' : 'star'}
+            style={styles.tag}
+          />
+        </View>
       </View>
-      <Text style={styles.contents}>{contents.join(' · ')}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('shop.buyA11y', { name: t('shop.starterTitle'), price: priceText })}
-        accessibilityState={{ disabled, busy }}
+      <View style={styles.contents}>
+        {contents.map((line) => (
+          <View key={line} style={styles.item}>
+            <Ionicons name="checkmark-circle" size={18} color={colors.mintText} />
+            <Text variant="label" style={styles.itemText}>
+              {line}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <PriceButton
+        look="primary"
+        label={priceText}
+        busy={busy || button.kind === 'loading'}
         disabled={disabled}
         onPress={onBuy}
-        style={({ pressed }) => [
-          styles.button,
-          pressed && styles.pressed,
-          disabled && styles.disabled,
-        ]}
+        accessibilityLabel={t('shop.buyA11y', { name: t('shop.starterTitle'), price: priceText })}
         testID="starter-pack-buy"
-      >
-        {busy || button.kind === 'loading' ? (
-          <ActivityIndicator color={colors.accentInk} />
-        ) : (
-          <Text style={styles.buttonText}>{priceText}</Text>
-        )}
-      </Pressable>
-    </View>
+      />
+    </Card>
   );
 }
 
 export const StarterPackCard = memo(StarterPackCardComponent);
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.accent,
-  },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: {
-    flex: 1,
-    fontSize: fontSizes.title,
-    fontWeight: '800',
-    color: colors.ink,
-    textAlign: 'start',
-  },
-  tag: {
-    fontSize: fontSizes.caption,
-    fontWeight: '700',
-    color: colors.accent,
-    fontVariant: ['tabular-nums'],
-  },
-  contents: { fontSize: fontSizes.small, color: colors.ink, lineHeight: 20, textAlign: 'start' },
-  button: {
-    minHeight: MIN_TOUCH + 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
-  },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.45 },
-  buttonText: { fontSize: fontSizes.body, fontWeight: '800', color: colors.accentInk },
+  card: { padding: spacing.lg, gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingEnd: spacing.md },
+  headerText: { flex: 1, alignItems: 'flex-start', gap: spacing.xs },
+  tag: { alignSelf: 'flex-start' },
+  contents: { gap: spacing.xs },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  itemText: { flex: 1 },
 });

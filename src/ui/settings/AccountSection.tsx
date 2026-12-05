@@ -1,13 +1,14 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useAccountStore } from '@/state/accountStore';
 import { formatMoment, syncLine } from '@/ui/account/accountView';
-import { colors, fontSizes, MIN_TOUCH, spacing } from '@/ui/tokens';
+import { IconTile } from '@/ui/IconTile';
+import { Text } from '@/ui/Text';
+import { colors, MIN_TOUCH, spacing } from '@/ui/tokens';
 
-import { NavRow, SettingsNote, SettingsSection } from './SettingsSection';
+import { NavRow, ROW_ICON, SettingsNote, SettingsSection } from './SettingsSection';
 
 interface AccountSectionProps {
   onSignIn: () => void;
@@ -51,7 +52,7 @@ export function AccountSection({
     return (
       <SettingsSection title={t('settings.sectionAccount')}>
         <View style={styles.padded} testID="account-unavailable">
-          <SettingsNote>{t('account.unavailable')}</SettingsNote>
+          <SettingsNote flush>{t('account.unavailable')}</SettingsNote>
         </View>
       </SettingsSection>
     );
@@ -70,11 +71,11 @@ export function AccountSection({
           testID="account-sign-in"
           style={({ pressed }) => [styles.row, pressed && styles.pressed]}
         >
-          <Ionicons name="logo-google" size={20} color={colors.ink} />
-          <Text style={styles.rowLabel}>
+          <IconTile icon="logo-google" tone="sky" size={ROW_ICON} />
+          <Text variant="label" style={styles.rowLabel}>
             {busy ? t('account.signingIn') : t('account.signInGoogle')}
           </Text>
-          {busy ? <ActivityIndicator color={colors.accent} /> : null}
+          {busy ? <ActivityIndicator color={colors.brand} /> : null}
         </Pressable>
         <SettingsNote>{t('account.benefit')}</SettingsNote>
         <SettingsNote>{t('settings.accountGuestNote')}</SettingsNote>
@@ -94,31 +95,40 @@ export function AccountSection({
           .join(', ')}
         testID="account-identity"
       >
-        <Ionicons name="person-circle-outline" size={36} color={colors.inkMuted} />
+        <IconTile icon="person" tone="violet" size={48} solid />
         <View style={styles.identityText}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text variant="heading" numberOfLines={1}>
             {name ?? t('settings.googleAccount')}
           </Text>
           {email !== null ? (
-            <Text style={styles.email} numberOfLines={1}>
+            <Text variant="caption" color={colors.inkMuted} numberOfLines={1}>
               {email}
             </Text>
           ) : null}
-          <Text style={[styles.sync, syncState === 'error' && styles.syncError]}>{syncText}</Text>
+          <Text
+            variant="caption"
+            color={syncState === 'error' ? colors.dangerLip : colors.inkMuted}
+          >
+            {syncText}
+          </Text>
         </View>
       </View>
       <NavRow
+        icon="log-out"
+        tone="indigo"
         label={signingOut ? t('settings.signingOut') : t('settings.signOut')}
         onPress={signingOut ? noop : onSignOut}
         testID="account-sign-out"
       />
       <NavRow
+        icon="trash"
+        tone="coral"
         label={t('settings.deleteAccount')}
         danger
         onPress={signingOut ? noop : onDelete}
         testID="account-delete"
       />
-      <SettingsNote>{t('settings.accountLocalNote')}</SettingsNote>
+      <SettingsNote flush>{t('settings.accountLocalNote')}</SettingsNote>
     </SettingsSection>
   );
 }
@@ -127,24 +137,14 @@ const noop = () => undefined;
 
 const styles = StyleSheet.create({
   padded: { paddingVertical: spacing.sm },
-  row: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  row: { minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   pressed: { opacity: 0.6 },
-  rowLabel: {
-    flex: 1,
-    fontSize: fontSizes.body,
-    fontWeight: '600',
-    color: colors.ink,
-    textAlign: 'start',
-  },
+  rowLabel: { flex: 1 },
   identity: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.sm,
   },
-  identityText: { flex: 1, gap: 2 },
-  name: { fontSize: fontSizes.body, fontWeight: '700', color: colors.ink, textAlign: 'start' },
-  email: { fontSize: fontSizes.small, color: colors.inkMuted, textAlign: 'start' },
-  sync: { fontSize: fontSizes.caption, color: colors.inkMuted, textAlign: 'start' },
-  syncError: { color: colors.danger },
+  identityText: { flex: 1 },
 });

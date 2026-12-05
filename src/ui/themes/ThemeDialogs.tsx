@@ -28,10 +28,13 @@ export function UnlockDialog({
       message={t('themes.unlockBody', { count: price, left: coins - price })}
       onClose={onCancel}
       reducedMotion={reducedMotion}
+      icon="lock-open"
+      tone="sunshine"
       testID="unlock-dialog"
     >
       <Button
         label={t('themes.unlockConfirm', { price })}
+        variant="gold"
         accessibilityLabel={t('themes.unlockConfirmA11y', { count: price })}
         onPress={onConfirm}
         testID="unlock-confirm"
@@ -64,6 +67,8 @@ export function NotEnoughCoinsDialog({
       message={t('themes.notEnoughBody', { name, count: price, coins })}
       onClose={onClose}
       reducedMotion={reducedMotion}
+      icon="wallet"
+      tone="tangerine"
       testID="not-enough-coins-dialog"
     >
       <Button label={t('common.close')} variant="secondary" onPress={onClose} />
@@ -87,6 +92,8 @@ export function NotForSaleDialog({ name, source, reducedMotion, onClose }: NotFo
       message={t(source === 'vip' ? 'themes.vipBody' : 'themes.starterPackBody', { name })}
       onClose={onClose}
       reducedMotion={reducedMotion}
+      icon={source === 'vip' ? 'diamond' : 'gift'}
+      tone={source === 'vip' ? 'indigo' : 'coral'}
       testID="not-for-sale-dialog"
     >
       <Button label={t('common.close')} variant="secondary" onPress={onClose} />

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { coinUnlockCheck } from '@/config/economy';
@@ -15,15 +15,19 @@ import {
   selectOwnedSkins,
   useProgressStore,
 } from '@/state/progressStore';
+import { track } from '@/services/analytics';
 import { selectHighContrast, useSettingsStore } from '@/state/settingsStore';
 import { CoinBadge } from '@/ui/CoinBadge';
+import { IconTile } from '@/ui/IconTile';
+import { ScreenBackground } from '@/ui/ScreenBackground';
 import { ScreenHeader } from '@/ui/settings/ScreenHeader';
 import { useEffectiveReducedMotion } from '@/ui/settings/useEffectiveReducedMotion';
 import { ThemeCard, type ThemeItemStatus } from '@/ui/themes/ThemeCard';
 import { NotEnoughCoinsDialog, NotForSaleDialog, UnlockDialog } from '@/ui/themes/ThemeDialogs';
 import { shapeStatus, skinStatus, themeGridColumns, type ThemeItem } from '@/ui/themes/themeItems';
+import { Text } from '@/ui/Text';
 import { Toast } from '@/ui/Toast';
-import { colors, fontSizes, spacing } from '@/ui/tokens';
+import { colors, spacing } from '@/ui/tokens';
 
 type ThemesDialog =
   | { kind: 'none' }
@@ -117,6 +121,7 @@ export default function ThemesScreen() {
       const store = useProgressStore.getState();
       const outcome = item.kind === 'skin' ? store.unlockSkin(item.id) : store.unlockShape(item.id);
       if (outcome.ok) {
+        track('skin_unlocked', { id: item.id, kind: item.kind, source: 'coins' });
         // Buying keeps the active choice in the store (DECISIONS 56); the screen then uses it.
         activate(item);
         setDialog(NONE);
@@ -196,7 +201,7 @@ export default function ThemesScreen() {
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <ScreenBackground style={{ paddingTop: insets.top }}>
       <ScreenHeader
         title={t('themes.title')}
         backLabel={t('themes.back')}
@@ -206,9 +211,12 @@ export default function ThemesScreen() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}
       >
-        <Text style={styles.section} accessibilityRole="header">
-          {t('themes.paperSection')}
-        </Text>
+        <View style={styles.sectionRow}>
+          <IconTile icon="layers" tone="sky" size={36} />
+          <Text variant="heading" accessibilityRole="header" style={styles.section}>
+            {t('themes.paperSection')}
+          </Text>
+        </View>
         <View style={styles.grid}>
           {SKIN_IDS.map((id, index) =>
             renderCard(
@@ -218,10 +226,15 @@ export default function ThemesScreen() {
             ),
           )}
         </View>
-        <Text style={styles.section} accessibilityRole="header">
-          {t('themes.shapesSection')}
+        <View style={[styles.sectionRow, styles.laterSection]}>
+          <IconTile icon="shapes" tone="pink" size={36} />
+          <Text variant="heading" accessibilityRole="header" style={styles.section}>
+            {t('themes.shapesSection')}
+          </Text>
+        </View>
+        <Text variant="caption" color={colors.inkMuted} style={styles.note}>
+          {t('themes.shapesNote')}
         </Text>
-        <Text style={styles.note}>{t('themes.shapesNote')}</Text>
         <View style={styles.grid}>
           {HOLE_SHAPE_IDS.map((id) =>
             renderCard(
@@ -268,21 +281,15 @@ export default function ThemesScreen() {
           onDone={hideToast}
         />
       ) : null}
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: H_PADDING, paddingTop: spacing.sm, gap: spacing.md },
-  section: {
-    fontSize: fontSizes.small,
-    fontWeight: '700',
-    color: colors.inkMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginTop: spacing.sm,
-  },
-  note: { fontSize: fontSizes.small, color: colors.inkMuted, marginTop: -spacing.xs },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  laterSection: { marginTop: spacing.md },
+  section: { flex: 1 },
+  note: { marginTop: -spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
 });

@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { canAddExtraPunch, canUndo, hasWrongHole } from '@/game/controller';
+import { canAddExtraPunch, canUndo, currentStars, hasWrongHole } from '@/game/controller';
 import { canOfferSkip } from '@/game/adScheduler';
 import { usePlaySession } from '@/game/usePlaySession';
 import { Board } from '@/render/Board';
 import { useBoardTheme } from '@/render/useBoardTheme';
 import { ensureAdsStarted, maybeShowInterstitial, useAdsAvailable } from '@/services/ads';
+import { answerSoftPrompt, setPlayActive, shouldOfferSoftPrompt } from '@/services/notifications';
 import { resumeTarget, useGameStore } from '@/state/gameStore';
 import { useProgressStore } from '@/state/progressStore';
 import { effectiveQuality, effectiveReducedMotion } from '@/state/settingsModel';
@@ -27,6 +28,7 @@ import { FoldArrows } from '@/ui/game/FoldArrows';
 import { FpsOverlay } from '@/ui/game/FpsOverlay';
 import { Hud } from '@/ui/game/Hud';
 import { MinimapHud } from '@/ui/game/MinimapHud';
+import { NotificationPromptDialog } from '@/ui/game/NotificationPromptDialog';
 import { PauseOverlay } from '@/ui/game/PauseOverlay';
 import { RestartDialog } from '@/ui/game/RestartDialog';
 import { StuckOverlay } from '@/ui/game/StuckOverlay';
@@ -147,6 +149,24 @@ export default function Play() {
     session.openLevel(levelNumber + 1, false);
     void maybeShowInterstitial({ level: levelNumber, daily: false, skipped: false });
   }, [levelNumber, session]);
+  // Notification soft prompt (spec §16): after a qualifying numbered-level win it shows once the
+  // player leaves the win screen, then their choice (Next, Replay or Home) goes ahead.
+  const [softPromptThen, setSoftPromptThen] = useState<(() => void) | null>(null);
+  const afterWin = useCallback(
+    (go: () => void) => () => {
+      if (daily === null && shouldOfferSoftPrompt(levelNumber)) setSoftPromptThen(() => go);
+      else go();
+    },
+    [daily, levelNumber],
+  );
+  const answerPrompt = useCallback(
+    (allowed: boolean) => {
+      const go = softPromptThen;
+      setSoftPromptThen(null);
+      void answerSoftPrompt(allowed).finally(() => go?.());
+    },
+    [softPromptThen],
+  );
   const winCoins = overlay.kind === 'win' ? overlay.coins : 0;
   const doubleCoins = useMemo(
     () =>
@@ -167,6 +187,11 @@ export default function Play() {
   // that screen.
   const focused = useIsFocused();
   useBackHandler(focused && overlay.kind === 'none', openPause);
+  // No reminder banners over a level being played.
+  useEffect(() => {
+    setPlayActive(focused);
+    return () => setPlayActive(false);
+  }, [focused]);
 
   const suggestedMode = guide === null ? null : guide.kind;
   const suggestedSide =
@@ -180,7 +205,8 @@ export default function Play() {
   const aboveSkip = bottomOverlayY + (showSkip ? SKIP_CHIP_SPACE : 0);
 
   return (
-    <View style={styles.root} onLayout={revealApp}>
+    // Same colour as the board's own background, so nothing else flashes before the canvas draws.
+    <View style={[styles.root, { backgroundColor: skin.background[0] }]} onLayout={revealApp}>
       {/* Board, minimap and fold arrows use canvas coordinates: always LTR (spec §18). */}
       <View style={styles.board} pointerEvents="box-none">
         <Board
@@ -219,6 +245,7 @@ export default function Play() {
         level={game.levelNumber}
         hard={game.level.hard}
         coins={coins}
+        stars={currentStars(game)}
         onPause={openPause}
         title={daily !== null ? t('daily.hudTitle') : undefined}
       />
@@ -304,7 +331,7 @@ export default function Play() {
           onCancel={cancelRestart}
         />
       ) : null}
-      {overlay.kind === 'win' ? (
+      {overlay.kind === 'win' && softPromptThen === null ? (
         <WinOverlay
           stars={overlay.stars}
           coins={overlay.coins}
@@ -312,9 +339,16 @@ export default function Play() {
           albumRewards={overlay.albumRewards}
           reducedMotion={reducedMotion}
           doubleCoins={doubleCoins}
-          onNext={nextAfterWin}
-          onReplay={() => session.openLevel(game.levelNumber, false)}
-          onHome={goHome}
+          onNext={afterWin(nextAfterWin)}
+          onReplay={afterWin(() => session.openLevel(game.levelNumber, false))}
+          onHome={afterWin(goHome)}
+        />
+      ) : null}
+      {softPromptThen !== null ? (
+        <NotificationPromptDialog
+          reducedMotion={reducedMotion}
+          onAllow={() => answerPrompt(true)}
+          onLater={() => answerPrompt(false)}
         />
       ) : null}
       {overlay.kind === 'skipLevel' ? (

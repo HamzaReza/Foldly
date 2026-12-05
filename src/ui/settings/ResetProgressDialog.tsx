@@ -28,10 +28,13 @@ export function ResetProgressDialog({
       message={t(first ? 'settings.resetBody' : 'settings.resetConfirmBody')}
       onClose={onCancel}
       reducedMotion={reducedMotion}
+      icon={first ? 'refresh-circle' : 'warning'}
+      tone="coral"
       testID={`reset-dialog-${step}`}
     >
       <Button
         label={t(first ? 'settings.resetContinue' : 'settings.resetErase')}
+        variant={first ? 'primary' : 'danger'}
         onPress={onConfirm}
         testID="reset-confirm"
       />

@@ -9,7 +9,6 @@ import {
   leaderboardRows,
   ownBoardNote,
   regionName,
-  showSignInCard,
   signInMessageKey,
   syncLine,
 } from '../../src/ui/account/accountView';
@@ -32,20 +31,6 @@ const board = (extra: Partial<DailyBoard> = {}): DailyBoard => ({
   fetchedAt: 1000,
   fromCache: false,
   ...extra,
-});
-
-describe('Home sign-in card', () => {
-  test('guests from level 6 until dismissed; busy while signing in', () => {
-    expect(showSignInCard({ status: 'guest', level: 5, dismissed: false })).toBe(false);
-    expect(showSignInCard({ status: 'guest', level: 6, dismissed: false })).toBe(true);
-    expect(showSignInCard({ status: 'signingIn', level: 40, dismissed: false })).toBe(true);
-    expect(showSignInCard({ status: 'guest', level: 40, dismissed: true })).toBe(false);
-  });
-
-  test('never when signed in or unavailable', () => {
-    expect(showSignInCard({ status: 'signedIn', level: 40, dismissed: false })).toBe(false);
-    expect(showSignInCard({ status: 'disabled', level: 40, dismissed: false })).toBe(false);
-  });
 });
 
 describe('result messages', () => {

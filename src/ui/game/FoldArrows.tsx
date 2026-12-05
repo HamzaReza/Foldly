@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Side } from '@shared/fold';
 import { arrowButtons, ARROW_SIZE, decodeCrease, type PlayLayout } from '@/render/layout';
-import { colors, zIndex } from '@/ui/tokens';
+import { colors, lip, zIndex } from '@/ui/tokens';
 
 interface FoldArrowsProps {
   layout: PlayLayout;
@@ -54,7 +54,7 @@ function FoldArrowsComponent({ layout, w, h, selected, suggestedSide, onFold }: 
             <Ionicons
               name={ICONS[button.direction]}
               size={28}
-              color={accent ? colors.accentInk : colors.accent}
+              color={accent ? colors.accentInk : colors.accentText}
             />
           </Pressable>
         );
@@ -74,11 +74,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 2,
     borderColor: colors.accent,
+    borderBottomWidth: lip.md,
+    borderBottomColor: colors.accentLip,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: zIndex.hud,
     elevation: 3,
   },
-  accent: { backgroundColor: colors.accent },
+  accent: { backgroundColor: colors.accent, borderColor: colors.accentLip },
   pressed: { opacity: 0.75 },
 });

@@ -1,9 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, fontSizes, radii, spacing } from '@/ui/tokens';
+import { IconTile } from '@/ui/IconTile';
+import { Raised } from '@/ui/Raised';
+import { Text } from '@/ui/Text';
+import { colors, lip, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
 
 interface ResumeBannerProps {
   /** What is in progress, e.g. "Level 12 in progress". */
@@ -13,44 +15,47 @@ interface ResumeBannerProps {
   testID?: string;
 }
 
-/** Resume banner on Home (spec §12.1): a started game, one tap to continue it. */
+/**
+ * Resume chip under Home's Play button (spec §12.1): a started game, one tap to continue it.
+ * Slim, so Home still fits one screen.
+ */
 function ResumeBannerComponent({ text, accessibilityLabel, onPress, testID }: ResumeBannerProps) {
   const { t } = useTranslation();
   return (
-    <Pressable
+    <Raised
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [styles.banner, pressed && styles.pressed]}
+      face={colors.accentTint}
+      lip={colors.accent}
+      borderColor={colors.accent}
+      radius={radii.pill}
+      depth={lip.sm}
+      faceStyle={styles.face}
     >
-      <Ionicons name="play-circle" size={24} color={colors.accent} />
-      <Text style={styles.text} numberOfLines={1}>
+      <IconTile icon="play" tone="coral" size={28} solid />
+      <Text variant="label" numberOfLines={1} style={styles.text}>
         {text}
       </Text>
-      <View style={styles.action}>
-        <Text style={styles.actionText}>{t('home.resume')}</Text>
-      </View>
-    </Pressable>
+      <Text variant="label" color={colors.accentText} style={styles.action}>
+        {t('home.resume')}
+      </Text>
+    </Raised>
   );
 }
 
 export const ResumeBanner = memo(ResumeBannerComponent);
 
 const styles = StyleSheet.create({
-  banner: {
+  face: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.accent,
+    minHeight: MIN_TOUCH,
+    paddingStart: spacing.sm,
+    paddingEnd: spacing.md,
   },
-  pressed: { opacity: 0.8 },
-  text: { flex: 1, fontSize: fontSizes.body, fontWeight: '600', color: colors.ink, textAlign: 'start' },
-  action: { paddingHorizontal: spacing.sm },
-  actionText: { fontSize: fontSizes.body, fontWeight: '800', color: colors.accent },
+  text: { flex: 1 },
+  action: { fontSize: 16 },
 });

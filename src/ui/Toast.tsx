@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { colors, fontSizes, radii, spacing, zIndex } from './tokens';
+import { Text } from './Text';
+import { colors, lip, radii, spacing, zIndex } from './tokens';
 
 interface ToastProps {
   /** Changes for every new toast, so the same text shown twice still restarts the timer. */
@@ -29,7 +30,9 @@ export function Toast({ id, text, bottom, onDone, durationMs = 2400 }: ToastProp
       style={[styles.toast, { bottom }]}
       accessibilityLiveRegion="polite"
     >
-      <Text style={styles.text}>{text}</Text>
+      <Text variant="label" color={colors.surface} align="center">
+        {text}
+      </Text>
     </Animated.View>
   );
 }
@@ -40,15 +43,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     maxWidth: '90%',
     zIndex: zIndex.toast,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.brand,
     borderRadius: radii.pill,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  text: {
-    color: colors.surface,
-    fontSize: fontSizes.small,
-    fontWeight: '600',
-    textAlign: 'center',
+    borderBottomWidth: lip.md,
+    borderBottomColor: colors.brandDeep,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
   },
 });

@@ -1,10 +1,13 @@
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text as RNText, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { useBackHandler } from '@/utils/backStack';
 
-import { colors, fontSizes, radii, spacing, zIndex } from './tokens';
+import type { IconName } from './IconButton';
+import { IconTile } from './IconTile';
+import { Text } from './Text';
+import { colors, lip, radii, spacing, tones, zIndex, type ToneName } from './tokens';
 
 interface DialogProps {
   title: string;
@@ -15,6 +18,12 @@ interface DialogProps {
   /** Back without closing on a backdrop tap (Win overlay). */
   onBack?: () => void;
   reducedMotion: boolean;
+  /** An icon tile on top of the card. */
+  icon?: IconName;
+  /** Colour of the icon tile and the header band (coral by default). */
+  tone?: ToneName;
+  /** Draws the title on a ribbon banner across the top of the card (win screens). */
+  ribbon?: boolean;
   testID?: string;
 }
 
@@ -32,9 +41,12 @@ export function Dialog({
   onClose,
   onBack,
   reducedMotion,
+  icon,
+  tone = 'coral',
+  ribbon = false,
   testID,
 }: DialogProps) {
-  const titleRef = useRef<ComponentRef<typeof Text>>(null);
+  const titleRef = useRef<ComponentRef<typeof RNText>>(null);
   useEffect(() => {
     const node = titleRef.current;
     if (node !== null) AccessibilityInfo.sendAccessibilityEvent(node, 'focus');
@@ -61,13 +73,57 @@ export function Dialog({
         entering={reducedMotion ? FadeIn.duration(ENTER_MS) : ZoomIn.duration(ENTER_MS)}
         style={styles.card}
       >
-        <Text ref={titleRef} accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
-        {message !== undefined ? <Text style={styles.message}>{message}</Text> : null}
+        {ribbon ? null : <View style={[styles.band, { backgroundColor: tones[tone].color }]} />}
+        {icon !== undefined ? (
+          <IconTile icon={icon} tone={tone} size={60} solid style={styles.icon} />
+        ) : null}
+        {ribbon ? (
+          <Ribbon tone={tone}>
+            <Text
+              ref={titleRef}
+              variant="title"
+              align="center"
+              color={colors.accentInk}
+              accessibilityRole="header"
+              numberOfLines={2}
+              style={styles.ribbonText}
+            >
+              {title}
+            </Text>
+          </Ribbon>
+        ) : (
+          <Text ref={titleRef} variant="title" align="center" accessibilityRole="header">
+            {title}
+          </Text>
+        )}
+        {message !== undefined ? (
+          <Text color={colors.inkMuted} align="center">
+            {message}
+          </Text>
+        ) : null}
         <View style={styles.body}>{children}</View>
       </Animated.View>
     </Animated.View>
+  );
+}
+
+const TAIL = 26;
+
+/** A paper ribbon: a raised band with two notched tails tucked behind it. */
+function Ribbon({ tone, children }: { tone: ToneName; children: ReactNode }) {
+  const t = tones[tone];
+  return (
+    <View style={styles.ribbon}>
+      <View style={[styles.tail, styles.tailStart, { backgroundColor: t.lip }]}>
+        <View style={[styles.notch, styles.notchStart]} />
+      </View>
+      <View style={[styles.tail, styles.tailEnd, { backgroundColor: t.lip }]}>
+        <View style={[styles.notch, styles.notchEnd]} />
+      </View>
+      <View style={[styles.ribbonFace, { backgroundColor: t.color, borderBottomColor: t.lip }]}>
+        {children}
+      </View>
+    </View>
   );
 }
 
@@ -89,10 +145,39 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     backgroundColor: colors.surface,
     borderRadius: radii.dialog,
+    borderBottomWidth: lip.lg,
+    borderBottomColor: colors.secondaryLip,
     padding: spacing.xl,
+    paddingTop: spacing.xl + spacing.sm,
     gap: spacing.sm,
+    overflow: 'hidden',
   },
-  title: { fontSize: fontSizes.title, fontWeight: '800', color: colors.ink, textAlign: 'center' },
-  message: { fontSize: fontSizes.body, color: colors.inkMuted, textAlign: 'center' },
+  band: { position: 'absolute', top: 0, start: 0, end: 0, height: 10 },
+  icon: { alignSelf: 'center', marginBottom: spacing.xs },
   body: { gap: spacing.sm, marginTop: spacing.md },
+  ribbon: { alignSelf: 'stretch', marginHorizontal: -spacing.sm, paddingHorizontal: TAIL - 6 },
+  ribbonFace: {
+    minHeight: 52,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.sm,
+    borderBottomWidth: lip.md,
+  },
+  ribbonText: { fontSize: 28, lineHeight: 34 },
+  tail: { position: 'absolute', top: 12, bottom: -8, width: TAIL },
+  tailStart: { start: 0 },
+  tailEnd: { end: 0 },
+  // The V cut in the outer end of a tail, in the card's colour.
+  notch: {
+    position: 'absolute',
+    top: 8,
+    width: 0,
+    height: 0,
+    borderTopWidth: 18,
+    borderBottomWidth: 18,
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
+  },
+  notchStart: { start: 0, borderStartWidth: 10, borderStartColor: colors.surface },
+  notchEnd: { end: 0, borderEndWidth: 10, borderEndColor: colors.surface },
 });

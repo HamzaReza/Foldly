@@ -1,13 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { DailyRecord } from '@/game/dailySeed';
+import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
-import { colors, fontSizes, spacing } from '@/ui/tokens';
-
-import { DailySection } from './DailySection';
+import { Card } from '@/ui/Card';
+import { IconTile } from '@/ui/IconTile';
+import { Text } from '@/ui/Text';
+import { colors, spacing } from '@/ui/tokens';
 
 interface TodayCardProps {
   /** Today, formatted for display. */
@@ -20,26 +22,39 @@ interface TodayCardProps {
   onShare: () => void;
 }
 
+/** Secondary text on the indigo hero (white at 85 %, still AA on brand indigo). */
+const SOFT_INK = 'rgba(255, 255, 255, 0.85)';
+/** An unearned star on the indigo hero. */
+const EMPTY_STAR = 'rgba(255, 255, 255, 0.35)';
+
 /**
- * Today's puzzle (spec §12.4): Play (or Resume) while the scored try is open; once it is done,
- * the result with Share and unscored Practice.
+ * Today's puzzle (spec §12.4), the indigo hero of the Daily screen: Play (or Resume) while the
+ * scored try is open; once it is done, the result with Share and unscored Practice.
  */
 function TodayCardComponent({ dateLabel, record, inProgress, onPlay, onShare }: TodayCardProps) {
   const { t } = useTranslation();
   const done = record !== undefined;
   return (
-    <DailySection testID="daily-today">
+    <Card
+      face={colors.brand}
+      edge={colors.brandDeep}
+      dogEar={colors.sunshine}
+      style={styles.card}
+      testID="daily-today"
+    >
       <View style={styles.header}>
+        <IconTile icon="calendar" tone="sunshine" size={52} solid />
         <View style={styles.headerText}>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text variant="title" color={colors.surface} accessibilityRole="header">
             {t('daily.today')}
           </Text>
-          <Text style={styles.date}>{dateLabel}</Text>
+          <Text variant="label" color={SOFT_INK}>
+            {dateLabel}
+          </Text>
         </View>
         {done ? (
-          <View style={styles.doneBadge} accessible accessibilityLabel={t('daily.done')}>
-            <Ionicons name="checkmark-circle" size={20} color={colors.accentInk} />
-            <Text style={styles.doneText}>{t('daily.done')}</Text>
+          <View accessible accessibilityLabel={t('daily.done')}>
+            <Badge label={t('daily.done')} tone="mint" icon="checkmark-circle" />
           </View>
         ) : null}
       </View>
@@ -57,16 +72,19 @@ function TodayCardComponent({ dateLabel, record, inProgress, onPlay, onShare }: 
                 <Ionicons
                   key={n}
                   name={n <= record.stars ? 'star' : 'star-outline'}
-                  size={24}
-                  color={n <= record.stars ? colors.star : colors.starEmpty}
+                  size={34}
+                  color={n <= record.stars ? colors.sunshine : EMPTY_STAR}
                 />
               ))}
             </View>
-            <Text style={styles.resultText}>{t('daily.result', { count: record.actions })}</Text>
+            <Text variant="heading" color={colors.surface} align="center">
+              {t('daily.result', { count: record.actions })}
+            </Text>
           </View>
           <Button
             label={t('daily.share')}
             accessibilityLabel={t('daily.shareA11y')}
+            icon="share-social"
             onPress={onShare}
             testID="daily-share"
           />
@@ -76,41 +94,34 @@ function TodayCardComponent({ dateLabel, record, inProgress, onPlay, onShare }: 
             onPress={onPlay}
             testID="daily-practice"
           />
-          <Text style={styles.note}>{t('daily.practiceNote')}</Text>
+          <Text variant="caption" color={SOFT_INK} align="center">
+            {t('daily.practiceNote')}
+          </Text>
         </>
       ) : (
         <>
-          <Text style={styles.note}>{t('daily.openBody')}</Text>
+          <Text variant="body" color={SOFT_INK}>
+            {t('daily.openBody')}
+          </Text>
           <Button
             label={inProgress ? t('daily.resume') : t('daily.play')}
+            icon="play"
+            size="lg"
             onPress={onPlay}
             testID="daily-play"
           />
         </>
       )}
-    </DailySection>
+    </Card>
   );
 }
 
 export const TodayCard = memo(TodayCardComponent);
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  headerText: { flex: 1, gap: 2 },
-  title: { fontSize: fontSizes.title, fontWeight: '800', color: colors.ink, textAlign: 'start' },
-  date: { fontSize: fontSizes.small, color: colors.inkMuted, textAlign: 'start' },
-  doneBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.accent,
-    borderRadius: 999,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  doneText: { fontSize: fontSizes.small, fontWeight: '800', color: colors.accentInk },
+  card: { padding: spacing.lg, gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingEnd: spacing.md },
+  headerText: { flex: 1 },
   result: { alignItems: 'center', gap: spacing.xs },
-  stars: { flexDirection: 'row', gap: spacing.xs },
-  resultText: { fontSize: fontSizes.body, fontWeight: '700', color: colors.ink },
-  note: { fontSize: fontSizes.small, color: colors.inkMuted, textAlign: 'center' },
+  stars: { flexDirection: 'row', gap: spacing.sm },
 });

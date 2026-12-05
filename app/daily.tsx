@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,6 +24,7 @@ import { LeaderboardSection } from '@/ui/daily/LeaderboardSection';
 import { shareDaily } from '@/ui/daily/shareDaily';
 import { StreakStats } from '@/ui/daily/StreakStats';
 import { TodayCard } from '@/ui/daily/TodayCard';
+import { ScreenBackground } from '@/ui/ScreenBackground';
 import { ScreenHeader } from '@/ui/settings/ScreenHeader';
 import { revealApp } from '@/ui/splash';
 import { Toast } from '@/ui/Toast';
@@ -103,7 +104,7 @@ export default function Daily() {
   }, [record, t, today]);
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]} onLayout={revealApp}>
+    <ScreenBackground style={{ paddingTop: insets.top }} onLayout={revealApp}>
       <ScreenHeader
         title={t('daily.title')}
         backLabel={t('daily.back')}
@@ -118,7 +119,7 @@ export default function Daily() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onPull}
-              colors={[colors.accent]}
+              colors={[colors.brand]}
               progressBackgroundColor={colors.surface}
             />
           )
@@ -153,11 +154,10 @@ export default function Daily() {
           onDone={hideToast}
         />
       ) : null}
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
 });

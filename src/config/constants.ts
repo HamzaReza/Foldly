@@ -3,7 +3,6 @@ export const STORAGE_KEYS = {
   settings: 'foldly.settings',
   progress: 'foldly.progress',
   game: 'foldly.game',
-  account: 'foldly.account',
   /** Per-account balances the device last synced against (cloud save merge, spec §20.3). */
   syncBaselines: 'foldly.syncBaselines',
   /** The last daily leaderboard read, shown offline (spec §20.5). */

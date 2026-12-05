@@ -1,38 +1,48 @@
 import { memo, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, fontSizes, radii, spacing } from '@/ui/tokens';
+import { Card } from '@/ui/Card';
+import type { IconName } from '@/ui/IconButton';
+import { IconTile } from '@/ui/IconTile';
+import { Text } from '@/ui/Text';
+import { spacing, type ToneName } from '@/ui/tokens';
 
 interface DailySectionProps {
   title?: string;
+  /** Icon tile next to the title. */
+  icon?: IconName;
+  tone?: ToneName;
   children: ReactNode;
   testID?: string;
 }
 
-/** A section card on the Daily screen: optional heading, then its content. */
-function DailySectionComponent({ title, children, testID }: DailySectionProps) {
+/** A paper card on the Daily screen: optional icon tile and heading, then its content. */
+function DailySectionComponent({
+  title,
+  icon,
+  tone = 'coral',
+  children,
+  testID,
+}: DailySectionProps) {
   return (
-    <View style={styles.card} testID={testID}>
+    <Card style={styles.card} testID={testID}>
       {title !== undefined ? (
-        <Text style={styles.title} accessibilityRole="header">
-          {title}
-        </Text>
+        <View style={styles.header}>
+          {icon !== undefined ? <IconTile icon={icon} tone={tone} size={40} /> : null}
+          <Text variant="heading" accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+        </View>
       ) : null}
       {children}
-    </View>
+    </Card>
   );
 }
 
 export const DailySection = memo(DailySectionComponent);
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  title: { fontSize: fontSizes.body, fontWeight: '800', color: colors.ink, textAlign: 'start' },
+  card: { padding: spacing.lg, gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  title: { flex: 1 },
 });

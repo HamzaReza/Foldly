@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { resolveLanguage } from '@/i18n';
 import { needsDirectionChange } from '@/i18n/layoutDirection';
 import type { LanguagePreference } from '@/state/settingsModel';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
-import { colors, fontSizes, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
+import { Text } from '@/ui/Text';
+import { colors, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
 
 import { APP_LANGUAGES } from './languages';
 
@@ -45,6 +46,8 @@ export function LanguageDialog({
       title={t('settings.languageTitle')}
       onClose={onClose}
       reducedMotion={reducedMotion}
+      icon="language"
+      tone="mint"
       testID="language-dialog"
     >
       <ScrollView
@@ -71,10 +74,21 @@ export function LanguageDialog({
               ]}
             >
               <View style={styles.text}>
-                <Text style={[styles.label, selected && styles.selectedLabel]}>{option.label}</Text>
-                {option.restarts ? <Text style={styles.note}>{restartNote}</Text> : null}
+                <Text
+                  variant={selected ? 'label' : 'body'}
+                  color={selected ? colors.secondaryInk : colors.ink}
+                >
+                  {option.label}
+                </Text>
+                {option.restarts ? (
+                  <Text variant="caption" color={colors.inkMuted}>
+                    {restartNote}
+                  </Text>
+                ) : null}
               </View>
-              {selected ? <Ionicons name="checkmark" size={20} color={colors.accent} /> : null}
+              {selected ? (
+                <Ionicons name="checkmark-circle" size={22} color={colors.brand} />
+              ) : null}
             </Pressable>
           );
         })}
@@ -90,13 +104,11 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderRadius: radii.sm,
+    borderRadius: radii.md,
   },
-  selected: { backgroundColor: colors.surfaceMuted },
+  selected: { backgroundColor: colors.brandTint },
   pressed: { opacity: 0.7 },
   text: { flex: 1, paddingVertical: spacing.xs },
-  label: { fontSize: fontSizes.body, color: colors.ink, textAlign: 'start' },
-  note: { fontSize: fontSizes.small, color: colors.inkMuted, textAlign: 'start' },
-  selectedLabel: { fontWeight: '700' },
 });

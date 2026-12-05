@@ -32,6 +32,8 @@ export function SkipLevelDialog({
       message={t('ads.skipMessage', { next: level + 1 })}
       onClose={onCancel}
       reducedMotion={reducedMotion}
+      icon="play-skip-forward"
+      tone="violet"
       testID="skip-dialog"
     >
       <RewardedAdButton

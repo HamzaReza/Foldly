@@ -1,23 +1,32 @@
 import { memo } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
-import { colors, fontSizes, MIN_TOUCH } from './tokens';
+import type { IconName } from './IconButton';
+import { IconTile } from './IconTile';
+import { Text } from './Text';
+import { colors, MIN_TOUCH, spacing, type ToneName } from './tokens';
 
 interface ToggleRowProps {
   label: string;
   value: boolean;
   onChange: (value: boolean) => void;
+  /** Optional icon tile at the start (Settings rows). */
+  icon?: IconName;
+  tone?: ToneName;
 }
 
-function ToggleRowComponent({ label, value, onChange }: ToggleRowProps) {
+function ToggleRowComponent({ label, value, onChange, icon, tone = 'indigo' }: ToggleRowProps) {
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
+      {icon !== undefined ? <IconTile icon={icon} tone={tone} size={36} /> : null}
+      <Text variant="label" style={styles.label}>
+        {label}
+      </Text>
       <Switch
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: colors.accent, false: colors.border }}
+        trackColor={{ true: colors.mint, false: colors.border }}
         thumbColor={colors.surface}
       />
     </View>
@@ -32,6 +41,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.md,
   },
-  label: { fontSize: fontSizes.body, color: colors.ink, fontWeight: '600' },
+  label: { flex: 1 },
 });

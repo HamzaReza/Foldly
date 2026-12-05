@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { USE_SERVER_FUNCTIONS } from '@/config/constants';
 import { formatNumber } from '@/i18n/numbers';
@@ -17,6 +17,7 @@ import {
   type LeaderboardRow,
 } from '@/ui/account/accountView';
 import { Button } from '@/ui/Button';
+import { Text } from '@/ui/Text';
 import { colors, fontSizes, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
 
 import { DailySection } from './DailySection';
@@ -70,10 +71,15 @@ function LeaderboardSectionComponent({
   });
 
   return (
-    <DailySection title={t('daily.leaderboardTitle')} testID="daily-leaderboard">
+    <DailySection
+      title={t('daily.leaderboardTitle')}
+      icon="podium"
+      tone="violet"
+      testID="daily-leaderboard"
+    >
       {guest ? (
         <View style={styles.prompt} testID="leaderboard-sign-in">
-          <Text style={styles.promptText}>{t('daily.boardSignIn')}</Text>
+          <Text>{t('daily.boardSignIn')}</Text>
           <Button
             label={signingIn ? t('account.signingIn') : t('account.signInGoogle')}
             onPress={onSignIn}
@@ -85,8 +91,10 @@ function LeaderboardSectionComponent({
 
       {content.kind === 'loading' ? (
         <View style={styles.status} accessible accessibilityLabel={t('daily.boardLoading')}>
-          <ActivityIndicator color={colors.accent} />
-          <Text style={styles.muted}>{t('daily.boardLoading')}</Text>
+          <ActivityIndicator color={colors.brand} />
+          <Text variant="caption" color={colors.inkMuted} style={styles.muted}>
+            {t('daily.boardLoading')}
+          </Text>
         </View>
       ) : null}
 
@@ -94,7 +102,9 @@ function LeaderboardSectionComponent({
         <View style={styles.errorBox} testID="leaderboard-error">
           <View style={styles.status}>
             <Ionicons name="cloud-offline-outline" size={22} color={colors.inkMuted} />
-            <Text style={styles.muted}>{t('daily.boardError')}</Text>
+            <Text variant="caption" color={colors.inkMuted} style={styles.muted}>
+              {t('daily.boardError')}
+            </Text>
           </View>
           <Button
             label={t('daily.boardRetry')}
@@ -110,7 +120,9 @@ function LeaderboardSectionComponent({
           {content.empty ? (
             <View style={styles.status}>
               <Ionicons name="podium-outline" size={22} color={colors.inkMuted} />
-              <Text style={styles.muted}>{t('daily.boardEmpty')}</Text>
+              <Text variant="caption" color={colors.inkMuted} style={styles.muted}>
+                {t('daily.boardEmpty')}
+              </Text>
             </View>
           ) : (
             <View testID="leaderboard-list">
@@ -121,18 +133,23 @@ function LeaderboardSectionComponent({
           )}
           {rows.own !== null ? (
             <>
-              <Text style={styles.gap} importantForAccessibility="no" accessible={false}>
+              <Text
+                color={colors.inkMuted}
+                align="center"
+                importantForAccessibility="no"
+                accessible={false}
+              >
                 ⋯
               </Text>
               <BoardRow row={rows.own} language={language} testID="leaderboard-own" />
             </>
           ) : null}
           {note !== null ? (
-            <Text style={styles.muted} testID="leaderboard-own-missing">
+            <Text variant="caption" color={colors.inkMuted} testID="leaderboard-own-missing">
               {t(note)}
             </Text>
           ) : null}
-          <Text style={styles.updated} testID="leaderboard-updated">
+          <Text variant="caption" color={colors.inkMuted} testID="leaderboard-updated">
             {t(content.stale ? 'daily.boardOffline' : 'daily.boardUpdated', {
               time: formatMoment(content.board.fetchedAt, today, language),
             })}
@@ -173,13 +190,21 @@ function BoardRow({ row, language, testID }: BoardRowProps) {
       style={[styles.row, isMe && styles.rowMe]}
       testID={testID ?? (isMe ? 'leaderboard-me' : undefined)}
     >
-      <Text style={[styles.rank, isMe && styles.strong]}>{formatNumber(rank, language)}</Text>
+      <View style={[styles.rankBox, rank <= 3 && styles.podium]}>
+        <Text variant="number" color={rank <= 3 ? colors.ink : colors.inkMuted} style={styles.rank}>
+          {formatNumber(rank, language)}
+        </Text>
+      </View>
       <Text style={styles.flag}>{flag ?? ''}</Text>
       <View style={styles.nameBox}>
-        <Text style={[styles.name, isMe && styles.strong]} numberOfLines={1}>
+        <Text variant={isMe ? 'label' : 'body'} numberOfLines={1} style={styles.name}>
           {entry.displayName}
         </Text>
-        {isMe ? <Text style={styles.you}>{t('daily.boardYou')}</Text> : null}
+        {isMe ? (
+          <Text variant="caption" color={colors.accentText}>
+            {t('daily.boardYou')}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.stars}>
         {[1, 2, 3].map((n) => (
@@ -191,7 +216,11 @@ function BoardRow({ row, language, testID }: BoardRowProps) {
           />
         ))}
       </View>
-      <Text style={[styles.actions, isMe && styles.strong]}>
+      <Text
+        variant={isMe ? 'label' : 'caption'}
+        color={isMe ? colors.ink : colors.inkMuted}
+        style={styles.actions}
+      >
         {t('daily.boardActions', { count: entry.actions })}
       </Text>
     </View>
@@ -205,53 +234,37 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     backgroundColor: colors.surfaceMuted,
   },
-  promptText: {
-    fontSize: fontSizes.body,
-    fontWeight: '600',
-    color: colors.ink,
-    textAlign: 'start',
-  },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH },
   errorBox: { gap: spacing.sm },
-  muted: { flex: 1, fontSize: fontSizes.small, color: colors.inkMuted, textAlign: 'start' },
-  updated: { fontSize: fontSizes.caption, color: colors.inkMuted, textAlign: 'start' },
-  gap: { textAlign: 'center', color: colors.inkMuted, fontSize: fontSizes.body },
+  muted: { flex: 1 },
   row: {
-    minHeight: MIN_TOUCH,
+    minHeight: MIN_TOUCH + 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: radii.sm,
+    borderRadius: radii.md,
   },
   rowMe: {
-    backgroundColor: 'rgba(200, 80, 42, 0.12)',
+    backgroundColor: colors.accentTint,
     borderWidth: 1,
     borderColor: colors.accent,
+    borderBottomWidth: 3,
+    borderBottomColor: colors.accentLip,
   },
-  rank: {
-    minWidth: 28,
-    fontSize: fontSizes.body,
-    fontWeight: '600',
-    color: colors.inkMuted,
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
+  rankBox: {
+    minWidth: 32,
+    height: 32,
+    paddingHorizontal: 4,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  podium: { backgroundColor: colors.sunshine },
+  rank: { fontSize: 15, lineHeight: 20, textAlign: 'center', fontVariant: ['tabular-nums'] },
   flag: { width: 24, fontSize: fontSizes.body, textAlign: 'center' },
   nameBox: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  name: { flexShrink: 1, fontSize: fontSizes.body, color: colors.ink, textAlign: 'start' },
-  you: {
-    fontSize: fontSizes.caption,
-    fontWeight: '800',
-    color: colors.accent,
-  },
-  strong: { fontWeight: '800', color: colors.ink },
+  name: { flexShrink: 1 },
   stars: { flexDirection: 'row', gap: 1 },
-  actions: {
-    minWidth: 72,
-    fontSize: fontSizes.small,
-    color: colors.inkMuted,
-    textAlign: 'end',
-    fontVariant: ['tabular-nums'],
-  },
+  actions: { minWidth: 72, textAlign: 'end', fontVariant: ['tabular-nums'] },
 });

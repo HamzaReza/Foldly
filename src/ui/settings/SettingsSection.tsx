@@ -1,30 +1,49 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo, type ReactNode } from 'react';
-import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/ui/Card';
 import type { IconName } from '@/ui/IconButton';
-import { colors, fontSizes, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
+import { IconTile } from '@/ui/IconTile';
+import { Text } from '@/ui/Text';
+import { colors, MIN_TOUCH, spacing, type ToneName } from '@/ui/tokens';
 
-/** A titled card grouping related settings. */
+/** Size of a row's icon tile; notes under a row line up with its label. */
+export const ROW_ICON = 36;
+const ROW_GAP = spacing.md;
+
+/** A titled paper card grouping related rows. */
 export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">
+      <Text
+        variant="caption"
+        color={colors.inkMuted}
+        accessibilityRole="header"
+        style={styles.title}
+      >
         {title}
       </Text>
-      <View style={styles.card}>{children}</View>
+      <Card style={styles.card}>{children}</Card>
     </View>
   );
 }
 
-/** Secondary text under a setting. */
-export function SettingsNote({ children }: { children: string }) {
-  return <Text style={styles.note}>{children}</Text>;
+/** Secondary text under a setting, lined up with the row label above it unless `flush`. */
+export function SettingsNote({ children, flush = false }: { children: string; flush?: boolean }) {
+  return (
+    <Text variant="caption" color={colors.inkMuted} style={[styles.note, !flush && styles.indent]}>
+      {children}
+    </Text>
+  );
 }
 
 interface NavRowProps {
   label: string;
   onPress: () => void;
+  /** Icon tile at the start of the row. */
+  icon?: IconName;
+  tone?: ToneName;
   /** Current value shown before the chevron (e.g. the language). */
   value?: string;
   /** External links get an "open" icon instead of a chevron. */
@@ -39,6 +58,8 @@ interface NavRowProps {
 function NavRowComponent({
   label,
   onPress,
+  icon,
+  tone = 'indigo',
   value,
   external = false,
   danger = false,
@@ -46,7 +67,7 @@ function NavRowComponent({
   accessibilityHint,
   testID,
 }: NavRowProps) {
-  const icon: IconName = external ? 'open-outline' : 'chevron-forward';
+  const trailing: IconName = external ? 'open-outline' : 'chevron-forward';
   return (
     <Pressable
       accessibilityRole={external ? 'link' : 'button'}
@@ -58,16 +79,19 @@ function NavRowComponent({
       testID={testID}
       style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.disabled]}
     >
-      <Text style={[styles.rowLabel, danger && styles.danger]}>{label}</Text>
+      {icon !== undefined ? <IconTile icon={icon} tone={tone} size={ROW_ICON} /> : null}
+      <Text variant="label" color={danger ? colors.dangerLip : colors.ink} style={styles.label}>
+        {label}
+      </Text>
       {value !== undefined ? (
-        <Text style={styles.value} numberOfLines={1}>
+        <Text color={colors.inkMuted} numberOfLines={1} style={styles.value}>
           {value}
         </Text>
       ) : null}
       <Ionicons
-        name={icon}
+        name={trailing}
         size={18}
-        color={danger ? colors.danger : colors.inkMuted}
+        color={danger ? colors.dangerLip : colors.inkMuted}
         // A chevron points towards the end edge, so it mirrors in RTL; the open icon does not.
         style={!external && I18nManager.isRTL ? styles.mirrored : undefined}
       />
@@ -78,11 +102,24 @@ function NavRowComponent({
 export const NavRow = memo(NavRowComponent);
 
 /** A plain label/value line (version). */
-export function InfoRow({ label, value }: { label: string; value: string }) {
+export function InfoRow({
+  label,
+  value,
+  icon,
+  tone = 'indigo',
+}: {
+  label: string;
+  value: string;
+  icon?: IconName;
+  tone?: ToneName;
+}) {
   return (
     <View style={styles.row} accessible accessibilityLabel={`${label}, ${value}`}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.value} selectable>
+      {icon !== undefined ? <IconTile icon={icon} tone={tone} size={ROW_ICON} /> : null}
+      <Text variant="label" style={styles.label}>
+        {label}
+      </Text>
+      <Text color={colors.inkMuted} selectable style={styles.value}>
         {value}
       </Text>
     </View>
@@ -91,34 +128,19 @@ export function InfoRow({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  sectionTitle: {
-    fontSize: fontSizes.small,
-    fontWeight: '700',
-    color: colors.inkMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    paddingHorizontal: spacing.xs,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
-  },
-  note: { fontSize: fontSizes.small, color: colors.inkMuted, lineHeight: 20 },
+  title: { textTransform: 'uppercase', letterSpacing: 1.2, paddingHorizontal: spacing.xs },
+  card: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.xs },
+  note: { marginTop: 2, marginBottom: spacing.xs },
+  indent: { marginStart: ROW_ICON + ROW_GAP },
   row: {
-    minHeight: MIN_TOUCH,
+    minHeight: MIN_TOUCH + 4,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: ROW_GAP,
   },
   pressed: { opacity: 0.6 },
   disabled: { opacity: 0.45 },
-  rowLabel: { flex: 1, fontSize: fontSizes.body, fontWeight: '600', color: colors.ink },
-  danger: { color: colors.danger },
-  value: { flexShrink: 1, fontSize: fontSizes.body, color: colors.inkMuted },
+  label: { flex: 1 },
+  value: { flexShrink: 1 },
   mirrored: { transform: [{ scaleX: -1 }] },
 });

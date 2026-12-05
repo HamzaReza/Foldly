@@ -1,10 +1,11 @@
 import { memo } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import type { TutorialCaption as CaptionKey } from '@/game/tutorial';
-import { colors, fontSizes, radii, spacing, zIndex } from '@/ui/tokens';
+import { Text } from '@/ui/Text';
+import { colors, lip, radii, spacing, zIndex } from '@/ui/tokens';
 
 interface TutorialCaptionProps {
   caption: CaptionKey;
@@ -22,7 +23,9 @@ function TutorialCaptionComponent({ caption, bottom }: TutorialCaptionProps) {
       style={[styles.wrap, { bottom }]}
       accessibilityLiveRegion="polite"
     >
-      <Text style={styles.text}>{t(caption)}</Text>
+      <Text variant="label" color={colors.secondaryInk} align="center">
+        {t(caption)}
+      </Text>
     </Animated.View>
   );
 }
@@ -39,8 +42,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     zIndex: zIndex.caption,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.secondaryLip,
+    borderBottomWidth: 1 + lip.sm,
   },
-  text: { fontSize: fontSizes.small, fontWeight: '700', color: colors.ink, textAlign: 'center' },
 });

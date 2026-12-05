@@ -57,7 +57,7 @@ export const SKINS: Readonly<Record<SkinId, PaperSkin>> = {
     edge: '#B9AE98',
     crease: 'rgba(96, 84, 64, 0.28)',
     accent: '#E0663D',
-    background: ['#EFE7D8', '#DCCFB8'],
+    background: ['#E3F1FF', '#C4DEF8'],
     noise: 0.05,
     foldShade: '#2B2418',
     highContrast: {

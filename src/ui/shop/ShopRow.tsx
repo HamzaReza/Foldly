@@ -1,20 +1,25 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { IconName } from '@/ui/IconButton';
-import { colors, fontSizes, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
+import { IconTile } from '@/ui/IconTile';
+import { Text } from '@/ui/Text';
+import { colors, spacing, type ToneName } from '@/ui/tokens';
 
+import { PriceButton, type PriceLook } from './PriceButton';
 import type { ProductButton } from './shopModel';
 
 interface ShopRowProps {
   icon: IconName;
-  iconColor?: string;
+  /** Colour of the icon tile. */
+  tone?: ToneName;
   title: string;
   subtitle?: string;
   /** The button state (store products) or a coin price label (bundles, free coins). */
   button: ProductButton | { kind: 'label'; text: string; disabled?: boolean };
+  /** Look of a label button: gold for a coin price (default), mint for a free reward. */
+  labelLook?: Extract<PriceLook, 'gold' | 'mint'>;
   /** This row's purchase or ad is running: spinner, and the button ignores taps. */
   busy: boolean;
   /** Another purchase is running: the button is disabled. */
@@ -25,13 +30,14 @@ interface ShopRowProps {
   testID?: string;
 }
 
-/** One Shop item: icon, name, what it gives, and its buy button at the end edge. RTL-safe. */
+/** One Shop item: icon tile, name, what it gives, and its raised buy button at the end edge. */
 function ShopRowComponent({
   icon,
-  iconColor = colors.accent,
+  tone = 'coral',
   title,
   subtitle,
   button,
+  labelLook = 'gold',
   busy,
   locked,
   buttonA11y,
@@ -66,42 +72,31 @@ function ShopRowComponent({
       label = button.text;
       break;
   }
-  const spinning = busy || button.kind === 'loading';
+  let look: PriceLook = 'primary';
+  if (owned) look = 'owned';
+  else if (button.kind === 'label') look = labelLook;
 
   return (
     <View style={styles.row} testID={testID}>
-      <View style={styles.icon}>
-        <Ionicons name={icon} size={22} color={iconColor} />
-      </View>
+      <IconTile icon={icon} tone={tone} size={44} />
       <View style={styles.text}>
-        <Text style={styles.title}>{title}</Text>
-        {subtitle !== undefined ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <Text variant="label">{title}</Text>
+        {subtitle !== undefined ? (
+          <Text variant="caption" color={colors.inkMuted}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={owned ? `${title}, ${label}` : buttonA11y}
-        accessibilityState={{ disabled, busy: spinning }}
+      <PriceButton
+        look={look}
+        label={label}
+        busy={busy || button.kind === 'loading'}
         disabled={disabled}
         onPress={onPress}
+        accessibilityLabel={owned ? `${title}, ${label}` : buttonA11y}
         testID={testID !== undefined ? `${testID}-buy` : undefined}
-        style={({ pressed }) => [
-          styles.button,
-          owned && styles.ownedButton,
-          pressed && styles.pressed,
-          disabled && !owned && styles.disabled,
-        ]}
-      >
-        {spinning ? (
-          <ActivityIndicator size="small" color={colors.accentInk} />
-        ) : (
-          <>
-            {owned ? <Ionicons name="checkmark" size={16} color={colors.ink} /> : null}
-            <Text style={[styles.buttonText, owned && styles.ownedText]} numberOfLines={1}>
-              {label}
-            </Text>
-          </>
-        )}
-      </Pressable>
+        style={styles.button}
+      />
     </View>
   );
 }
@@ -110,36 +105,6 @@ export const ShopRow = memo(ShopRowComponent);
 
 const styles = StyleSheet.create({
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  icon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceMuted,
-  },
   text: { flex: 1, gap: 2 },
-  title: { fontSize: fontSizes.body, fontWeight: '700', color: colors.ink, textAlign: 'start' },
-  subtitle: { fontSize: fontSizes.small, color: colors.inkMuted, textAlign: 'start' },
-  button: {
-    minHeight: MIN_TOUCH,
-    minWidth: 92,
-    maxWidth: 150,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
-  },
-  ownedButton: {
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.45 },
-  buttonText: { fontSize: fontSizes.small, fontWeight: '800', color: colors.accentInk },
-  ownedText: { color: colors.ink },
+  button: { maxWidth: 150 },
 });

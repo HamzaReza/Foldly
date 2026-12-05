@@ -1,13 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ECONOMY } from '@/config/economy';
-import { colors, fontSizes, MIN_TOUCH, radii, spacing } from '@/ui/tokens';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { IconTile } from '@/ui/IconTile';
+import { Text } from '@/ui/Text';
+import { colors, MIN_TOUCH, spacing } from '@/ui/tokens';
 import type { ProductId } from '@shared/products';
 
+import { PriceButton } from './PriceButton';
 import { periodKey, type ProductButton } from './shopModel';
+
+/** The VIP card's lip, under the deep indigo face. */
+const VIP_EDGE = '#1C1960';
+/** Secondary text on deep indigo (white at 80 %, still AA). */
+const SOFT_INK = 'rgba(255, 255, 255, 0.8)';
 
 export interface VipPlan {
   id: ProductId;
@@ -57,36 +67,49 @@ function VipCardComponent({
   ];
 
   return (
-    <View style={styles.card} testID="vip-card">
+    <Card
+      face={colors.brandDeep}
+      edge={VIP_EDGE}
+      dogEar={colors.sunshine}
+      style={styles.card}
+      testID="vip-card"
+    >
       <View style={styles.header}>
-        <Ionicons name="diamond" size={22} color={colors.coin} />
-        <Text style={styles.title} accessibilityRole="header">
+        <IconTile icon="diamond" tone="sunshine" size={52} solid />
+        <Text
+          variant="title"
+          color={colors.surface}
+          accessibilityRole="header"
+          style={styles.title}
+        >
           {t('shop.vipTitle')}
         </Text>
       </View>
       <View style={styles.benefits}>
         {benefits.map((text) => (
           <View key={text} style={styles.benefit}>
-            <Ionicons name="checkmark-circle" size={18} color={colors.accent} />
-            <Text style={styles.benefitText}>{text}</Text>
+            <Ionicons name="checkmark-circle" size={20} color={colors.sunshine} />
+            <Text variant="label" color={colors.surface} style={styles.benefitText}>
+              {text}
+            </Text>
           </View>
         ))}
       </View>
 
       {active ? (
         <>
-          <Text style={styles.active} testID="vip-active">
-            {t('shop.vipActive')}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('shop.manage')}
+          <View style={styles.activeRow}>
+            <Ionicons name="star" size={20} color={colors.sunshine} />
+            <Text variant="heading" color={colors.sunshine} testID="vip-active">
+              {t('shop.vipActive')}
+            </Text>
+          </View>
+          <Button
+            label={t('shop.manage')}
+            variant="secondary"
             onPress={onManage}
-            style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
             testID="vip-manage"
-          >
-            <Text style={styles.secondaryText}>{t('shop.manage')}</Text>
-          </Pressable>
+          />
         </>
       ) : (
         <View style={styles.plans}>
@@ -106,35 +129,27 @@ function VipCardComponent({
               priceText = t('shop.loading');
             }
             return (
-              <Pressable
+              <PriceButton
                 key={id}
-                accessibilityRole="button"
-                accessibilityLabel={t('shop.vipSubscribeA11y', { plan: name, price: priceText })}
-                accessibilityState={{ disabled, busy }}
+                look="primary"
+                label={name}
+                detail={priceText}
+                busy={busy || button.kind === 'loading'}
                 disabled={disabled}
                 onPress={() => onSubscribe(id)}
-                style={({ pressed }) => [
-                  styles.plan,
-                  pressed && styles.pressed,
-                  disabled && styles.disabled,
-                ]}
+                accessibilityLabel={t('shop.vipSubscribeA11y', { plan: name, price: priceText })}
                 testID={`vip-${id}`}
-              >
-                {busy || button.kind === 'loading' ? (
-                  <ActivityIndicator color={colors.accentInk} />
-                ) : (
-                  <>
-                    <Text style={styles.planName}>{name}</Text>
-                    <Text style={styles.planPrice}>{priceText}</Text>
-                  </>
-                )}
-              </Pressable>
+                style={styles.plan}
+                tall
+              />
             );
           })}
         </View>
       )}
 
-      <Text style={styles.note}>{t('shop.vipRenewal')}</Text>
+      <Text variant="caption" color={SOFT_INK}>
+        {t('shop.vipRenewal')}
+      </Text>
       <View style={styles.links}>
         <Pressable
           accessibilityRole="link"
@@ -142,7 +157,9 @@ function VipCardComponent({
           style={styles.link}
           testID="vip-terms"
         >
-          <Text style={styles.linkText}>{t('shop.terms')}</Text>
+          <Text variant="label" color={colors.sunshine} style={styles.linkText}>
+            {t('shop.terms')}
+          </Text>
         </Pressable>
         <Pressable
           accessibilityRole="link"
@@ -150,73 +167,29 @@ function VipCardComponent({
           style={styles.link}
           testID="vip-privacy"
         >
-          <Text style={styles.linkText}>{t('shop.privacy')}</Text>
+          <Text variant="label" color={colors.sunshine} style={styles.linkText}>
+            {t('shop.privacy')}
+          </Text>
         </Pressable>
       </View>
-    </View>
+    </Card>
   );
 }
 
 export const VipCard = memo(VipCardComponent);
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.coin,
-  },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: {
-    flex: 1,
-    fontSize: fontSizes.title,
-    fontWeight: '800',
-    color: colors.ink,
-    textAlign: 'start',
-  },
-  benefits: { gap: spacing.xs },
+  card: { gap: spacing.md, padding: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingEnd: spacing.md },
+  title: { flex: 1 },
+  benefits: { gap: spacing.sm },
   benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  benefitText: { flex: 1, fontSize: fontSizes.small, color: colors.ink, textAlign: 'start' },
-  active: { fontSize: fontSizes.body, fontWeight: '700', color: colors.ink, textAlign: 'start' },
+  benefitText: { flex: 1 },
+  activeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   plans: { flexDirection: 'row', gap: spacing.sm },
-  plan: {
-    flex: 1,
-    minHeight: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
-  },
-  planName: { fontSize: fontSizes.small, fontWeight: '700', color: colors.accentInk },
-  planPrice: {
-    fontSize: fontSizes.body,
-    fontWeight: '800',
-    color: colors.accentInk,
-    textAlign: 'center',
-  },
-  secondary: {
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  secondaryText: { fontSize: fontSizes.body, fontWeight: '700', color: colors.ink },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.45 },
-  note: { fontSize: fontSizes.caption, color: colors.inkMuted, lineHeight: 17, textAlign: 'start' },
+  plan: { flex: 1 },
   links: { flexDirection: 'row', gap: spacing.lg },
-  link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
-  linkText: {
-    fontSize: fontSizes.small,
-    fontWeight: '700',
-    color: colors.accent,
-    textDecorationLine: 'underline',
-  },
+  // Each link gets a definite half of the row, so a long name wraps instead of being clipped.
+  link: { flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center' },
+  linkText: { textDecorationLine: 'underline' },
 });

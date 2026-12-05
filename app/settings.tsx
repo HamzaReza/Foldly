@@ -3,12 +3,18 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { resolveLanguage } from '@/i18n';
 import { ensureAdsStarted, showAdPrivacyOptions, useAdPrivacyRequired } from '@/services/ads';
 import { manageSubscriptionsUrl, restorePurchases, useIapStatus } from '@/services/iap';
+import {
+  openNotificationSettings,
+  refreshPermission,
+  setNotificationsEnabled,
+  useNotificationPermission,
+} from '@/services/notifications';
 import { useAccountStore } from '@/state/accountStore';
 import { useGameStore } from '@/state/gameStore';
 import { selectLevel, useProgressStore } from '@/state/progressStore';
@@ -17,6 +23,7 @@ import {
   selectAutoQualityDowngraded,
   selectHighContrast,
   selectLanguage,
+  selectNotifications,
   selectQuality,
   selectReducedMotion,
   selectSound,
@@ -24,6 +31,7 @@ import {
   useSettingsStore,
 } from '@/state/settingsStore';
 import { useAccountActions } from '@/ui/account/useAccountActions';
+import { ScreenBackground } from '@/ui/ScreenBackground';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { AccountSection } from '@/ui/settings/AccountSection';
 import { DeleteAccountDialog } from '@/ui/settings/DeleteAccountDialog';
@@ -37,7 +45,7 @@ import { InfoRow, NavRow, SettingsNote, SettingsSection } from '@/ui/settings/Se
 import { useEffectiveReducedMotion } from '@/ui/settings/useEffectiveReducedMotion';
 import { Toast } from '@/ui/Toast';
 import { ToggleRow } from '@/ui/ToggleRow';
-import { colors, spacing } from '@/ui/tokens';
+import { spacing } from '@/ui/tokens';
 import { logger } from '@/utils/logger';
 import { useToday } from '@/utils/useToday';
 
@@ -50,7 +58,8 @@ const APP_BUILD = Application.nativeBuildVersion ?? '';
  * Settings (spec §12.8): sound, vibration, language, colour-blind aids, reduced motion,
  * performance, account (Google sign-in/out, delete account and data), purchases (Restore,
  * Manage subscription, Ad privacy options when consent requires them), legal links, support,
- * reset progress and the version. Notifications arrive with their phase.
+ * reset progress and the version, and notifications (spec §16) with a way to the app's Android
+ * settings when Android blocks them.
  */
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -64,6 +73,8 @@ export default function SettingsScreen() {
   const quality = useSettingsStore(selectQuality);
   const downgraded = useSettingsStore(selectAutoQualityDowngraded);
   const language = useSettingsStore(selectLanguage);
+  const notifications = useSettingsStore(selectNotifications);
+  const notificationPermission = useNotificationPermission();
   const settings = useSettingsStore.getState();
   const today = useToday();
   const accountEmail = useAccountStore((s) => s.user?.email ?? null);
@@ -150,23 +161,75 @@ export default function SettingsScreen() {
     });
   }, [showToast, t]);
 
+  // The service re-reads the permission on every foreground; read it here too in case it has not
+  // started yet.
+  useEffect(() => {
+    void refreshPermission();
+  }, []);
+  const toggleNotifications = useCallback((on: boolean) => {
+    void setNotificationsEnabled(on).then((result) => {
+      if (result === 'blocked') {
+        openNotificationSettings().catch((error: unknown) =>
+          logger.warn('Could not open Android settings', error),
+        );
+      }
+    });
+  }, []);
+  const openAndroidSettings = useCallback(() => {
+    openNotificationSettings().catch((error: unknown) => {
+      logger.warn('Could not open Android settings', error);
+      showToast(t('settings.linkFailed'));
+    });
+  }, [showToast, t]);
+
   const supportEmail = SETTINGS_LINKS.supportEmail;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <ScreenBackground style={{ paddingTop: insets.top }}>
       <ScreenHeader title={t('settings.title')} backLabel={t('settings.back')} onBack={goBack} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}
         testID="settings-scroll"
       >
         <SettingsSection title={t('settings.sectionGame')}>
-          <ToggleRow label={t('settings.sound')} value={sound} onChange={settings.setSound} />
           <ToggleRow
+            icon="volume-high"
+            tone="sky"
+            label={t('settings.sound')}
+            value={sound}
+            onChange={settings.setSound}
+          />
+          <ToggleRow
+            icon="phone-portrait"
+            tone="violet"
             label={t('settings.vibration')}
             value={vibration}
             onChange={settings.setVibration}
           />
+          <ToggleRow
+            icon="notifications"
+            tone="tangerine"
+            label={t('notifications.settingsToggle')}
+            value={notifications && notificationPermission.permission === 'granted'}
+            onChange={toggleNotifications}
+          />
+          <SettingsNote>{t('notifications.settingsNote')}</SettingsNote>
+          {notifications && notificationPermission.blocked ? (
+            <>
+              <SettingsNote>{t('notifications.settingsBlocked')}</SettingsNote>
+              <NavRow
+                icon="settings"
+                tone="tangerine"
+                label={t('notifications.settingsOpen')}
+                external
+                onPress={openAndroidSettings}
+                testID="settings-notifications-open"
+              />
+            </>
+          ) : null}
           <NavRow
+            icon="language"
+            tone="mint"
             label={t('settings.language')}
             value={languageLabel}
             onPress={() => setDialog('language')}
@@ -175,14 +238,18 @@ export default function SettingsScreen() {
         </SettingsSection>
 
         <SettingsSection title={t('settings.sectionAccessibility')}>
-          <SettingsNote>{t('settings.shapeCues')}</SettingsNote>
+          <SettingsNote flush>{t('settings.shapeCues')}</SettingsNote>
           <ToggleRow
+            icon="contrast"
+            tone="indigo"
             label={t('settings.highContrast')}
             value={highContrast}
             onChange={settings.setHighContrast}
           />
           <SettingsNote>{t('settings.highContrastNote')}</SettingsNote>
           <SegmentedControl<ReducedMotionSetting>
+            icon="sparkles"
+            tone="pink"
             label={t('settings.reducedMotion')}
             value={motion}
             onChange={settings.setReducedMotion}
@@ -196,6 +263,8 @@ export default function SettingsScreen() {
 
         <SettingsSection title={t('settings.sectionPerformance')}>
           <SegmentedControl<QualitySetting>
+            icon="speedometer"
+            tone="tangerine"
             label={t('settings.performance')}
             value={quality}
             onChange={settings.setQuality}
@@ -205,7 +274,7 @@ export default function SettingsScreen() {
               { value: 'low', label: t('settings.low') },
             ]}
           />
-          <SettingsNote>
+          <SettingsNote flush>
             {quality === 'auto' && downgraded
               ? t('settings.performanceAutoLow')
               : t('settings.performanceNote')}
@@ -222,6 +291,8 @@ export default function SettingsScreen() {
 
         <SettingsSection title={t('settings.sectionPurchases')}>
           <NavRow
+            icon="refresh"
+            tone="mint"
             label={restoring ? t('shop.restoring') : t('shop.restore')}
             onPress={() => void restore()}
             disabled={restoring || iapStatus === 'disabled'}
@@ -229,6 +300,8 @@ export default function SettingsScreen() {
           />
           <SettingsNote>{t('shop.restoreNote')}</SettingsNote>
           <NavRow
+            icon="card"
+            tone="sky"
             label={t('shop.manage')}
             external
             onPress={() => open(manageSubscriptionsUrl())}
@@ -236,6 +309,8 @@ export default function SettingsScreen() {
           />
           {adPrivacyRequired ? (
             <NavRow
+              icon="shield-checkmark"
+              tone="violet"
               label={t('settings.adPrivacy')}
               onPress={openAdPrivacy}
               testID="settings-ad-privacy"
@@ -245,12 +320,16 @@ export default function SettingsScreen() {
 
         <SettingsSection title={t('settings.sectionAbout')}>
           <NavRow
+            icon="lock-closed"
+            tone="indigo"
             label={t('settings.privacy')}
             external
             onPress={() => open(SETTINGS_LINKS.privacyUrl)}
             testID="settings-privacy"
           />
           <NavRow
+            icon="document-text"
+            tone="sky"
             label={t('settings.terms')}
             external
             onPress={() => open(SETTINGS_LINKS.termsUrl)}
@@ -258,6 +337,8 @@ export default function SettingsScreen() {
           />
           {supportEmail !== null ? (
             <NavRow
+              icon="mail"
+              tone="pink"
               label={t('settings.support')}
               external
               onPress={() =>
@@ -271,11 +352,18 @@ export default function SettingsScreen() {
               testID="settings-support"
             />
           ) : null}
-          <InfoRow label={t('settings.version')} value={versionText} />
+          <InfoRow
+            icon="information-circle"
+            tone="violet"
+            label={t('settings.version')}
+            value={versionText}
+          />
         </SettingsSection>
 
         <SettingsSection title={t('settings.sectionProgress')}>
           <NavRow
+            icon="refresh-circle"
+            tone="coral"
             label={t('settings.reset')}
             danger
             onPress={() => setDialog('reset1')}
@@ -319,11 +407,10 @@ export default function SettingsScreen() {
           onDone={hideToast}
         />
       ) : null}
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.xl },
 });

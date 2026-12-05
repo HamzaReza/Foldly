@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo } from 'react';
-import { FlatList, StyleSheet, useWindowDimensions, View, type ListRenderItem } from 'react-native';
+import { FlatList, StyleSheet, useWindowDimensions, type ListRenderItem } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,10 +15,11 @@ import {
   selectStars,
   useProgressStore,
 } from '@/state/progressStore';
-import { AlbumChapter } from '@/ui/album/AlbumChapter';
+import { ALBUM_CARD_INSET, AlbumChapter } from '@/ui/album/AlbumChapter';
 import { CoinBadge } from '@/ui/CoinBadge';
+import { ScreenBackground } from '@/ui/ScreenBackground';
 import { ScreenHeader } from '@/ui/settings/ScreenHeader';
-import { colors, spacing } from '@/ui/tokens';
+import { spacing } from '@/ui/tokens';
 
 const PAD = spacing.lg;
 
@@ -41,7 +42,8 @@ export default function Album() {
 
   const count = visibleChapterCount(nextLevel);
   const chapters = useMemo(() => Array.from({ length: count }, (_, i) => i + 1), [count]);
-  const gridWidth = width - 2 * PAD;
+  // Each chapter is a card; its pattern grid fills the card inside the card's own padding.
+  const gridWidth = width - 2 * PAD - 2 * ALBUM_CARD_INSET;
 
   const back = useCallback(() => {
     if (router.canGoBack()) router.back();
@@ -63,7 +65,7 @@ export default function Album() {
   );
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <ScreenBackground style={{ paddingTop: insets.top }}>
       <ScreenHeader
         title={t('album.title')}
         backLabel={t('album.back')}
@@ -79,11 +81,10 @@ export default function Album() {
         windowSize={5}
         testID="album-list"
       />
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: PAD, paddingTop: spacing.sm },
 });

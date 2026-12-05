@@ -1,13 +1,13 @@
 import { getLinkingURL } from 'expo-linking';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dailyStatus } from '@/game/dailySeed';
 import { useBoardTheme } from '@/render/useBoardTheme';
-import { useAccountStore } from '@/state/accountStore';
 import { selectDailySnapshotFor, selectResumeTargetFor, useGameStore } from '@/state/gameStore';
 import { starterPackExpiresAt, starterPackOfferVisible } from '@/state/progressModel';
 import {
@@ -23,27 +23,28 @@ import {
   selectTutorialDone,
   useProgressStore,
 } from '@/state/progressStore';
-import { showSignInCard } from '@/ui/account/accountView';
-import { useAccountActions } from '@/ui/account/useAccountActions';
 import { Button } from '@/ui/Button';
-import { CoinBadge } from '@/ui/CoinBadge';
+import { CoinPill } from '@/ui/CoinPill';
 import { DailyCard } from '@/ui/home/DailyCard';
-import { FoldingLogo } from '@/ui/home/FoldingLogo';
 import { GiftButton } from '@/ui/home/GiftButton';
 import { GiftDialog } from '@/ui/home/GiftDialog';
+import { HomeHero } from '@/ui/home/HomeHero';
 import { HomeMenu } from '@/ui/home/HomeMenu';
 import { homePlayState, inProgressLevel, rewardLines } from '@/ui/home/homeModel';
 import { launchedIntoRoute } from '@/ui/home/launch';
 import { ResumeBanner } from '@/ui/home/ResumeBanner';
-import { SignInCard } from '@/ui/home/SignInCard';
-import { StarterPackBanner } from '@/ui/home/StarterPackBanner';
 import { VipBadge } from '@/ui/home/VipBadge';
+import { RoundButton } from '@/ui/RoundButton';
+import { ScreenBackground } from '@/ui/ScreenBackground';
 import { useEffectiveReducedMotion } from '@/ui/settings/useEffectiveReducedMotion';
 import { useNow } from '@/ui/shop/useNow';
 import { revealApp } from '@/ui/splash';
 import { Toast } from '@/ui/Toast';
-import { colors, fontSizes, spacing } from '@/ui/tokens';
+import { spacing } from '@/ui/tokens';
 import { useToday } from '@/utils/useToday';
+
+/** Below this window height (dp) Home tightens its gaps and tiles to stay on one screen. */
+const COMPACT_HEIGHT = 720;
 
 /** Only the launch goes straight into a level; a later Home (from Pause or a win) stays put. */
 let launchHandled = false;
@@ -52,11 +53,13 @@ let launchHandled = false;
  * Home (spec §12.1). A plain launch with a game in progress, or the first untutored launch, goes
  * straight into the game (DECISIONS 47): Home stays an empty sheet underneath until the player
  * comes back to it. A launch through a link to another screen never jumps away from it.
+ * Home fits one screen, no scrolling: the hero takes whatever height is left over.
  */
 export default function Home() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const compact = useWindowDimensions().height < COMPACT_HEIGHT;
   const today = useToday();
   const reducedMotion = useEffectiveReducedMotion();
   const { skin } = useBoardTheme();
@@ -74,8 +77,6 @@ export default function Home() {
   const snapshot = useGameStore((s) => s.snapshot);
   const resumeTarget = useGameStore(selectResumeTargetFor(today));
   const dailySnapshot = useGameStore(selectDailySnapshotFor(today));
-  const accountStatus = useAccountStore((s) => s.status);
-  const signInCardDismissed = useAccountStore((s) => s.signInCardDismissed);
 
   const [startsInGame] = useState(
     () =>
@@ -110,7 +111,6 @@ export default function Home() {
     (text: string) => setToast((prev) => ({ id: (prev?.id ?? 0) + 1, text })),
     [],
   );
-  const account = useAccountActions(showToast);
 
   // VIP daily coins and hints, once per local date, when Home is shown (on focus, a new day or
   // a new subscription); the store refuses a second claim.
@@ -124,8 +124,8 @@ export default function Home() {
     }, [contentShown, showToast, t, today, vip]),
   );
 
-  // Whether the Starter Pack offer runs, re-checked each minute while one can (the banner ticks
-  // its own seconds and hides itself at the end).
+  // Whether the Starter Pack offer runs, re-checked each minute while one can (the Shop tile
+  // ticks its own seconds and drops its countdown at the end).
   const now = useNow(60_000, starterPackOffer.startedAt !== null && !starterPackPurchased);
   const offerState = useMemo(
     () => ({ level, starterPackOffer, starterPackPurchased }),
@@ -135,51 +135,63 @@ export default function Home() {
     ? starterPackExpiresAt(offerState)
     : null;
 
-  const signInCard = useMemo(
-    () => showSignInCard({ status: accountStatus, level, dismissed: signInCardDismissed }),
-    [accountStatus, level, signInCardDismissed],
-  );
-
   const inProgress = inProgressLevel(snapshot, level);
   const { playResumes, bannerLevel } = homePlayState(inProgress, level);
   const dailyInProgress = dailySnapshot !== null && dailySnapshot.log.length > 0;
   const status = dailyStatus(history, today);
 
   const playLevel = (n: number) => router.push(`/play?level=${n}`);
+  /** Staggered entrance of Home's blocks; none in reduced motion. */
+  const enter = (i: number) => (reducedMotion ? undefined : FadeInDown.delay(i * 60).duration(340));
 
   return (
-    <View
-      style={styles.root}
+    <ScreenBackground
       // When the launch goes straight into a game, the play screen hides the splash instead, so
       // Home never flashes first.
       onLayout={startsInGame ? undefined : revealApp}
     >
       {contentShown ? (
-        <ScrollView
-          contentContainerStyle={[
+        <View
+          style={[
             styles.content,
-            { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
+            {
+              paddingTop: insets.top + spacing.sm,
+              paddingBottom: insets.bottom + (compact ? spacing.sm : spacing.lg),
+              gap: compact ? spacing.sm : spacing.md,
+            },
           ]}
-          showsVerticalScrollIndicator={false}
         >
-          <View style={styles.top}>
-            <GiftButton
-              claimable={giftClaimable}
-              reducedMotion={reducedMotion}
-              onPress={() => setGiftOpen(true)}
-            />
-            <View style={styles.badges}>
+          <Animated.View entering={enter(0)} style={styles.top}>
+            <CoinPill coins={coins} onAdd={() => router.push('/shop')} addLabel={t('home.shop')} />
+            <View style={styles.topEnd}>
+              <GiftButton
+                claimable={giftClaimable}
+                reducedMotion={reducedMotion}
+                onPress={() => setGiftOpen(true)}
+              />
               {vip ? <VipBadge /> : null}
-              <CoinBadge coins={coins} />
+              <RoundButton
+                icon="settings-sharp"
+                accessibilityLabel={t('home.settings')}
+                onPress={() => router.push('/settings')}
+                testID="home-settings"
+              />
             </View>
-          </View>
-          <View style={styles.center}>
-            <FoldingLogo skin={skin} reducedMotion={reducedMotion} />
-          </View>
-          <View style={styles.actions}>
-            {offerEndsAt !== null ? (
-              <StarterPackBanner endsAt={offerEndsAt} onPress={() => router.push('/shop')} />
-            ) : null}
+          </Animated.View>
+          <Animated.View entering={enter(1)} style={styles.hero}>
+            <HomeHero skin={skin} reducedMotion={reducedMotion} level={level} />
+          </Animated.View>
+          <Animated.View entering={enter(2)} style={styles.play}>
+            <Button
+              label={playResumes ? t('home.resume') : t('home.play')}
+              accessibilityLabel={
+                playResumes ? t('home.resumeLevel', { level }) : t('home.playLevel', { level })
+              }
+              onPress={() => playLevel(level)}
+              size="lg"
+              icon="play"
+              testID="play"
+            />
             {dailyInProgress ? (
               <ResumeBanner
                 text={t('home.dailyInProgress')}
@@ -196,33 +208,21 @@ export default function Home() {
                 testID="resume-level"
               />
             ) : null}
-            <Text style={styles.level}>{t('home.levelLabel', { level })}</Text>
-            <Button
-              label={playResumes ? t('home.resume') : t('home.play')}
-              accessibilityLabel={
-                playResumes ? t('home.resumeLevel', { level }) : t('home.playLevel', { level })
-              }
-              onPress={() => playLevel(level)}
-              style={styles.play}
-              testID="play"
-            />
-            {signInCard ? (
-              <SignInCard
-                busy={accountStatus === 'signingIn'}
-                onSignIn={() => void account.signIn()}
-                onDismiss={() => useAccountStore.getState().dismissSignInCard()}
-              />
-            ) : null}
+          </Animated.View>
+          <Animated.View entering={enter(3)}>
             <DailyCard status={status} streak={streak} onPress={() => router.push('/daily')} />
+          </Animated.View>
+          <Animated.View entering={enter(4)} style={styles.menu}>
             <HomeMenu
+              offerEndsAt={offerEndsAt}
+              compact={compact}
               onLevels={() => router.push('/levels')}
               onAlbum={() => router.push('/album')}
               onThemes={() => router.push('/themes')}
               onShop={() => router.push('/shop')}
-              onSettings={() => router.push('/settings')}
             />
-          </View>
-        </ScrollView>
+          </Animated.View>
+        </View>
       ) : null}
       {giftOpen ? (
         <GiftDialog
@@ -241,17 +241,16 @@ export default function Home() {
           onDone={hideToast}
         />
       ) : null}
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, paddingHorizontal: spacing.xl, gap: spacing.lg },
+  content: { flex: 1, paddingHorizontal: spacing.lg + spacing.xs },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  badges: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  center: { flex: 1, minHeight: 170, alignItems: 'center', justifyContent: 'center' },
-  actions: { gap: spacing.md },
-  level: { textAlign: 'center', fontSize: fontSizes.title, fontWeight: '700', color: colors.ink },
-  play: { minHeight: 56 },
+  topEnd: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  hero: { flex: 1 },
+  play: { gap: spacing.sm },
+  // Room for the Shop tile's offer ribbon above the tiles.
+  menu: { paddingTop: spacing.xs },
 });

@@ -1,7 +1,10 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, fontSizes, MIN_TOUCH, radii, spacing } from './tokens';
+import type { IconName } from './IconButton';
+import { IconTile } from './IconTile';
+import { Text } from './Text';
+import { colors, lip, MIN_TOUCH, radii, spacing, type ToneName } from './tokens';
 
 interface Option<T extends string> {
   value: T;
@@ -13,6 +16,9 @@ interface SegmentedControlProps<T extends string> {
   value: T;
   options: readonly Option<T>[];
   onChange: (value: T) => void;
+  /** Optional icon tile before the label (Settings rows). */
+  icon?: IconName;
+  tone?: ToneName;
 }
 
 function SegmentedControlComponent<T extends string>({
@@ -20,10 +26,21 @@ function SegmentedControlComponent<T extends string>({
   value,
   options,
   onChange,
+  icon,
+  tone = 'indigo',
 }: SegmentedControlProps<T>) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      {icon !== undefined ? (
+        <View style={styles.heading}>
+          <IconTile icon={icon} tone={tone} size={36} />
+          <Text variant="label" style={styles.headingText}>
+            {label}
+          </Text>
+        </View>
+      ) : (
+        <Text variant="label">{label}</Text>
+      )}
       <View style={styles.track} accessibilityRole="radiogroup" accessibilityLabel={label}>
         {options.map((option) => {
           const active = option.value === value;
@@ -36,7 +53,13 @@ function SegmentedControlComponent<T extends string>({
               onPress={() => onChange(option.value)}
               style={[styles.segment, active && styles.active]}
             >
-              <Text style={[styles.segmentText, active && styles.activeText]}>{option.label}</Text>
+              <Text
+                variant="label"
+                align="center"
+                color={active ? colors.accentInk : colors.inkMuted}
+              >
+                {option.label}
+              </Text>
             </Pressable>
           );
         })}
@@ -49,21 +72,28 @@ export const SegmentedControl = memo(SegmentedControlComponent) as typeof Segmen
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
-  label: { fontSize: fontSizes.body, color: colors.ink, fontWeight: '600' },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH },
+  headingText: { flex: 1 },
   track: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceMuted,
     borderRadius: radii.md,
-    padding: 3,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 4,
+    gap: 4,
   },
   segment: {
     flex: 1,
     minHeight: MIN_TOUCH,
-    borderRadius: radii.sm,
+    borderRadius: radii.sm + 2,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
   },
-  active: { backgroundColor: colors.surface },
-  segmentText: { fontSize: fontSizes.small, color: colors.inkMuted, fontWeight: '600' },
-  activeText: { color: colors.ink },
+  active: {
+    backgroundColor: colors.brand,
+    borderBottomWidth: lip.sm,
+    borderBottomColor: colors.brandDeep,
+  },
 });

@@ -1,8 +1,9 @@
 import { memo, type ReactNode } from 'react';
-import { I18nManager, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { IconButton } from '@/ui/IconButton';
-import { colors, fontSizes, MIN_TOUCH, spacing } from '@/ui/tokens';
+import { RoundButton } from '@/ui/RoundButton';
+import { Text } from '@/ui/Text';
+import { MIN_TOUCH, spacing } from '@/ui/tokens';
 
 interface ScreenHeaderProps {
   title: string;
@@ -12,22 +13,32 @@ interface ScreenHeaderProps {
   end?: ReactNode;
 }
 
-/** Top bar of a secondary screen: Back, the title, and an optional end slot. RTL-safe. */
+/**
+ * Top bar of a secondary screen: a round raised Back, the centred display title, and an optional
+ * end slot. RTL-safe: Back sits on the start edge and its arrow mirrors.
+ */
 function ScreenHeaderComponent({ title, backLabel, onBack, end }: ScreenHeaderProps) {
   return (
     <View style={styles.bar}>
-      <IconButton
-        icon="arrow-back"
-        accessibilityLabel={backLabel}
-        onPress={onBack}
-        // The arrow points to where Back goes: the start edge, which is the right in RTL.
-        style={I18nManager.isRTL ? styles.mirrored : undefined}
-        testID="header-back"
-      />
-      <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+      <View style={styles.side}>
+        <RoundButton
+          icon="arrow-back"
+          accessibilityLabel={backLabel}
+          onPress={onBack}
+          mirrorInRTL
+          testID="header-back"
+        />
+      </View>
+      <Text
+        variant="title"
+        align="center"
+        accessibilityRole="header"
+        numberOfLines={1}
+        style={styles.title}
+      >
         {title}
       </Text>
-      <View style={styles.end}>{end}</View>
+      <View style={[styles.side, styles.end]}>{end}</View>
     </View>
   );
 }
@@ -36,19 +47,14 @@ export const ScreenHeader = memo(ScreenHeaderComponent);
 
 const styles = StyleSheet.create({
   bar: {
-    minHeight: MIN_TOUCH + spacing.sm,
+    minHeight: MIN_TOUCH + spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
   },
-  mirrored: { transform: [{ scaleX: -1 }] },
-  title: {
-    flex: 1,
-    fontSize: fontSizes.title,
-    fontWeight: '800',
-    color: colors.ink,
-    textAlign: 'start',
-  },
-  end: { minWidth: MIN_TOUCH, alignItems: 'flex-end' },
+  side: { flex: 1, flexBasis: 0, alignItems: 'flex-start' },
+  end: { alignItems: 'flex-end' },
+  title: { flexShrink: 1, maxWidth: '64%' },
 });

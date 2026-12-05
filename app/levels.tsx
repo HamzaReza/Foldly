@@ -4,7 +4,6 @@ import {
   FlatList,
   I18nManager,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
   type ListRenderItem,
@@ -24,11 +23,14 @@ import {
   useProgressStore,
 } from '@/state/progressStore';
 import { CoinBadge } from '@/ui/CoinBadge';
-import { IconButton } from '@/ui/IconButton';
 import { ChapterPage } from '@/ui/levels/ChapterPage';
 import { chapterPageIndex, offsetOfPage, pageFromOffset } from '@/ui/levels/levelGrid';
+import { RoundButton } from '@/ui/RoundButton';
+import { ScreenBackground } from '@/ui/ScreenBackground';
 import { ScreenHeader } from '@/ui/settings/ScreenHeader';
-import { colors, fontSizes, spacing } from '@/ui/tokens';
+import { useEffectiveReducedMotion } from '@/ui/settings/useEffectiveReducedMotion';
+import { Text } from '@/ui/Text';
+import { spacing } from '@/ui/tokens';
 
 /**
  * Level select (spec §12.3): one page per chapter (the 10 base chapters plus any later one
@@ -46,6 +48,7 @@ export default function Levels() {
   const stars = useProgressStore(selectStars);
   const album = useProgressStore(selectAlbum);
   const albumRewards = useProgressStore(selectAlbumRewards);
+  const reducedMotion = useEffectiveReducedMotion();
 
   const count = visibleChapterCount(nextLevel);
   const chapters = useMemo(() => Array.from({ length: count }, (_, i) => i + 1), [count]);
@@ -95,6 +98,7 @@ export default function Levels() {
       stars={stars}
       album={album}
       albumRewards={albumRewards}
+      reducedMotion={reducedMotion}
       onPlay={play}
     />
   );
@@ -104,7 +108,7 @@ export default function Levels() {
   const nextIcon = I18nManager.isRTL ? 'chevron-back' : 'chevron-forward';
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <ScreenBackground style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <ScreenHeader
         title={t('levels.title')}
         backLabel={t('levels.back')}
@@ -112,21 +116,28 @@ export default function Levels() {
         end={<CoinBadge coins={coins} />}
       />
       <View style={styles.pager}>
-        <IconButton
+        <RoundButton
           icon={prevIcon}
           accessibilityLabel={t('levels.previousChapter')}
           onPress={() => goTo(page - 1)}
           disabled={page === 0}
+          size={44}
           testID="chapter-prev"
         />
-        <Text style={styles.pagerText} accessibilityLiveRegion="polite">
+        <Text
+          variant="heading"
+          align="center"
+          accessibilityLiveRegion="polite"
+          style={styles.pagerText}
+        >
           {t('levels.chapterOf', { chapter: page + 1, total: count })}
         </Text>
-        <IconButton
+        <RoundButton
           icon={nextIcon}
           accessibilityLabel={t('levels.nextChapter')}
           onPress={() => goTo(page + 1)}
           disabled={page === count - 1}
+          size={44}
           testID="chapter-next"
         />
       </View>
@@ -146,19 +157,20 @@ export default function Levels() {
         windowSize={3}
         extraData={width}
       />
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
   pager: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md,
   },
   hidden: { opacity: 0 },
-  pagerText: { fontSize: fontSizes.body, fontWeight: '700', color: colors.ink },
+  pagerText: { flex: 1 },
 });

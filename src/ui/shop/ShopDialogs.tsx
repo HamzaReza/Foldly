@@ -29,10 +29,13 @@ export function BundleConfirmDialog({
       message={t('shop.bundleConfirmBody', { count: price, left: coins - price })}
       onClose={onCancel}
       reducedMotion={reducedMotion}
+      icon="bag-handle"
+      tone="sunshine"
       testID="bundle-confirm-dialog"
     >
       <Button
         label={t('shop.bundlePay', { count: price })}
+        variant="gold"
         onPress={onConfirm}
         testID="bundle-confirm"
       />
@@ -64,6 +67,8 @@ export function ShopNotEnoughCoinsDialog({
       message={t('shop.notEnoughBody', { item, count: price, coins })}
       onClose={onClose}
       reducedMotion={reducedMotion}
+      icon="wallet"
+      tone="tangerine"
       testID="shop-not-enough-dialog"
     >
       <Button label={t('common.close')} variant="secondary" onPress={onClose} />
@@ -96,6 +101,8 @@ export function SignInPromptDialog({
       onClose={busy ? undefined : onLater}
       onBack={busy ? () => undefined : onLater}
       reducedMotion={reducedMotion}
+      icon="cloud-upload"
+      tone="sky"
       testID="shop-sign-in-dialog"
     >
       <Button
