@@ -1,6 +1,6 @@
 /**
  * Design tokens for the app chrome: "origami arcade", bright folded paper on a sky-blue desk
- * (handoff/ui-revamp-brief.md). Text pairs stay WCAG AA: ink/inkMuted on the light surfaces,
+ * (DECISIONS rows 200–214). Text pairs stay WCAG AA: ink/inkMuted on the light surfaces,
  * white on brand/brandDeep/danger, and white on the coral face only at large (≥18 dp bold) sizes.
  */
 export const colors = {

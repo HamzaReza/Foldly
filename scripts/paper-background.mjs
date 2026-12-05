@@ -1,7 +1,7 @@
 /**
  * The sky-blue paper background shared by the store art (`generate-assets.mjs` feature graphic,
  * `compose-screenshots.mjs`): a soft #EAF5FF → #D6EBFF sheet with faint diagonal fold lines, the
- * same look as the app's `ScreenBackground` ("Origami arcade", handoff/ui-revamp-brief.md).
+ * same look as the app's `ScreenBackground` ("Origami arcade", src/ui/tokens.ts).
  */
 
 export const PAPER = {
