@@ -1,0 +1,98 @@
+<en-US>
+Welcome to Foldly!
+• Fold paper, punch through every layer and unfold the hidden pattern
+• 300 levels in 10 chapters, from 3×3 to 8×8 grids
+• A new daily puzzle with streaks and a leaderboard
+• Pattern album, paper themes, hole shapes and 13 languages
+</en-US>
+<ar>
+مرحبًا بك في Foldly!
+• اطوِ الورقة واخرم كل طبقاتها ثم افتحها لتكشف النمط المخفي
+• 300 مستوى في 10 فصول، من شبكة 3×3 إلى 8×8
+• لغز يومي جديد مع سلاسل أيام متتالية ولوحة صدارة
+• ألبوم أنماط وسمات ورق وأشكال ثقوب و13 لغة
+</ar>
+<de-DE>
+Willkommen bei Foldly!
+• Papier falten, durch alle Lagen stanzen und das versteckte Muster aufklappen
+• 300 Level in 10 Kapiteln, von 3×3 bis 8×8
+• Jeden Tag ein neues Tagesrätsel mit Serien und Bestenliste
+• Musteralbum, Papierdesigns, Lochformen und 13 Sprachen
+</de-DE>
+<es-419>
+¡Te damos la bienvenida a Foldly!
+• Dobla el papel, perfora todas las capas y despliega el patrón oculto
+• 300 niveles en 10 capítulos, de 3×3 a 8×8
+• Un nuevo rompecabezas diario con rachas y clasificación
+• Álbum de patrones, temas de papel, formas de agujero y 13 idiomas
+</es-419>
+<es-ES>
+¡Te damos la bienvenida a Foldly!
+• Dobla el papel, perfora todas las capas y despliega el patrón oculto
+• 300 niveles en 10 capítulos, de 3×3 a 8×8
+• Un nuevo puzle diario con rachas y clasificación
+• Álbum de patrones, temas de papel, formas de agujero y 13 idiomas
+</es-ES>
+<fr-FR>
+Bienvenue dans Foldly !
+• Pliez le papier, perforez toutes les couches et dépliez le motif caché
+• 300 niveaux en 10 chapitres, de 3×3 à 8×8
+• Un nouveau puzzle du jour avec séries et classement
+• Album de motifs, thèmes de papier, formes de trous et 13 langues
+</fr-FR>
+<hi-IN>
+Foldly में आपका स्वागत है!
+• कागज़ मोड़ें, हर परत में छेद करें और छिपा पैटर्न खोलें
+• 10 अध्यायों में 300 लेवल, 3×3 से 8×8 ग्रिड तक
+• हर दिन नई दैनिक पहेली, स्ट्रीक और लीडरबोर्ड के साथ
+• पैटर्न एल्बम, कागज़ थीम, छेद के आकार और 13 भाषाएँ
+</hi-IN>
+<id>
+Selamat datang di Foldly!
+• Lipat kertas, lubangi semua lapisan, lalu buka untuk melihat pola tersembunyi
+• 300 level dalam 10 bab, dari 3×3 hingga 8×8
+• Teka-teki harian baru dengan streak dan papan peringkat
+• Album pola, tema kertas, bentuk lubang, dan 13 bahasa
+</id>
+<it-IT>
+Benvenuto in Foldly!
+• Piega la carta, fora tutti gli strati e apri il motivo nascosto
+• 300 livelli in 10 capitoli, da 3×3 a 8×8
+• Un nuovo puzzle del giorno con serie e classifica
+• Album dei motivi, temi di carta, forme dei fori e 13 lingue
+</it-IT>
+<ja-JP>
+Foldlyへようこそ！
+• 紙を折って、すべての層をパンチして、隠れた模様を広げよう
+• 全10章300レベル、3×3から8×8まで
+• 毎日新しいデイリーパズル、連続記録とランキング付き
+• 模様アルバム、紙のテーマ、穴の形、13言語に対応
+</ja-JP>
+<ko-KR>
+Foldly에 오신 것을 환영합니다!
+• 종이를 접고, 모든 겹을 펀치로 뚫고, 펼쳐서 숨은 무늬를 확인하세요
+• 10개 챕터 300개 레벨, 3×3부터 8×8까지
+• 연속 기록과 순위표가 있는 매일 새로운 데일리 퍼즐
+• 무늬 앨범, 종이 테마, 구멍 모양, 13개 언어 지원
+</ko-KR>
+<pt-BR>
+Boas-vindas ao Foldly!
+• Dobre o papel, fure todas as camadas e desdobre o padrão escondido
+• 300 fases em 10 capítulos, de 3×3 a 8×8
+• Um novo quebra-cabeça diário com sequências e ranking
+• Álbum de padrões, temas de papel, formatos de furo e 13 idiomas
+</pt-BR>
+<ru-RU>
+Добро пожаловать в Foldly!
+• Складывайте бумагу, пробивайте все слои и разворачивайте скрытый узор
+• 300 уровней в 10 главах, от 3×3 до 8×8
+• Новая ежедневная головоломка с сериями и таблицей лидеров
+• Альбом узоров, темы бумаги, формы отверстий и 13 языков
+</ru-RU>
+<tr-TR>
+Foldly'ye hoş geldin!
+• Kâğıdı katla, tüm katmanları del ve gizli deseni aç
+• 10 bölümde 300 seviye, 3×3'ten 8×8'e
+• Seriler ve liderlik tablosuyla her gün yeni bir günlük bulmaca
+• Desen albümü, kâğıt temaları, delik şekilleri ve 13 dil
+</tr-TR>
