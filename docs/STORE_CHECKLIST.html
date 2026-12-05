@@ -665,11 +665,14 @@ yarn submit               # uploads dist/foldly.aab to the internal track
 <li class="task"><input type="checkbox"><span><strong>Spanish</strong>: Play has no plain <code>es</code> listing. Add both <strong><code>es-419</code></strong> (<code>store-listing/es-419.md</code>)
       and <strong><code>es-ES</code></strong> (<code>store-listing/es-ES.md</code>); the app itself has one <code>es</code> locale.</span></li>
 <li class="task"><input type="checkbox"><span>App icon <strong>512 × 512</strong> PNG (32-bit, ≤ 1 MB): <code>store-listing/assets/play-icon-512.png</code>
-      (128 KB), drawn with the app icon by <code>yarn assets:generate</code>: an indigo-to-violet square
-      with a folded white sheet, a coral dog-ear and two mirrored punched stars.</span></li>
+      (89 KB), drawn with the app icon by <code>yarn gen:assets</code>: "Paper Buddy", a tilted
+      white paper character with a coral dog-ear, glossy eyes, blush and a punched star, on a
+      sky-blue gradient with paper confetti.</span></li>
 <li class="task"><input type="checkbox"><span>Feature graphic <strong>1024 × 500</strong> JPG or <strong>24-bit PNG with no alpha</strong>: flatten with <code>sharp</code> on a
       solid background (<code>.flatten({ background })</code> then <code>.removeAlpha()</code>); Play rejects a PNG with
-      an alpha channel even if it is fully opaque. Save as <code>store-listing/assets/feature-graphic.png</code>.</span></li>
+      an alpha channel even if it is fully opaque. Done: drawn by <code>yarn gen:assets</code> at
+      <code>store-listing/assets/feature-graphic.png</code> (121 KB, RGB, no alpha): Paper Buddy on a
+      sky disc, confetti, the coral "Foldly" wordmark and "Fold. Punch. Unfold." on the sky paper.</span></li>
 <li class="task"><input type="checkbox"><span>Phone screenshots: 2–8 per language, 9:16, 1080 × 1920 or larger (at least 4 for promotion
       eligibility). Take them all on <strong>one device size</strong>, with <strong>no status bar</strong> and dialogs
       centered (see <code>store-listing/README.md</code>).</span></li>

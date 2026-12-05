@@ -57,9 +57,9 @@ The English listing is a draft written against the spec's features; the other 13
 
 | Asset                | Requirement                                                                                      | Status |
 | -------------------- | ------------------------------------------------------------------------------------------------ | ------ |
-| App icon             | 512 × 512 PNG, 32-bit, ≤ 1 MB (Play applies the rounded mask)                                    | Done: `assets/play-icon-512.png` (128 KB; the new indigo-to-violet icon with the folded white sheet, coral dog-ear and two mirrored stars), drawn by `yarn assets:generate` |
-| Feature graphic      | 1024 × 500 JPG or **24-bit PNG, no alpha** (flatten with `sharp`); keep text away from edges     | To do → `assets/feature-graphic.png` |
-| Phone screenshots    | 2–8 per language, 9:16 portrait, at least 1080 × 1920 recommended (4+ for promotion eligibility) | To do (needs the running app) |
+| App icon             | 512 × 512 PNG, 32-bit, ≤ 1 MB (Play applies the rounded mask)                                    | Done: `assets/play-icon-512.png` (89 KB; "Paper Buddy": a tilted white paper character with a coral dog-ear, glossy eyes, blush and a punched star, on a sky-blue gradient with confetti), drawn by `yarn gen:assets` |
+| Feature graphic      | 1024 × 500 JPG or **24-bit PNG, no alpha** (flatten with `sharp`); keep text away from edges     | Done: `assets/feature-graphic.png` (121 KB, 1024 × 500 RGB, no alpha; Paper Buddy on a sky disc, confetti, coral "Foldly" wordmark and "Fold. Punch. Unfold." on the sky paper), drawn by `yarn gen:assets` |
+| Phone screenshots    | 2–8 per language, 9:16 portrait, at least 1080 × 1920 recommended (4+ for promotion eligibility) | Script ready: `yarn screenshots:compose`; raw captures needed |
 | 7-inch tablet shots  | Optional, up to 8                                                                                | Optional |
 | 10-inch tablet shots | Optional, up to 8                                                                                | Optional |
 | Promo video          | Optional YouTube URL, landscape, no age restriction                                              | Optional |
@@ -78,3 +78,28 @@ Suggested screenshot set (portrait, real gameplay, a short localized caption eac
 Take every shot on **one device size**, with **no status bar** and dialogs centered
 (`docs/DEVICE_NOTES.html` has the adb demo-mode commands), and switch the in-app language for each
 locale's set.
+
+### How to capture
+
+The composer (`scripts/compose-screenshots.mjs`) puts each raw capture on the sky paper background
+under a localized caption from `screenshot-captions.json` and writes 1080 × 1920 (9:16) RGB PNGs to
+`assets/screenshots/<locale>/`. Play rejects the raw 1080 × 2400 captures (the long side may be at
+most twice the short side), so upload the composed ones.
+
+1. Hide the status bar with demo mode (from `docs/DEVICE_NOTES.html`):
+
+   ```sh
+   adb shell settings put global sysui_demo_allowed 1
+   adb shell am broadcast -a com.android.systemui.demo -e command enter
+   adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000
+   adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+   ```
+
+2. Set up each scene and capture it with `adb exec-out screencap -p > <n>-<slug>.png`, saved as
+   `assets/screenshots/raw/<locale>/<n>-<slug>.png`. The names are the keys in
+   `screenshot-captions.json`: `1-fold`, `2-punch`, `3-unfold`, `4-levels`, `5-daily`,
+   `6-themes`. Capture `raw/en/` first: any locale without its own file falls back to the English
+   capture.
+3. Leave demo mode: `adb shell am broadcast -a com.android.systemui.demo -e command exit`.
+4. Run `yarn screenshots:compose` (or `yarn screenshots:compose --locale ja` for one language) on
+   a Mac: captions use the macOS system fonts for Arabic, Devanagari, Japanese and Korean.

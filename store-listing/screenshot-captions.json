@@ -1,0 +1,114 @@
+{
+  "en": {
+    "1-fold": "Fold the paper",
+    "2-punch": "One punch, many holes",
+    "3-unfold": "Unfold the pattern",
+    "4-levels": "300 levels in 10 chapters",
+    "5-daily": "A new puzzle every day",
+    "6-themes": "Collect papers and shapes"
+  },
+  "ar": {
+    "1-fold": "اطوِ الورقة",
+    "2-punch": "خرم واحد، ثقوب كثيرة",
+    "3-unfold": "افتحها لترى النمط",
+    "4-levels": "300 مستوى في 10 فصول",
+    "5-daily": "لغز جديد كل يوم",
+    "6-themes": "اجمع الأوراق والأشكال"
+  },
+  "de": {
+    "1-fold": "Falte das Papier",
+    "2-punch": "Ein Stanzer, viele Löcher",
+    "3-unfold": "Klapp das Muster auf",
+    "4-levels": "300 Level in 10 Kapiteln",
+    "5-daily": "Jeden Tag ein neues Rätsel",
+    "6-themes": "Sammle Papiere und Lochformen"
+  },
+  "es-419": {
+    "1-fold": "Dobla el papel",
+    "2-punch": "Una perforación, muchos agujeros",
+    "3-unfold": "Despliega el patrón",
+    "4-levels": "300 niveles en 10 capítulos",
+    "5-daily": "Un desafío nuevo cada día",
+    "6-themes": "Colecciona papeles y formas"
+  },
+  "es-ES": {
+    "1-fold": "Pliega el papel",
+    "2-punch": "Una perforación, muchos agujeros",
+    "3-unfold": "Despliega el patrón",
+    "4-levels": "300 niveles en 10 capítulos",
+    "5-daily": "Un desafío nuevo cada día",
+    "6-themes": "Colecciona papeles y formas"
+  },
+  "fr": {
+    "1-fold": "Pliez la feuille",
+    "2-punch": "Une perforation, plein de trous",
+    "3-unfold": "Dépliez le motif",
+    "4-levels": "300 niveaux en 10 chapitres",
+    "5-daily": "Un nouveau puzzle chaque jour",
+    "6-themes": "Collectionnez papiers et formes"
+  },
+  "hi": {
+    "1-fold": "कागज़ मोड़ें",
+    "2-punch": "एक पंच, कई छेद",
+    "3-unfold": "खोलकर पैटर्न देखें",
+    "4-levels": "10 अध्यायों में 300 लेवल",
+    "5-daily": "हर दिन एक नई पहेली",
+    "6-themes": "कागज़ और आकार इकट्ठा करें"
+  },
+  "id": {
+    "1-fold": "Lipat kertasnya",
+    "2-punch": "Satu pons, banyak lubang",
+    "3-unfold": "Buka dan lihat polanya",
+    "4-levels": "300 level dalam 10 bab",
+    "5-daily": "Teka-teki baru setiap hari",
+    "6-themes": "Koleksi kertas dan bentuk"
+  },
+  "it": {
+    "1-fold": "Piega la carta",
+    "2-punch": "Un foro, tanti buchi",
+    "3-unfold": "Apri e scopri lo schema",
+    "4-levels": "300 livelli in 10 capitoli",
+    "5-daily": "Un nuovo puzzle ogni giorno",
+    "6-themes": "Colleziona carte e forme"
+  },
+  "ja": {
+    "1-fold": "紙を折ろう",
+    "2-punch": "1回のパンチで穴がいくつも",
+    "3-unfold": "広げて模様を見よう",
+    "4-levels": "10チャプター・300レベル",
+    "5-daily": "毎日新しいパズル",
+    "6-themes": "紙と穴の形を集めよう"
+  },
+  "ko": {
+    "1-fold": "종이를 접어요",
+    "2-punch": "펀치 한 번에 구멍 여러 개",
+    "3-unfold": "펼쳐서 무늬 완성",
+    "4-levels": "10개 챕터, 300개 레벨",
+    "5-daily": "매일 새로운 퍼즐",
+    "6-themes": "종이와 구멍 모양 모으기"
+  },
+  "pt-BR": {
+    "1-fold": "Dobre o papel",
+    "2-punch": "Uma perfuração, vários furos",
+    "3-unfold": "Desdobre o padrão",
+    "4-levels": "300 níveis em 10 capítulos",
+    "5-daily": "Um desafio novo todo dia",
+    "6-themes": "Colecione papéis e formatos"
+  },
+  "ru": {
+    "1-fold": "Сложите лист",
+    "2-punch": "Один прокол — много отверстий",
+    "3-unfold": "Разверните узор",
+    "4-levels": "300 уровней в 10 главах",
+    "5-daily": "Каждый день новая головоломка",
+    "6-themes": "Собирайте бумагу и формы"
+  },
+  "tr": {
+    "1-fold": "Kâğıdı katla",
+    "2-punch": "Tek zımba, birçok delik",
+    "3-unfold": "Aç ve deseni gör",
+    "4-levels": "10 bölümde 300 seviye",
+    "5-daily": "Her gün yeni bir bulmaca",
+    "6-themes": "Kâğıtları ve şekilleri topla"
+  }
+}
