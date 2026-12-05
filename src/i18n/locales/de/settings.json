@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "Das Konto {{email}}, sein Cloud-Spielstand und alle seine Ergebnisse in der Bestenliste werden gelöscht. Das kann nicht rückgängig gemacht werden. Der Fortschritt auf diesem Handy bleibt.",
   "deleteForever": "Endgültig löschen",
   "deleting": "Wird gelöscht…",
-  "deleteKeep": "Konto behalten"
+  "deleteKeep": "Konto behalten",
+  "sectionPurchases": "Käufe",
+  "adPrivacy": "Datenschutzoptionen für Werbung",
+  "adPrivacyFailed": "Die Datenschutzoptionen für Werbung konnten nicht geöffnet werden."
 }

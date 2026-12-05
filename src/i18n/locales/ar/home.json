@@ -47,5 +47,12 @@
   "settings": "الإعدادات",
   "logoLabel": "شعار Foldly، ورقة تنطوي وتنفتح",
   "dailyInProgress": "لغز اليوم قيد اللعب",
-  "resumeDailyLabel": "تابع لغز اليوم"
+  "resumeDailyLabel": "تابع لغز اليوم",
+  "shop": "المتجر",
+  "starterBannerTitle": "حزمة البداية",
+  "starterBannerBody": "عرض محدود · ينتهي خلال {{time}}",
+  "starterBannerA11y": "عرض حزمة البداية، ينتهي خلال {{time}}. يفتح المتجر.",
+  "vipBadge": "VIP",
+  "vipBadgeA11y": "عضو VIP",
+  "vipDaily": "مكافأة VIP اليومية: {{reward}}"
 }

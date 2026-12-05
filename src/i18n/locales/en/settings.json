@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "The account {{email}}, its cloud save and all its leaderboard scores will be deleted. This can't be undone. Progress on this phone stays.",
   "deleteForever": "Delete forever",
   "deleting": "Deleting…",
-  "deleteKeep": "Keep account"
+  "deleteKeep": "Keep account",
+  "sectionPurchases": "Purchases",
+  "adPrivacy": "Ad privacy options",
+  "adPrivacyFailed": "Couldn't open the ad privacy options."
 }

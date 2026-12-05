@@ -35,5 +35,12 @@
   "settings": "Configurações",
   "logoLabel": "Logo do Foldly, uma folha de papel dobrando e desdobrando",
   "dailyInProgress": "Desafio diário de hoje em andamento",
-  "resumeDailyLabel": "Continuar o desafio diário de hoje"
+  "resumeDailyLabel": "Continuar o desafio diário de hoje",
+  "shop": "Loja",
+  "starterBannerTitle": "Pacote inicial",
+  "starterBannerBody": "Oferta limitada · termina em {{time}}",
+  "starterBannerA11y": "Oferta do Pacote inicial, termina em {{time}}. Abre a Loja.",
+  "vipBadge": "VIP",
+  "vipBadgeA11y": "Membro VIP",
+  "vipDaily": "Bônus diário VIP: {{reward}}"
 }

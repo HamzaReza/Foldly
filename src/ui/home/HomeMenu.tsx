@@ -9,13 +9,12 @@ interface HomeMenuProps {
   onLevels: () => void;
   onAlbum: () => void;
   onThemes: () => void;
+  onShop: () => void;
   onSettings: () => void;
 }
 
-/**
- * Home's secondary destinations. The Shop joins this row in Phase 4 (DECISIONS 61).
- */
-function HomeMenuComponent({ onLevels, onAlbum, onThemes, onSettings }: HomeMenuProps) {
+/** Home's secondary destinations: Levels, Album, Themes, Shop and Settings. */
+function HomeMenuComponent({ onLevels, onAlbum, onThemes, onShop, onSettings }: HomeMenuProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.row}>
@@ -44,6 +43,14 @@ function HomeMenuComponent({ onLevels, onAlbum, onThemes, onSettings }: HomeMenu
         testID="home-themes"
       />
       <IconButton
+        icon="cart"
+        label={t('home.shop')}
+        accessibilityLabel={t('home.shop')}
+        onPress={onShop}
+        style={styles.item}
+        testID="home-shop"
+      />
+      <IconButton
         icon="settings"
         label={t('home.settings')}
         accessibilityLabel={t('home.settings')}
@@ -61,7 +68,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: spacing.sm,
+    gap: spacing.xs,
     padding: spacing.sm,
     borderRadius: radii.lg,
     backgroundColor: colors.surface,

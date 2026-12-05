@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "A conta {{email}}, o jogo salvo na nuvem dela e todas as pontuações dela no ranking serão excluídos. Isso não pode ser desfeito. O progresso neste celular continua.",
   "deleteForever": "Excluir para sempre",
   "deleting": "Excluindo…",
-  "deleteKeep": "Manter conta"
+  "deleteKeep": "Manter conta",
+  "sectionPurchases": "Compras",
+  "adPrivacy": "Opções de privacidade de anúncios",
+  "adPrivacyFailed": "Não foi possível abrir as opções de privacidade de anúncios."
 }

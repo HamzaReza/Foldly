@@ -1,15 +1,17 @@
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { resolveLanguage } from '@/i18n';
+import { ensureAdsStarted, showAdPrivacyOptions, useAdPrivacyRequired } from '@/services/ads';
+import { manageSubscriptionsUrl, restorePurchases, useIapStatus } from '@/services/iap';
 import { useAccountStore } from '@/state/accountStore';
 import { useGameStore } from '@/state/gameStore';
-import { useProgressStore } from '@/state/progressStore';
+import { selectLevel, useProgressStore } from '@/state/progressStore';
 import type { QualitySetting, ReducedMotionSetting } from '@/state/settingsModel';
 import {
   selectAutoQualityDowngraded,
@@ -29,6 +31,7 @@ import { LanguageDialog } from '@/ui/settings/LanguageDialog';
 import { nativeLanguageName } from '@/ui/settings/languages';
 import { SETTINGS_LINKS, supportMailto } from '@/ui/settings/links';
 import { ResetProgressDialog } from '@/ui/settings/ResetProgressDialog';
+import { restoreMessageKey } from '@/ui/shop/shopModel';
 import { ScreenHeader } from '@/ui/settings/ScreenHeader';
 import { InfoRow, NavRow, SettingsNote, SettingsSection } from '@/ui/settings/SettingsSection';
 import { useEffectiveReducedMotion } from '@/ui/settings/useEffectiveReducedMotion';
@@ -45,8 +48,9 @@ const APP_BUILD = Application.nativeBuildVersion ?? '';
 
 /**
  * Settings (spec §12.8): sound, vibration, language, colour-blind aids, reduced motion,
- * performance, account (Google sign-in/out, delete account and data), legal links, support,
- * reset progress and the version. Purchases, notifications and ad privacy arrive with their phases.
+ * performance, account (Google sign-in/out, delete account and data), purchases (Restore,
+ * Manage subscription, Ad privacy options when consent requires them), legal links, support,
+ * reset progress and the version. Notifications arrive with their phase.
  */
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -63,6 +67,15 @@ export default function SettingsScreen() {
   const settings = useSettingsStore.getState();
   const today = useToday();
   const accountEmail = useAccountStore((s) => s.user?.email ?? null);
+  const iapStatus = useIapStatus();
+  const adPrivacyRequired = useAdPrivacyRequired();
+  const [restoring, setRestoring] = useState(false);
+  const level = useProgressStore(selectLevel);
+  // Consent runs once ads can start (level 5); only then does UMP say whether the Ad privacy
+  // options row is required.
+  useEffect(() => {
+    ensureAdsStarted(level);
+  }, [level]);
 
   const [dialog, setDialog] = useState<SettingsDialog>('none');
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
@@ -117,6 +130,24 @@ export default function SettingsScreen() {
     useGameStore.getState().clearSnapshot();
     setDialog('none');
     showToast(t('settings.resetDone'));
+  }, [showToast, t]);
+
+  const restore = useCallback(async () => {
+    if (restoring) return;
+    setRestoring(true);
+    try {
+      const result = await restorePurchases();
+      showToast(t(restoreMessageKey(result)));
+    } finally {
+      setRestoring(false);
+    }
+  }, [restoring, showToast, t]);
+
+  const openAdPrivacy = useCallback(() => {
+    showAdPrivacyOptions().catch((error: unknown) => {
+      logger.warn('Ad privacy options failed', error);
+      showToast(t('settings.adPrivacyFailed'));
+    });
   }, [showToast, t]);
 
   const supportEmail = SETTINGS_LINKS.supportEmail;
@@ -188,6 +219,29 @@ export default function SettingsScreen() {
           signingOut={account.signingOut}
           today={today}
         />
+
+        <SettingsSection title={t('settings.sectionPurchases')}>
+          <NavRow
+            label={restoring ? t('shop.restoring') : t('shop.restore')}
+            onPress={() => void restore()}
+            disabled={restoring || iapStatus === 'disabled'}
+            testID="settings-restore"
+          />
+          <SettingsNote>{t('shop.restoreNote')}</SettingsNote>
+          <NavRow
+            label={t('shop.manage')}
+            external
+            onPress={() => open(manageSubscriptionsUrl())}
+            testID="settings-manage-subscription"
+          />
+          {adPrivacyRequired ? (
+            <NavRow
+              label={t('settings.adPrivacy')}
+              onPress={openAdPrivacy}
+              testID="settings-ad-privacy"
+            />
+          ) : null}
+        </SettingsSection>
 
         <SettingsSection title={t('settings.sectionAbout')}>
           <NavRow

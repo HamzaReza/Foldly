@@ -31,5 +31,12 @@
   "settings": "Einstellungen",
   "logoLabel": "Foldly-Logo, ein Blatt Papier, das sich faltet und entfaltet",
   "dailyInProgress": "Heutiges Tagesrätsel läuft",
-  "resumeDailyLabel": "Heutiges Tagesrätsel fortsetzen"
+  "resumeDailyLabel": "Heutiges Tagesrätsel fortsetzen",
+  "shop": "Shop",
+  "starterBannerTitle": "Starterpaket",
+  "starterBannerBody": "Begrenztes Angebot · endet in {{time}}",
+  "starterBannerA11y": "Starterpaket-Angebot, endet in {{time}}. Öffnet den Shop.",
+  "vipBadge": "VIP",
+  "vipBadgeA11y": "VIP-Mitglied",
+  "vipDaily": "VIP-Tagesbonus: {{reward}}"
 }

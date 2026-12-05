@@ -27,5 +27,12 @@
   "settings": "설정",
   "logoLabel": "Foldly 로고, 종이가 접혔다 펼쳐지는 모습",
   "dailyInProgress": "오늘의 일일 퍼즐 진행 중",
-  "resumeDailyLabel": "오늘의 일일 퍼즐 이어하기"
+  "resumeDailyLabel": "오늘의 일일 퍼즐 이어하기",
+  "shop": "상점",
+  "starterBannerTitle": "스타터 팩",
+  "starterBannerBody": "기간 한정 · {{time}} 남음",
+  "starterBannerA11y": "스타터 팩 제안, {{time}} 남음. 상점을 열어요.",
+  "vipBadge": "VIP",
+  "vipBadgeA11y": "VIP 회원",
+  "vipDaily": "VIP 일일 보너스: {{reward}}"
 }

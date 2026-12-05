@@ -27,5 +27,12 @@
   "settings": "設定",
   "logoLabel": "Foldly のロゴ。紙が折りたたまれてはひらく",
   "dailyInProgress": "今日のデイリーパズルをプレイ中",
-  "resumeDailyLabel": "今日のデイリーパズルを続ける"
+  "resumeDailyLabel": "今日のデイリーパズルを続ける",
+  "shop": "ショップ",
+  "starterBannerTitle": "スターターパック",
+  "starterBannerBody": "期間限定 · 残り {{time}}",
+  "starterBannerA11y": "スターターパックのオファー、残り {{time}}。ショップを開きます。",
+  "vipBadge": "VIP",
+  "vipBadgeA11y": "VIP 会員",
+  "vipDaily": "VIP デイリーボーナス：{{reward}}"
 }

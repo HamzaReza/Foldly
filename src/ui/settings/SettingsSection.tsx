@@ -30,6 +30,8 @@ interface NavRowProps {
   /** External links get an "open" icon instead of a chevron. */
   external?: boolean;
   danger?: boolean;
+  /** Greyed out and ignores taps (e.g. while a restore runs). */
+  disabled?: boolean;
   accessibilityHint?: string;
   testID?: string;
 }
@@ -40,6 +42,7 @@ function NavRowComponent({
   value,
   external = false,
   danger = false,
+  disabled = false,
   accessibilityHint,
   testID,
 }: NavRowProps) {
@@ -49,9 +52,11 @@ function NavRowComponent({
       accessibilityRole={external ? 'link' : 'button'}
       accessibilityLabel={value !== undefined ? `${label}, ${value}` : label}
       accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.disabled]}
     >
       <Text style={[styles.rowLabel, danger && styles.danger]}>{label}</Text>
       {value !== undefined ? (
@@ -111,6 +116,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   pressed: { opacity: 0.6 },
+  disabled: { opacity: 0.45 },
   rowLabel: { flex: 1, fontSize: fontSizes.body, fontWeight: '600', color: colors.ink },
   danger: { color: colors.danger },
   value: { flexShrink: 1, fontSize: fontSizes.body, color: colors.inkMuted },

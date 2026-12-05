@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "{{email}} hesabı, buluttaki kaydı ve sıralamadaki tüm skorları silinecek. Bu geri alınamaz. Bu telefondaki ilerleme kalır.",
   "deleteForever": "Kalıcı olarak sil",
   "deleting": "Siliniyor…",
-  "deleteKeep": "Hesabı koru"
+  "deleteKeep": "Hesabı koru",
+  "sectionPurchases": "Satın almalar",
+  "adPrivacy": "Reklam gizlilik seçenekleri",
+  "adPrivacyFailed": "Reklam gizlilik seçenekleri açılamadı."
 }

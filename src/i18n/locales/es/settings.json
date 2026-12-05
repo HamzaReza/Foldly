@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "Se eliminarán la cuenta {{email}}, su partida en la nube y todas sus puntuaciones de la clasificación. No se puede deshacer. El progreso de este teléfono se queda.",
   "deleteForever": "Eliminar para siempre",
   "deleting": "Eliminando…",
-  "deleteKeep": "Conservar cuenta"
+  "deleteKeep": "Conservar cuenta",
+  "sectionPurchases": "Compras",
+  "adPrivacy": "Opciones de privacidad de anuncios",
+  "adPrivacyFailed": "No se pudieron abrir las opciones de privacidad de anuncios."
 }

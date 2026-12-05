@@ -4,11 +4,23 @@
  * and refuses any key defined twice.
  */
 import account from './account.json';
+import ads from './ads.json';
 import album from './album.json';
 import daily from './daily.json';
 import home from './home.json';
 import levels from './levels.json';
 import settings from './settings.json';
+import shop from './shop.json';
 import themes from './themes.json';
 
-export const RU_FEATURES = { account, album, daily, home, levels, settings, themes } as const;
+export const RU_FEATURES = {
+  account,
+  ads,
+  album,
+  daily,
+  home,
+  levels,
+  settings,
+  shop,
+  themes,
+} as const;

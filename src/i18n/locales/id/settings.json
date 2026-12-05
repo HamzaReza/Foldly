@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "Akun {{email}}, simpanan cloud-nya, dan semua skornya di papan peringkat akan dihapus. Ini tidak bisa dibatalkan. Progres di ponsel ini tetap ada.",
   "deleteForever": "Hapus selamanya",
   "deleting": "Menghapus…",
-  "deleteKeep": "Simpan akun"
+  "deleteKeep": "Simpan akun",
+  "sectionPurchases": "Pembelian",
+  "adPrivacy": "Opsi privasi iklan",
+  "adPrivacyFailed": "Opsi privasi iklan tidak dapat dibuka."
 }

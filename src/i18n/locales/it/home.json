@@ -35,5 +35,12 @@
   "settings": "Impostazioni",
   "logoLabel": "Logo di Foldly, un foglio di carta che si piega e si riapre",
   "dailyInProgress": "Puzzle del giorno in corso",
-  "resumeDailyLabel": "Riprendi il puzzle del giorno"
+  "resumeDailyLabel": "Riprendi il puzzle del giorno",
+  "shop": "Negozio",
+  "starterBannerTitle": "Pacchetto iniziale",
+  "starterBannerBody": "Offerta limitata · termina tra {{time}}",
+  "starterBannerA11y": "Offerta Pacchetto iniziale, termina tra {{time}}. Apre il Negozio.",
+  "vipBadge": "VIP",
+  "vipBadgeA11y": "Membro VIP",
+  "vipDaily": "Bonus giornaliero VIP: {{reward}}"
 }

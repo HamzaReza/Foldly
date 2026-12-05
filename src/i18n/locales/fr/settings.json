@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "Le compte {{email}}, sa sauvegarde dans le cloud et tous ses scores du classement seront supprimés. C’est irréversible. La progression sur ce téléphone reste.",
   "deleteForever": "Supprimer définitivement",
   "deleting": "Suppression…",
-  "deleteKeep": "Garder le compte"
+  "deleteKeep": "Garder le compte",
+  "sectionPurchases": "Achats",
+  "adPrivacy": "Options de confidentialité des pubs",
+  "adPrivacyFailed": "Impossible d’ouvrir les options de confidentialité des pubs."
 }

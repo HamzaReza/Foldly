@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "アカウント {{email}}、そのクラウドのセーブデータ、ランキングのすべてのスコアが削除されます。元に戻せません。このスマホの進行状況は残ります。",
   "deleteForever": "完全に削除する",
   "deleting": "削除中…",
-  "deleteKeep": "アカウントを残す"
+  "deleteKeep": "アカウントを残す",
+  "sectionPurchases": "購入",
+  "adPrivacy": "広告のプライバシー設定",
+  "adPrivacyFailed": "広告のプライバシー設定を開けませんでした。"
 }

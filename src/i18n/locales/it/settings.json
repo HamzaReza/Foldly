@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "L’account {{email}}, il suo salvataggio nel cloud e tutti i suoi punteggi in classifica verranno eliminati. Non si può annullare. I progressi su questo telefono restano.",
   "deleteForever": "Elimina per sempre",
   "deleting": "Eliminazione…",
-  "deleteKeep": "Tieni l’account"
+  "deleteKeep": "Tieni l’account",
+  "sectionPurchases": "Acquisti",
+  "adPrivacy": "Opzioni privacy degli annunci",
+  "adPrivacyFailed": "Impossibile aprire le opzioni privacy degli annunci."
 }

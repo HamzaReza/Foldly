@@ -57,5 +57,8 @@
   "deleteConfirmBodyEmail": "{{email}} 계정, 그 클라우드 저장 데이터, 순위표의 모든 점수가 삭제돼요. 되돌릴 수 없어요. 이 휴대폰의 진행 상황은 남아요.",
   "deleteForever": "영구 삭제",
   "deleting": "삭제 중…",
-  "deleteKeep": "계정 유지"
+  "deleteKeep": "계정 유지",
+  "sectionPurchases": "구매",
+  "adPrivacy": "광고 개인정보 옵션",
+  "adPrivacyFailed": "광고 개인정보 옵션을 열 수 없어요."
 }

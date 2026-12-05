@@ -9,12 +9,16 @@ import { dailyStatus } from '@/game/dailySeed';
 import { useBoardTheme } from '@/render/useBoardTheme';
 import { useAccountStore } from '@/state/accountStore';
 import { selectDailySnapshotFor, selectResumeTargetFor, useGameStore } from '@/state/gameStore';
+import { starterPackExpiresAt, starterPackOfferVisible } from '@/state/progressModel';
 import {
   selectCoins,
   selectDailyHistory,
   selectGiftClaimableFor,
   selectGiftDayIndex,
+  selectIsVip,
   selectLevel,
+  selectStarterPackOffer,
+  selectStarterPackPurchased,
   selectStreakFor,
   selectTutorialDone,
   useProgressStore,
@@ -28,11 +32,14 @@ import { FoldingLogo } from '@/ui/home/FoldingLogo';
 import { GiftButton } from '@/ui/home/GiftButton';
 import { GiftDialog } from '@/ui/home/GiftDialog';
 import { HomeMenu } from '@/ui/home/HomeMenu';
-import { homePlayState, inProgressLevel } from '@/ui/home/homeModel';
+import { homePlayState, inProgressLevel, rewardLines } from '@/ui/home/homeModel';
 import { launchedIntoRoute } from '@/ui/home/launch';
 import { ResumeBanner } from '@/ui/home/ResumeBanner';
 import { SignInCard } from '@/ui/home/SignInCard';
+import { StarterPackBanner } from '@/ui/home/StarterPackBanner';
+import { VipBadge } from '@/ui/home/VipBadge';
 import { useEffectiveReducedMotion } from '@/ui/settings/useEffectiveReducedMotion';
+import { useNow } from '@/ui/shop/useNow';
 import { revealApp } from '@/ui/splash';
 import { Toast } from '@/ui/Toast';
 import { colors, fontSizes, spacing } from '@/ui/tokens';
@@ -61,6 +68,9 @@ export default function Home() {
   const history = useProgressStore(selectDailyHistory);
   const giftClaimable = useProgressStore(selectGiftClaimableFor(today));
   const giftDayIndex = useProgressStore(selectGiftDayIndex);
+  const vip = useProgressStore(selectIsVip);
+  const starterPackOffer = useProgressStore(selectStarterPackOffer);
+  const starterPackPurchased = useProgressStore(selectStarterPackPurchased);
   const snapshot = useGameStore((s) => s.snapshot);
   const resumeTarget = useGameStore(selectResumeTargetFor(today));
   const dailySnapshot = useGameStore(selectDailySnapshotFor(today));
@@ -101,6 +111,30 @@ export default function Home() {
     [],
   );
   const account = useAccountActions(showToast);
+
+  // VIP daily coins and hints, once per local date, when Home is shown (on focus, a new day or
+  // a new subscription); the store refuses a second claim.
+  useFocusEffect(
+    useCallback(() => {
+      if (!vip || !contentShown) return;
+      const reward = useProgressStore.getState().claimVipDaily(today);
+      if (reward === null) return;
+      const lines = rewardLines(reward).map(({ key, count }) => t(key, { count }));
+      showToast(t('home.vipDaily', { reward: lines.join(', ') }));
+    }, [contentShown, showToast, t, today, vip]),
+  );
+
+  // Whether the Starter Pack offer runs, re-checked each minute while one can (the banner ticks
+  // its own seconds and hides itself at the end).
+  const now = useNow(60_000, starterPackOffer.startedAt !== null && !starterPackPurchased);
+  const offerState = useMemo(
+    () => ({ level, starterPackOffer, starterPackPurchased }),
+    [level, starterPackOffer, starterPackPurchased],
+  );
+  const offerEndsAt = starterPackOfferVisible(offerState, now)
+    ? starterPackExpiresAt(offerState)
+    : null;
+
   const signInCard = useMemo(
     () => showSignInCard({ status: accountStatus, level, dismissed: signInCardDismissed }),
     [accountStatus, level, signInCardDismissed],
@@ -134,12 +168,18 @@ export default function Home() {
               reducedMotion={reducedMotion}
               onPress={() => setGiftOpen(true)}
             />
-            <CoinBadge coins={coins} />
+            <View style={styles.badges}>
+              {vip ? <VipBadge /> : null}
+              <CoinBadge coins={coins} />
+            </View>
           </View>
           <View style={styles.center}>
             <FoldingLogo skin={skin} reducedMotion={reducedMotion} />
           </View>
           <View style={styles.actions}>
+            {offerEndsAt !== null ? (
+              <StarterPackBanner endsAt={offerEndsAt} onPress={() => router.push('/shop')} />
+            ) : null}
             {dailyInProgress ? (
               <ResumeBanner
                 text={t('home.dailyInProgress')}
@@ -178,6 +218,7 @@ export default function Home() {
               onLevels={() => router.push('/levels')}
               onAlbum={() => router.push('/album')}
               onThemes={() => router.push('/themes')}
+              onShop={() => router.push('/shop')}
               onSettings={() => router.push('/settings')}
             />
           </View>
@@ -208,6 +249,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, paddingHorizontal: spacing.xl, gap: spacing.lg },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  badges: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   center: { flex: 1, minHeight: 170, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: spacing.md },
   level: { textAlign: 'center', fontSize: fontSizes.title, fontWeight: '700', color: colors.ink },
