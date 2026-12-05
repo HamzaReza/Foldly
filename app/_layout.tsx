@@ -12,6 +12,7 @@ import { syncLayoutDirection } from '@/i18n/layoutDirection';
 import { track } from '@/services/analytics';
 import { initAudio, setSoundEnabled, shutdownAudio } from '@/services/audio';
 import { initFirebase } from '@/services/cloud';
+import { seedDemoProgressAtStartup } from '@/services/demoProgress';
 import { initIap } from '@/services/iap';
 import { initNotifications } from '@/services/notifications';
 import { flushSnapshotOnBackground } from '@/state/gameStore';
@@ -34,6 +35,8 @@ async function bootstrap(): Promise<boolean> {
   await waitForStoresHydrated();
   // Synchronous and offline: sign-in state and sync arrive later, never blocking the first screen.
   initFirebase();
+  // Screenshot builds only (`screenshots` EAS profile); dead code everywhere else.
+  if (process.env.EXPO_PUBLIC_DEMO_PROGRESS === '1') await seedDemoProgressAtStartup();
   const lng = await initI18n(useSettingsStore.getState().language);
   if (await syncLayoutDirection(lng)) return false;
   useProgressStore.getState().touchOpen(Date.now());

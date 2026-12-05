@@ -18,6 +18,15 @@
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a,arm64-v8a"
       }
     },
+    "screenshots": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_ADMOB_ANDROID_APP_ID": "ca-app-pub-3940256099942544~3347511713",
+        "EXPO_PUBLIC_ADS_USE_TEST_IDS": "true",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a,arm64-v8a",
+        "EXPO_PUBLIC_DEMO_PROGRESS": "1"
+      }
+    },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
