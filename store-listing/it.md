@@ -1,6 +1,6 @@
-> **MACHINE-DRAFTED DRAFT: needs native review.** Italian translation of `en.md`, written
-> before the app exists. Have a native speaker check phrasing and search terms, and re-check every
-> claim against the finished build, before publishing.
+> **MACHINE-DRAFTED DRAFT: needs native review.** Italian translation of `en.md` (2026-12-05
+> version, checked against the Phase 5 build). Have a native speaker check phrasing and search terms
+> before publishing.
 
 # Foldly: Google Play store listing, Italian (it-IT)
 
@@ -10,51 +10,56 @@ Character counts are Unicode code points (what the Play Console counts).
 
 Foldly: Puzzle Piega la Carta
 
-## Short description (73/80 characters)
+## Short description (79/80 characters)
 
-Piega la carta, fai i buchi, apri il disegno. Oltre 300 puzzle di logica.
+Piega la carta, fai i fori, apri lo schema. 300 livelli e un puzzle del giorno.
 
-## Full description (2331/4000 characters)
+## Full description (3077/4000 characters)
 
-Foldly è un rilassante puzzle di logica sulla carta piegata. Piega un foglio lungo le pieghe, foralo attraverso tutti gli strati in un colpo solo e poi aprilo per scoprire il disegno dei buchi. Ricrea il disegno obiettivo con i fori consentiti dal livello.
+Foldly è un puzzle di logica in cui pieghi la carta. Piega un foglio lungo le sue pieghe, fora tutti gli strati in un colpo solo e poi aprilo per scoprire lo schema dei buchi. Ricrea lo schema obiettivo con i fori che il livello ti concede.
 
-Un solo foro in un foglio piegato fa tanti buchi. Piega con astuzia, fora di meno.
+Un solo foro in una pila piegata fa tanti buchi. Piega con astuzia, fora di meno.
 
 COME SI GIOCA
-• Modalità piega: tocca una piega, poi una freccia per ripiegare quel lato.
-• Modalità foro: tocca un punto per forare tutti gli strati sottostanti.
-• La minimappa mostra il disegno obiettivo accanto al tuo foglio.
-• Fai corrispondere esattamente i buchi all'obiettivo per superare il livello.
-• Bloccato? Annulla, usa un suggerimento o ricomincia subito.
+• Piega: tocca una piega, poi una freccia per ripiegare quel lato.
+• Fora: tocca un punto per bucare tutti gli strati sottostanti.
+• La minimappa mostra lo schema obiettivo accanto al tuo foglio attuale.
+• Fai coincidere esattamente i buchi con l’obiettivo per risolvere il livello.
+• Annulla una mossa, ricomincia all’istante, usa un indizio o aggiungi un Foro extra quando li finisci.
+• I primi livelli ti guidano passo dopo passo.
 
-OLTRE 300 LIVELLI
-• Più di 300 livelli, tutti verificati per avere sempre una soluzione, e poi nuovi livelli senza fine.
-• Griglie da 3×3 a 8×8, con rettangoli e più pieghe man mano che avanzi.
-• 10 capitoli, ognuno con la sua carta.
-• Un livello difficile con la corona ogni 10 livelli, con monete doppie.
-• Fino a 3 stelle se risolvi con poche azioni.
+300 LIVELLI IN 10 CAPITOLI
+• 10 capitoli da 30 livelli, ognuno con la sua carta. Dopo il livello 300 arrivano sempre nuovi livelli.
+• Ogni livello è verificato da un risolutore, quindi si può sempre risolvere entro il suo limite di fori.
+• Le griglie crescono da 3×3 a 8×8, con sempre più pieghe.
+• Ogni 10 livelli c’è un livello difficile che dà il doppio delle monete.
+• Risolvi con poche azioni per ottenere fino a 3 stelle.
 
 PUZZLE DEL GIORNO
 • Un nuovo puzzle ogni giorno, uguale per tutti.
-• Mantieni la serie e apri lo scrigno del 7° giorno.
-• Accedi per entrare nella classifica del giorno: ogni punteggio è verificato e vince chi usa meno azioni.
-• Condividi il risultato senza svelare la soluzione.
+• Mantieni la serie: ogni 7 giorni di fila si apre un forziere con monete, indizi e un Foro extra.
+• Accedi per entrare nella classifica del giorno. Ogni punteggio viene verificato sul server e vince chi usa meno azioni.
+• Condividi il tuo risultato senza svelare la soluzione.
 
 COLLEZIONA E PERSONALIZZA
-• Ogni livello risolto aggiunge una carta al tuo album dei disegni.
-• Sblocca carte come Kraft, Washi e Blueprint, e forme di foro come stelle e cuori.
-• Ritira un regalo ogni giorno.
+• Ogni livello risolto aggiunge una figurina al tuo Album. Completa l’album di un capitolo per ottenere monete e una nuova carta.
+• Carte come Kraft, Washi, Cianografia e Tramonto, e forme dei buchi come stelle, cuori e fiori.
+• Riscuoti un regalo del giorno ogni giorno.
 
-PER TUTTI
-• Nessuna parola sul tabellone: si gioca allo stesso modo in ogni lingua.
-• Calmo e tattile: suoni morbidi di carta, nessun limite di tempo.
-• Forme oltre ai colori, modalità ad alto contrasto, movimento ridotto e lettore di schermo.
-• Gioca offline, quando vuoi.
-• Accesso con Google facoltativo per salvare i progressi e continuare su un altro dispositivo.
+UNO STILE ORIGAMI COLORATO
+• Fogli nitidi, pulsanti grandi, stelle e coriandoli quando vinci.
 
-Foldly è gratis. Contiene pubblicità, inclusi video con premio facoltativi per ottenere monete. Sono disponibili acquisti in-app: pacchetti di monete, Rimuovi pubblicità (rimuove gli annunci tra i livelli), un Pacchetto iniziale unico e un abbonamento VIP facoltativo (settimanale o mensile, si rinnova automaticamente finché non lo annulli su Google Play).
+GIOCA COME VUOI
+• Nessun account obbligatorio: gioca come ospite. Accedi con Google solo se vuoi il salvataggio nel cloud e la classifica.
+• Promemoria facoltativi per il puzzle del giorno, la tua serie e il regalo: al massimo uno al giorno, mai di notte, e puoi disattivarli nelle Impostazioni.
+• Gioca offline. Classifica, salvataggio nel cloud e acquisti richiedono una connessione.
+• Nessun limite di tempo. Suoni delicati di carta e vibrazione.
+• Aiuti per daltonici sempre attivi, più contrasto elevato, movimento ridotto ed etichette per lo screen reader.
+• Disponibile in 13 lingue.
 
-Piega, fora, apri. Quanti fori ti servono?
+Foldly è gratuito e contiene annunci: video con premio facoltativi (monete bonus, regalo del giorno raddoppiato o salto di un livello) e annunci occasionali tra i livelli dal livello 6 in poi. Sono disponibili acquisti in-app: pacchetti di monete, Rimuovi annunci (rimuove gli annunci tra i livelli; i video con premio restano facoltativi), un Pacchetto iniziale unico e un abbonamento VIP facoltativo, settimanale o mensile, che si rinnova automaticamente finché non lo annulli in Google Play.
+
+Piega, fora, apri. Di quanti fori hai bisogno?
 
 ## Keyword suggestions (14)
 

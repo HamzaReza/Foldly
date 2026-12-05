@@ -11,7 +11,7 @@
   "skipMessage": "Tonton iklan singkat untuk lanjut ke level {{next}}. Level ini tidak memberi bintang, koin, atau kartu album.",
   "skipConfirm": "Tonton iklan ▶",
   "skipConfirmA11y": "Tonton iklan dan lewati level ini",
-  "skipCancel": "Coba lagi",
+  "skipCancel": "Terus mencoba",
   "notReady": "Belum ada iklan yang siap. Coba lagi sebentar lagi.",
   "mockTitle": "TEST AD (mock)",
   "mockRewarded": "Iklan berhadiah",

@@ -28,7 +28,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}foote
 <header class="site"><a class="brand" href="/">Foldly</a><nav><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete account</a></nav></header>
 <main>
 <h1>Foldly: Privacy Policy</h1>
-<p class="meta"><strong>Effective date:</strong> 4 December 2026</p>
+<p class="meta"><strong>Effective date:</strong> 5 December 2026</p>
 <p>This policy explains what information the Android game <strong>Foldly: Paper Fold Puzzle</strong> ("Foldly",
 "the app", package <code>com.foldly.paper.app</code>) collects, why, who receives it and the choices you have.</p>
 <p><strong>Developer and data controller:</strong> Infratek Systems<br>
@@ -45,19 +45,23 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}foote
 <li><strong>Ads</strong> are served by <strong>Google AdMob</strong>, which uses your device's advertising ID. In the EEA, the
   UK and Switzerland we ask for your consent first.</li>
 <li>Reminders are <strong>local notifications</strong> scheduled on your device. We do not collect push tokens.</li>
-<li>Foldly has <strong>no analytics service and no crash-reporting service</strong>.</li>
+<li>Foldly has <strong>no analytics service and no crash-reporting service</strong>: release builds send no
+  usage events anywhere.</li>
+<li>The app may show <strong>Google Play's rating dialog</strong> now and then; we never see your rating or
+  review.</li>
 <li>You can <strong>delete your account and its cloud data</strong> in the app or on our website at any time.</li>
 </ul>
 <h2>2. Information we collect and how we use it</h2>
 <h3>2.1 Guest play (no account)</h3>
 <p>Your progress (levels reached, stars, the pattern album, coins, hints, extra punches, daily puzzle
 results and streaks, daily gift progress, unlocked paper skins and hole shapes, the Starter Pack
-offer timer, and a list of purchase transaction ids already delivered) is saved in the app's private
+offer timer, whether the tutorial is done, and a list of purchase transaction ids already delivered) is saved in the app's private
 storage on your device. It is <strong>not sent to our servers</strong>. Uninstalling the app or clearing its
 storage removes it.</p>
 <p>The app also stores, on the device only: your settings (sound, vibration, high contrast, reduced
-motion, performance mode, language), notification preferences, ad pacing timestamps and
-review-prompt history.</p>
+motion, performance mode, language), your reminder setting and whether you answered the reminder
+prompt, the times of the reminders it has scheduled, ad pacing timestamps, rating-prompt history
+(when it last asked and how many times) and the saved level in progress.</p>
 <h3>2.2 Optional Google sign-in (Firebase Authentication)</h3>
 <p>If you choose <strong>Sign in with Google</strong>, the app uses Google Sign-In and <strong>Firebase Authentication</strong>
 (a Google service) to create your Foldly account. We receive and store:</p>
@@ -73,14 +77,16 @@ marketing email.</p>
 <h3>2.3 Cloud save (Cloud Firestore)</h3>
 <p>While you are signed in, a copy of your game progress is stored in <strong>Cloud Firestore</strong> under your
 user id, so it can be restored on another device. It contains the same game data as in 2.1 (levels,
-stars, album, balances, streaks and daily history, gift progress, owned and active skins and hole
-shapes, delivered transaction ids, Starter Pack status), a schema version and the time of the last
+stars, album and album rewards, balances, streaks and daily history, gift progress, owned and
+active skins and hole shapes, install date, tutorial status, delivered transaction ids), a schema
+version and the time of the last
 save, plus your account's <strong>email address</strong> so the record can be identified. It never contains your
-advertising data, notification settings or review history. Security rules allow only you (your
+advertising data, the Starter Pack offer timer, your settings, notification settings or rating-prompt
+history. Security rules allow only you (your
 signed-in account) to read or write it.</p>
 <h3>2.4 Daily puzzle leaderboard</h3>
 <p>When you are signed in and finish the Daily puzzle, the app sends the list of moves you made (folds,
-punches and undos) to our server (a Google Cloud Function), which replays them to verify the score.
+punches, undos and hints used) to our server (a Google Cloud Function), which replays them to verify the score.
 If the score is valid, the server publishes a leaderboard entry for that day containing:</p>
 <ul>
 <li>your <strong>first name and last initial</strong> (from your Google account),</li>
@@ -131,13 +137,24 @@ measurement, fraud prevention and, where you allow it, personalised ads. See
 </ul>
 <h3>2.7 Notifications</h3>
 <p>Reminders (daily puzzle, streak, daily gift and "come back" reminders) are <strong>local notifications</strong>
-scheduled by the app on your device. No push service is used and we collect <strong>no push tokens</strong>. We
-ask for permission only after you have won a few levels, at most one reminder is sent per day, none
-between 22:00 and 08:00, and you can turn them off in Settings or in Android settings.</p>
-<h3>2.8 What we do not collect</h3>
+scheduled by the app on your device with Android's notification system. Their text is written on
+the device; no push service is used, nothing is sent to a server to schedule them and we collect
+<strong>no push tokens</strong>. The app first shows its own prompt after your first win from level 3 on (and
+once more after a win from level 15 on if you chose "Not now") and asks Android for permission only if you tap
+<strong>Allow</strong>. At most one reminder is sent per day, none between 22:00 and 08:00, and you can turn
+them off in <strong>Settings → Notifications</strong> or in Android settings.</p>
+<h3>2.8 Rating prompt (Google Play In-App Review)</h3>
+<p>After you earn 3 stars on three levels in a row (from level 10), the app may ask Google Play to
+show its rating dialog, at most once every 60 days and three times in total, and never within two
+minutes of an ad. The dialog is shown and handled by Google Play under Google's terms; the app is
+not told whether you rated it or what you wrote, and it sends no data of its own.</p>
+<h3>2.9 What we do not collect</h3>
 <p>No analytics service, no crash-reporting service, no precise location, no contacts, photos,
-microphone or camera access, no in-app chat and no user-to-user messaging. The app's internal event
-log runs only in development builds and is never sent anywhere.</p>
+microphone or camera access, no in-app chat and no user-to-user messaging. The app has an internal
+game-event log (for example "level started" or "hint used", with level numbers and counts but no
+personal data); it prints to the developer console in development builds only and does nothing in
+the released app. If we ever connect an analytics service to it, we will update this policy and the
+Play Data safety form first.</p>
 <h2>3. Legal bases (EEA, UK and Switzerland)</h2>
 <ul>
 <li><strong>Contract (providing the service you ask for):</strong> cloud save, account sign-in, the verified
@@ -173,8 +190,8 @@ of the app for us, and with Google as an advertising partner:</p>
 </tr>
 <tr>
 <td>Google Play</td>
-<td>Purchases (Google is the payment processor)</td>
-<td>Payments and subscriptions</td>
+<td>Purchases (Google is the payment processor); the rating dialog is shown by Google Play</td>
+<td>Payments and subscriptions; in-app ratings and reviews</td>
 </tr>
 <tr>
 <td>Google AdMob (and ad partners selected by Google, where you consent)</td>
@@ -215,8 +232,8 @@ to protect your information.</p>
 </ul>
 <h2>8. Deleting your data</h2>
 <ul>
-<li><strong>In the app:</strong> Settings → Account → <strong>Delete account and data</strong>. You may be asked to choose
-  your Google account again to confirm.</li>
+<li><strong>In the app:</strong> Settings → Account → <strong>Delete account and data</strong>, then confirm twice. If you
+  signed in a long time ago, the app asks you to sign out and sign in again first.</li>
 <li><strong>On the web:</strong> <a href="/delete-account">https://foldly-app.web.app/delete-account</a> explains how to request deletion without the app.</li>
 </ul>
 <p>Either way we delete your cloud save, your purchase grant records, your leaderboard entries and your Foldly

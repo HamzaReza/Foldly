@@ -33,7 +33,7 @@
   "lockedA11y_one": "kilitli, {{count}} jetona aç",
   "lockedA11y_other": "kilitli, {{count}} jetona aç",
   "starterPackA11y": "Başlangıç Paketi ile gelir",
-  "vipA11y": "VIP'e dahil",
+  "vipA11y": "VIP'ye dahil",
   "unlockTitle": "“{{name}}” açılsın mı?",
   "unlockBody_one": "Bunun fiyatı {{count, number}} jeton. Geriye {{left, number}} kalacak.",
   "unlockBody_other": "Bunun fiyatı {{count, number}} jeton. Geriye {{left, number}} kalacak.",
@@ -46,5 +46,5 @@
   "notEnoughBody_one": "“{{name}}” {{count, number}} jeton. Sende {{coins, number}} var.",
   "notEnoughBody_other": "“{{name}}” {{count, number}} jeton. Sende {{coins, number}} var.",
   "starterPackBody": "“{{name}}” kâğıdı Başlangıç Paketi ile gelir.",
-  "vipBody": "“{{name}}” kâğıdı VIP'e dahil."
+  "vipBody": "“{{name}}” kâğıdı VIP'ye dahil."
 }

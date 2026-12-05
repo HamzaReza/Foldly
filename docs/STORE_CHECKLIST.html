@@ -144,23 +144,23 @@ sensible default; confirm or change them. Prices are suggestions, not decisions.
 </tr>
 <tr>
 <td>Firebase project id</td>
-<td><code>&lt;project-id&gt;</code> <strong>[FILL IN]</strong> (for example <code>foldly-1a2b3</code>)</td>
+<td><code>foldly-app</code> (Blaze plan; rules, indexes and the three functions deployed 2026-12-04)</td>
 </tr>
 <tr>
 <td>Hosting origin (Website)</td>
-<td><code>https://&lt;project-id&gt;.web.app</code></td>
+<td><code>https://foldly-app.web.app</code></td>
 </tr>
 <tr>
 <td>Privacy policy URL</td>
-<td><code>https://&lt;project-id&gt;.web.app/privacy.html</code> (confirm the path once Hosting is built)</td>
+<td><code>https://foldly-app.web.app/privacy</code> (Hosting uses clean URLs; the app's Settings and Shop links open this address)</td>
 </tr>
 <tr>
 <td>Terms URL</td>
-<td><code>https://&lt;project-id&gt;.web.app/terms.html</code></td>
+<td><code>https://foldly-app.web.app/terms</code></td>
 </tr>
 <tr>
 <td>Account deletion URL</td>
-<td><code>https://&lt;project-id&gt;.web.app/delete-account.html</code></td>
+<td><code>https://foldly-app.web.app/delete-account</code></td>
 </tr>
 </tbody>
 </table>
@@ -172,7 +172,7 @@ URLs above load. The interactive walkthroughs are <code>docs/foldly-setup-guide.
 <li class="task"><input type="checkbox"><span>Play Console → <strong>Create app</strong>: name <code>Foldly: Paper Fold Puzzle</code>, default language English
       (United States), <strong>Game</strong>, <strong>Free</strong>, accept the declarations.</span></li>
 <li class="task"><input type="checkbox"><span>Store settings → App category: <strong>Game → Puzzle</strong>. Tags: Puzzle, Brain games, Casual, Offline,
-      Single player. Contact email (above); website <code>https://&lt;project-id&gt;.web.app</code> (must be the
+      Single player. Contact email (above); website <code>https://foldly-app.web.app</code> (must be the
       Hosting domain exactly, because <code>app-ads.txt</code> is read from its root).</span></li>
 <li class="task"><input type="checkbox"><span><strong>Payments profile</strong> (merchant account): already exists on the developer account from Pourly
       <strong>[FROM POURLY]</strong>; in-app products cannot be created without it.</span></li>
@@ -183,7 +183,7 @@ URLs above load. The interactive walkthroughs are <code>docs/foldly-setup-guide.
 <h2>2. App content (Policy → App content)</h2>
 <h3>Privacy policy</h3>
 <ul>
-<li class="task"><input type="checkbox"><span>URL: <code>https://&lt;project-id&gt;.web.app/privacy.html</code> (source: <code>docs/PRIVACY_POLICY.html</code>, page:
+<li class="task"><input type="checkbox"><span>URL: <code>https://foldly-app.web.app/privacy</code> (source: <code>docs/PRIVACY_POLICY.html</code>, page:
       <code>public/privacy.html</code>).</span></li>
 </ul>
 <h3>Ads</h3>
@@ -276,7 +276,7 @@ user interaction only adds a "Users Interact" notice; it doesn't change the age 
 <li class="task"><input type="checkbox"><span>Is all user data encrypted in transit? <strong>Yes</strong> (HTTPS/TLS to Firebase, RevenueCat and AdMob)</span></li>
 <li class="task"><input type="checkbox"><span>Do you provide a way for users to request that their data is deleted? <strong>Yes</strong>: in the app
       (Settings → Account → Delete account and data) and at
-      <code>https://&lt;project-id&gt;.web.app/delete-account.html</code>.</span></li>
+      <code>https://foldly-app.web.app/delete-account</code>.</span></li>
 <li class="task"><input type="checkbox"><span>Delete account URL (required because the app lets users create an account): the same URL.</span></li>
 </ul>
 <p>Data types. "Collected" = sent off the device. Service providers processing data on our behalf
@@ -382,8 +382,11 @@ third party, so it is not "shared" in Play's sense; the privacy policy says so p
 </table>
 <p><strong>"Is this data processed ephemerally?" → No for every row.</strong> "Ephemeral" means the data is only held in memory for the one request and then discarded. Nothing here works like that: the cloud save, scores, grants and account are stored in Firestore/Auth, RevenueCat keeps purchase history, and Google's AdMob disclosure says its data is not processed ephemerally. Answering Yes would understate the collection. Not collected: precise location, contacts, photos/videos, audio,
 files, calendar, messages, web history, health, installed apps, crash logs from our own code (no
-Crashlytics), analytics (the analytics adapter is vendor-less and sends nothing). Local
-notifications collect nothing (no push tokens). Sharing a daily result uses Android's share sheet
+Crashlytics), analytics (<code>src/services/analytics.ts</code> has no vendor: it logs only in development
+builds and does nothing in release; if a vendor is ever plugged in with <code>setAnalyticsAdapter</code>,
+add its rows here first). Reminders are local notifications scheduled and written on the phone
+(no push service, no push tokens). The rating prompt uses Google Play's In-App Review API
+(<code>expo-store-review</code>); Google shows the dialog and the app receives no rating or review data. Sharing a daily result uses Android's share sheet
 with a text the player sends themselves; the app sends nothing.</p>
 <ul>
 <li class="task"><input type="checkbox"><span>Re-check the AdMob rows against Google's current
@@ -573,9 +576,9 @@ characters.</p>
       packages by <strong>product id</strong>, not package id.</span></li>
 <li class="task"><input type="checkbox"><span><strong>Public SDK key</strong> (Google, <code>goog_…</code>) → <code>EXPO_PUBLIC_REVENUECAT_ANDROID_KEY</code>.</span></li>
 <li class="task"><input type="checkbox"><span><strong>Webhook</strong> (Integrations → Webhooks), needed while <code>USE_SERVER_FUNCTIONS</code> is <code>true</code>:<ul>
-<li>URL <code>https://us-central1-&lt;project-id&gt;.cloudfunctions.net/revenuecatWebhook</code></span></li>
+<li>URL <code>https://us-central1-foldly-app.cloudfunctions.net/revenuecatWebhook</code></span></li>
 <li><strong>Authorization header</strong> = exactly the value stored with
-<code>firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET</code> (for example <code>Bearer &lt;random&gt;</code>)</li>
+<code>firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH</code> (for example <code>Bearer &lt;random&gt;</code>)</li>
 <li>Environments: production and sandbox; events: all</li>
 <li>"Send test event" must answer <code>200</code> (a wrong header gets <code>401</code>).</li>
 </ul>
@@ -602,9 +605,9 @@ characters.</p>
       commonly used ad-partners list, the 13 app languages; <strong>publish</strong> it. Optionally also the
       <strong>US state regulations</strong> message.</span></li>
 <li class="task"><input type="checkbox"><span><strong>app-ads.txt</strong>: copy your line (<code>google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0</code>)
-      into <code>public/app-ads.txt</code> (it ships with a clearly marked publisher id to replace), deploy
-      Hosting, and check <code>https://&lt;project-id&gt;.web.app/app-ads.txt</code>. The Play listing's <strong>Website</strong>
-      must be exactly <code>https://&lt;project-id&gt;.web.app</code>. Your publisher id is the same one Pourly uses
+      into a new <code>public/app-ads.txt</code> (the file is not in the repository yet), deploy
+      Hosting, and check <code>https://foldly-app.web.app/app-ads.txt</code>. The Play listing's <strong>Website</strong>
+      must be exactly <code>https://foldly-app.web.app</code>. Your publisher id is the same one Pourly uses
       <strong>[FROM POURLY]</strong>.</span></li>
 <li class="task"><input type="checkbox"><span>Never click your own production ads; test with the <code>preview</code> build (Google test ids).</span></li>
 </ul>
@@ -661,8 +664,9 @@ yarn submit               # uploads dist/foldly.aab to the internal track
       <code>store-listing/README.md</code>). English: <code>store-listing/en.md</code>.</span></li>
 <li class="task"><input type="checkbox"><span><strong>Spanish</strong>: Play has no plain <code>es</code> listing. Add both <strong><code>es-419</code></strong> (<code>store-listing/es-419.md</code>)
       and <strong><code>es-ES</code></strong> (<code>store-listing/es-ES.md</code>); the app itself has one <code>es</code> locale.</span></li>
-<li class="task"><input type="checkbox"><span>App icon <strong>512 × 512</strong> PNG (32-bit, ≤ 1 MB): export from the app's generated <code>icon.png</code>
-      (<code>yarn gen:assets</code>) to <code>store-listing/assets/play-icon-512.png</code>.</span></li>
+<li class="task"><input type="checkbox"><span>App icon <strong>512 × 512</strong> PNG (32-bit, ≤ 1 MB): <code>store-listing/assets/play-icon-512.png</code>
+      (128 KB), drawn with the app icon by <code>yarn assets:generate</code>: an indigo-to-violet square
+      with a folded white sheet, a coral dog-ear and two mirrored punched stars.</span></li>
 <li class="task"><input type="checkbox"><span>Feature graphic <strong>1024 × 500</strong> JPG or <strong>24-bit PNG with no alpha</strong>: flatten with <code>sharp</code> on a
       solid background (<code>.flatten({ background })</code> then <code>.removeAlpha()</code>); Play rejects a PNG with
       an alpha channel even if it is fully opaque. Save as <code>store-listing/assets/feature-graphic.png</code>.</span></li>
@@ -682,7 +686,7 @@ yarn submit               # uploads dist/foldly.aab to the internal track
 <ul>
 <li class="task"><input type="checkbox"><span>Firebase on <strong>Blaze</strong>; rules, the leaderboard index, Functions (<code>revenuecatWebhook</code>,
       <code>submitDailyScore</code>, <code>deleteMyAccount</code>) and Hosting deployed in that order;
-      <code>REVENUECAT_WEBHOOK_SECRET</code> set; webhook test event returns 200; Artifact Registry cleanup
+      <code>REVENUECAT_WEBHOOK_AUTH</code> set; webhook test event returns 200; Artifact Registry cleanup
       policy set.</span></li>
 <li class="task"><input type="checkbox"><span><code>/privacy.html</code>, <code>/terms.html</code>, <code>/delete-account.html</code> and <code>/app-ads.txt</code> load on the Hosting
       domain; legal texts <strong>reviewed by a lawyer</strong>.</span></li>

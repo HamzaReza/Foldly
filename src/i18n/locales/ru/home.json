@@ -41,8 +41,6 @@
   "dailyInProgress": "Головоломка дня не завершена",
   "resumeDailyLabel": "Продолжить головоломку дня",
   "shop": "Магазин",
-  "starterBannerTitle": "Стартовый набор",
-  "starterBannerBody": "Ограниченное предложение · осталось {{time}}",
   "starterBannerA11y": "Предложение «Стартовый набор», осталось {{time}}. Открывает магазин.",
   "vipBadge": "VIP",
   "vipBadgeA11y": "Участник VIP",

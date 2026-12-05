@@ -112,9 +112,10 @@ without any of it: a build without the Firebase config runs in a clearly logged 
 <code>google-services.json</code></strong>: the web config goes into <code>.env</code> as <code>EXPO_PUBLIC_FIREBASE_*</code>. Firestore
 has no offline persistence on React Native; the persisted Zustand store is the offline cache.</p>
 <blockquote>
-<p><strong>Fill-ins.</strong> <code>&lt;project-id&gt;</code> below is your Firebase project id <strong>[FILL IN]</strong> (Firebase assigns
-something like <code>foldly-1a2b3</code> when you name the project "Foldly"). Write it down; it is also the
-Hosting domain (<code>&lt;project-id&gt;.web.app</code>).</p>
+<p><strong>Project.</strong> The Firebase project is <code>foldly-app</code> (Blaze plan). Its Firestore rules and
+indexes and the three functions (<code>submitDailyScore</code>, <code>deleteMyAccount</code>,
+<code>revenuecatWebhook</code>, us-central1, Node 22) were deployed on 2026-12-04. The project id is also
+the Hosting domain (<code>foldly-app.web.app</code>; Hosting serves clean URLs such as <code>/privacy</code>).</p>
 <p><strong>Billing: Cloud Functions require the Blaze (pay-as-you-go) plan.</strong> <code>revenuecatWebhook</code>,
 <code>submitDailyScore</code> and <code>deleteMyAccount</code> cannot be deployed on the free Spark plan. Blaze keeps
 the free-tier quotas, which a game of this size usually stays within, but a billing account is
@@ -160,9 +161,9 @@ minutes.</p>
    needed). Copy the <code>firebaseConfig</code> values into <code>.env</code>:</li>
 </ol>
 <p><code>EXPO_PUBLIC_FIREBASE_API_KEY=...
-   EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=&lt;project-id&gt;.firebaseapp.com
-   EXPO_PUBLIC_FIREBASE_PROJECT_ID=&lt;project-id&gt;
-   EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=&lt;project-id&gt;.firebasestorage.app
+   EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=foldly-app.firebaseapp.com
+   EXPO_PUBLIC_FIREBASE_PROJECT_ID=foldly-app
+   EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=foldly-app.firebasestorage.app
    EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
    EXPO_PUBLIC_FIREBASE_APP_ID=...</code></p>
 <ol start="2">
@@ -175,32 +176,32 @@ minutes.</p>
 <p>These values are public identifiers, not secrets; they are baked into the app at build time. Add
 them to <code>.env</code> and to the EAS environments (<code>docs/foldly-setup-guide.html</code> has an <code>.env</code> builder).</p>
 <h3>OAuth consent screen</h3>
-<p>Google Cloud console (project <code>&lt;project-id&gt;</code>) → <strong>Google Auth Platform</strong>:</p>
+<p>Google Cloud console (project <code>foldly-app</code>) → <strong>Google Auth Platform</strong>:</p>
 <ul>
 <li><strong>Branding</strong>: app name <code>Foldly</code>, user support email, no logo for now (a logo can trigger Google
   verification).</li>
-<li><strong>Authorized domains</strong>: <code>&lt;project-id&gt;.firebaseapp.com</code> and <code>&lt;project-id&gt;.web.app</code>; privacy policy
-  <code>https://&lt;project-id&gt;.web.app/privacy.html</code>, terms <code>https://&lt;project-id&gt;.web.app/terms.html</code>.</li>
+<li><strong>Authorized domains</strong>: <code>foldly-app.firebaseapp.com</code> and <code>foldly-app.web.app</code>; privacy policy
+  <code>https://foldly-app.web.app/privacy</code>, terms <code>https://foldly-app.web.app/terms</code>.</li>
 <li><strong>Audience</strong>: either <strong>Publish app</strong> ("In production"; only the basic <code>email</code>, <code>profile</code>,
   <code>openid</code> scopes are used, so no verification is needed) or keep "Testing" and add every tester as
   a test user. In "Testing", any account that isn't listed fails to sign in.</li>
 </ul>
-<p>Authentication → Settings → <strong>Authorized domains</strong> must list <code>&lt;project-id&gt;.firebaseapp.com</code> and
-<code>&lt;project-id&gt;.web.app</code> (Firebase adds both automatically when Hosting is set up; the web
+<p>Authentication → Settings → <strong>Authorized domains</strong> must list <code>foldly-app.firebaseapp.com</code> and
+<code>foldly-app.web.app</code> (Firebase adds both automatically when Hosting is set up; the web
 delete-account page signs in with Google).</p>
 <h2>3. Firebase CLI</h2>
 <p><code>firebase-tools</code> needs <strong>JDK 21+</strong> for the emulators (<code>JAVA_HOME</code> set to a JDK 21).</p>
 <pre><code class="language-sh">npm i -g firebase-tools        # or the repo's dev dependency: npx firebase ...
 firebase login                 # once, on your machine (already done for Pourly)
 cd ~/Desktop/Foldly
-firebase use --add             # pick &lt;project-id&gt;; writes .firebaserc
+firebase use --add             # pick foldly-app; writes .firebaserc
 </code></pre>
 <h2>4. Secrets and deploy</h2>
 <p>From the repository root, <strong>in this order: rules → functions → hosting</strong> (deploy rule changes
 before shipping a client that writes new fields):</p>
 <pre><code class="language-sh">cd functions &amp;&amp; yarn install &amp;&amp; cd ..
 echo &quot;Bearer $(openssl rand -hex 32)&quot;                      # make a secret; copy the whole line
-firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET   # paste it
+firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH   # paste it
 firebase deploy --only firestore                           # rules + the leaderboard index
 firebase deploy --only functions                           # predeploy runs sync-shared + build
 firebase deploy --only hosting                             # public/
@@ -227,9 +228,9 @@ firebase functions:artifacts:setpolicy                     # cleanup policy for 
 <h3>Webhook (server-side fulfillment)</h3>
 <p>RevenueCat → Project → Integrations → <strong>Webhooks</strong> → Add:</p>
 <ul>
-<li><strong>URL</strong>: <code>https://us-central1-&lt;project-id&gt;.cloudfunctions.net/revenuecatWebhook</code> (the deploy
+<li><strong>URL</strong>: <code>https://us-central1-foldly-app.cloudfunctions.net/revenuecatWebhook</code> (the deploy
   output also prints a <code>run.app</code> URL; either works).</li>
-<li><strong>Authorization header value</strong>: exactly the value stored in <code>REVENUECAT_WEBHOOK_SECRET</code> (for
+<li><strong>Authorization header value</strong>: exactly the value stored in <code>REVENUECAT_WEBHOOK_AUTH</code> (for
   example <code>Bearer 3f8c…</code>). Anything else gets <strong>401</strong>.</li>
 <li>Environment: production and sandbox (license-tester purchases are granted too). Events: all.</li>
 <li>The function handles <code>INITIAL_PURCHASE</code>, <code>NON_RENEWING_PURCHASE</code>, <code>RENEWAL</code>, <code>PRODUCT_CHANGE</code>,
@@ -245,7 +246,7 @@ RevenueCat → Project settings → General → <strong>Restore behavior</strong
 on another account moves them there (a <code>TRANSFER</code> event, which never grants anything).</p>
 <p>What players are told (UI and listing): Remove Ads and VIP bought as a guest come back with
 "Restore purchases"; <strong>coins bought as a guest are lost if the app is deleted before signing in</strong>.
-The Home screen shows the sign-in card prominently after any guest consumable purchase.</p>
+After a guest buys a consumable, the Shop offers a sign-in dialog (sign-in itself lives in Settings → Account).</p>
 <h3>Server vs device fulfillment</h3>
 <table>
 <thead>
@@ -292,7 +293,7 @@ keeping each player's best verified entry per day. At most 5 submissions per pla
 <ul>
 <li>In the app: Settings → Account → <strong>Delete account and data</strong> → calls the <code>deleteMyAccount</code>
   callable.</li>
-<li>On the web: <code>https://&lt;project-id&gt;.web.app/delete-account.html</code> (signs in with Google, calls the
+<li>On the web: <code>https://foldly-app.web.app/delete-account</code> (signs in with Google, calls the
   same function). Put this URL in Play Console → App content → Data safety → "Delete account URL".</li>
 </ul>
 <p><code>deleteMyAccount</code> takes no parameters and acts only on <code>request.auth.uid</code> (never delete-by-email):

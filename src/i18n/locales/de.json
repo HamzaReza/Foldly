@@ -69,7 +69,7 @@
     "targetTitle": "Zielmuster",
     "nowTitle": "Bisherige Löcher",
     "rowHoles_one": "Zeile {{row}}: Loch in Spalte {{columns}}",
-    "rowHoles_other": "Zeile {{row}}: Löcher in Spalte {{columns}}",
+    "rowHoles_other": "Zeile {{row}}: Löcher in den Spalten {{columns}}",
     "rowEmpty": "Zeile {{row}}: keine Löcher",
     "wrongHoles_one": "{{count}} Loch außerhalb des Ziels",
     "wrongHoles_other": "{{count}} Löcher außerhalb des Ziels",
@@ -113,7 +113,7 @@
     "cancel": "Weiterspielen"
   },
   "hint": {
-    "searching": "Suche einen Tipp …",
+    "searching": "Suche einen Tipp…",
     "exhausted": "So nicht mehr lösbar. Nimm zurück oder starte neu.",
     "capped": "Kein Tipp gefunden."
   },

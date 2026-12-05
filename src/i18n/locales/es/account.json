@@ -2,8 +2,6 @@
   "signInGoogle": "Iniciar sesión con Google",
   "signingIn": "Iniciando sesión…",
   "benefit": "Guarda tus monedas y tu progreso, recupéralos en un teléfono nuevo y únete a la clasificación diaria.",
-  "cardTitle": "Inicia sesión para conservar tus monedas y unirte a la clasificación",
-  "cardDismiss": "Cerrar la tarjeta de inicio de sesión",
   "signedIn": "Sesión iniciada. Tu progreso está guardado.",
   "signedInAs": "Sesión iniciada como {{name}}. Tu progreso está guardado.",
   "signedOut": "Sesión cerrada. Tu progreso sigue en este teléfono.",

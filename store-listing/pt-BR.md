@@ -1,6 +1,6 @@
-> **MACHINE-DRAFTED DRAFT: needs native review.** Portuguese – Brazil translation of `en.md`, written
-> before the app exists. Have a native speaker check phrasing and search terms, and re-check every
-> claim against the finished build, before publishing.
+> **MACHINE-DRAFTED DRAFT: needs native review.** Brazilian Portuguese translation of `en.md`
+> (2026-12-05 version, checked against the Phase 5 build). Have a native speaker check phrasing and
+> search terms before publishing.
 
 # Foldly: Google Play store listing, Portuguese – Brazil (pt-BR)
 
@@ -12,49 +12,54 @@ Foldly: Quebra-Cabeça de Papel
 
 ## Short description (72/80 characters)
 
-Dobre o papel, fure e desdobre o padrão. Mais de 300 desafios de lógica.
+Dobre o papel, fure e desdobre o padrão. 300 níveis e um desafio diário.
 
-## Full description (2241/4000 characters)
+## Full description (3063/4000 characters)
 
-Foldly é um quebra-cabeça de lógica relaxante sobre dobrar papel. Dobre uma folha pelos vincos, fure todas as camadas de uma vez e desdobre para revelar o padrão de furos. Forme o padrão do objetivo usando só os furos que o nível permite.
+Foldly é um quebra-cabeça de lógica com dobraduras de papel. Dobre uma folha nos vincos, perfure todas as camadas de uma vez e desdobre para revelar o padrão de furos. Chegue ao padrão objetivo usando só as perfurações que o nível permite.
 
-Um furo numa pilha dobrada faz vários buracos. Dobre com esperteza e fure menos.
+Uma perfuração numa pilha dobrada faz vários furos. Dobre com esperteza e perfure menos.
 
 COMO JOGAR
-• Modo dobrar: toque num vinco e depois numa seta para dobrar aquele lado.
-• Modo furar: toque num ponto para furar todas as camadas embaixo dele.
-• O minimapa mostra o padrão do objetivo ao lado da sua folha.
-• Deixe os furos exatamente iguais ao objetivo para passar de nível.
-• Travou? Desfaça, use uma dica ou recomece na hora.
+• Dobrar: toque em um vinco e depois em uma seta para dobrar aquele lado.
+• Perfurar: toque em um ponto para furar todas as camadas embaixo dele.
+• O minimapa mostra o padrão objetivo ao lado da sua folha como ela está agora.
+• Deixe os furos iguaizinhos ao objetivo para resolver o nível.
+• Desfaça qualquer jogada, reinicie na hora, use uma dica ou adicione uma Perfuração extra quando as perfurações acabarem.
+• Os primeiros níveis ensinam passo a passo.
 
-MAIS DE 300 NÍVEIS
-• Mais de 300 níveis, todos verificados para sempre terem solução, e depois novos níveis sem fim.
-• Grades de 3×3 até 8×8, com retângulos e mais dobras conforme você avança.
-• 10 capítulos, cada um com seu próprio papel.
-• Um nível difícil com coroa a cada 10 níveis, com moedas em dobro.
-• Ganhe até 3 estrelas resolvendo com poucas ações.
+300 NÍVEIS EM 10 CAPÍTULOS
+• 10 capítulos de 30 níveis, cada um com seu próprio papel. Depois do nível 300, novos níveis continuam chegando.
+• Cada nível é verificado por um solucionador, então sempre dá para resolver dentro do limite de perfurações.
+• As grades crescem de 3×3 até 8×8, com mais dobras conforme você avança.
+• A cada 10 níveis vem um nível difícil que paga moedas em dobro.
+• Resolva com poucas ações para ganhar até 3 estrelas.
 
 DESAFIO DIÁRIO
-• Um quebra-cabeça novo todo dia, igual para todos.
-• Mantenha sua sequência e abra o baú do 7º dia.
-• Entre com sua conta para participar do ranking diário: cada pontuação é verificada e vence quem usar menos ações.
+• Um desafio novo todo dia, igual para todo mundo.
+• Mantenha sua sequência: a cada 7 dias seguidos abre um baú com moedas, dicas e uma Perfuração extra.
+• Entre na sua conta para participar do ranking diário. Cada pontuação é verificada no servidor, e vence quem usar menos ações.
 • Compartilhe seu resultado sem entregar a solução.
 
 COLECIONE E PERSONALIZE
-• Cada nível resolvido adiciona um card ao seu álbum de padrões.
-• Desbloqueie papéis como Kraft, Washi e Blueprint, e formatos de furo como estrelas e corações.
-• Pegue um presente todos os dias.
+• Cada nível resolvido adiciona uma carta ao seu Álbum. Complete o álbum de um capítulo para ganhar moedas e um papel novo.
+• Papéis como Kraft, Washi, Planta e Pôr do sol, e formatos de furo como estrelas, corações e flores.
+• Pegue um presente diário todo dia.
 
-PARA TODOS
-• Sem palavras no tabuleiro: funciona igual em qualquer idioma.
-• Calmo e tátil: sons suaves de papel e sem limite de tempo.
-• Formas além de cores, modo de alto contraste, movimento reduzido e leitor de tela.
-• Jogue offline, quando quiser.
-• Login opcional com Google para salvar seu progresso e continuar em outro aparelho.
+UM VISUAL ORIGAMI COLORIDO
+• Folhas nítidas, botões grandes e estrelas e confete quando você vence.
 
-Foldly é gratuito. Contém anúncios, incluindo vídeos premiados opcionais para ganhar moedas. Há compras no app: pacotes de moedas, Remover anúncios (remove os anúncios entre níveis), um Pacote inicial único e uma assinatura VIP opcional (semanal ou mensal, renovada automaticamente até ser cancelada no Google Play).
+JOGUE DO SEU JEITO
+• Sem conta obrigatória: jogue como convidado. Entre com o Google só se quiser backup na nuvem e o ranking.
+• Lembretes opcionais do desafio diário, da sua sequência e do presente: no máximo um por dia, nunca à noite, e dá para desligar em Configurações.
+• Jogue offline. O ranking, o backup na nuvem e as compras precisam de conexão.
+• Sem limite de tempo. Sons suaves de papel e vibração.
+• Ajudas para daltonismo sempre ativas, além de alto contraste, movimento reduzido e rótulos para leitor de tela.
+• Disponível em 13 idiomas.
 
-Dobre, fure, desdobre. Quantos furos você precisa?
+Foldly é gratuito e contém anúncios: vídeos com recompensa opcionais (moedas extras, dobrar o presente diário ou pular um nível) e anúncios ocasionais entre os níveis a partir do nível 6. Há compras no app: pacotes de moedas, Remover anúncios (remove os anúncios entre os níveis; os vídeos com recompensa continuam opcionais), um Pacote inicial único e uma assinatura VIP opcional, semanal ou mensal, renovada automaticamente até você cancelar no Google Play.
+
+Dobre, perfure, desdobre. De quantas perfurações você precisa?
 
 ## Keyword suggestions (14)
 

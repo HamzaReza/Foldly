@@ -37,8 +37,6 @@
   "dailyInProgress": "Desafío diario de hoy en curso",
   "resumeDailyLabel": "Continuar el desafío diario de hoy",
   "shop": "Tienda",
-  "starterBannerTitle": "Pack de inicio",
-  "starterBannerBody": "Oferta limitada · termina en {{time}}",
   "starterBannerA11y": "Oferta del Pack de inicio, termina en {{time}}. Abre la Tienda.",
   "vipBadge": "VIP",
   "vipBadgeA11y": "Miembro VIP",

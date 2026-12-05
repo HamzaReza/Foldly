@@ -1,6 +1,6 @@
-> **MACHINE-DRAFTED DRAFT: needs native review.** German translation of `en.md`, written
-> before the app exists. Have a native speaker check phrasing and search terms, and re-check every
-> claim against the finished build, before publishing.
+> **MACHINE-DRAFTED DRAFT: needs native review.** German translation of `en.md` (2026-12-05
+> version, checked against the Phase 5 build). Have a native speaker check phrasing and search terms
+> before publishing.
 
 # Foldly: Google Play store listing, German (de-DE)
 
@@ -10,51 +10,56 @@ Character counts are Unicode code points (what the Play Console counts).
 
 Foldly: Papier-Falträtsel
 
-## Short description (71/80 characters)
+## Short description (80/80 characters)
 
-Papier falten, Löcher stanzen, Muster aufklappen. Über 300 Logikrätsel.
+Papier falten, Löcher stanzen, Muster aufklappen. 300 Level und ein Tagesrätsel.
 
-## Full description (2429/4000 characters)
+## Full description (3137/4000 characters)
 
-Foldly ist ein entspanntes Logikrätsel rund ums Papierfalten. Falte ein Blatt entlang seiner Knicklinien, stanze durch alle Lagen gleichzeitig und klappe es wieder auf, um das Lochmuster zu sehen. Triff das Zielmuster mit so wenigen Stanzungen, wie das Level erlaubt.
+Foldly ist ein Logikrätsel rund ums Papierfalten. Falte ein Blatt entlang seiner Falze, stanze durch alle Lagen auf einmal und klappe es dann auf, um das Lochmuster zu sehen. Triff das Zielmuster mit so wenigen Stanzungen, wie das Level erlaubt.
 
-Eine Stanzung durch einen gefalteten Stapel macht viele Löcher. Klug falten, weniger stanzen.
+Ein Stanzer durch einen gefalteten Stapel macht viele Löcher. Clever falten, weniger stanzen.
 
 SO WIRD GESPIELT
-• Falten: Tippe auf eine Knicklinie und dann auf einen Pfeil, um diese Seite umzuklappen.
-• Stanzen: Tippe auf ein Feld, um ein Loch durch alle Lagen darunter zu stanzen.
+• Falten: Tippe auf einen Falz und dann auf einen Pfeil, um diese Seite umzuklappen.
+• Stanzen: Tippe auf eine Stelle, um durch alle Lagen darunter ein Loch zu stanzen.
 • Die Minikarte zeigt das Zielmuster neben deinem aktuellen Blatt.
-• Stimmen die Löcher genau mit dem Ziel überein, ist das Level geschafft.
-• Festgefahren? Rückgängig machen, Tipp nutzen oder sofort neu starten.
+• Bring die Löcher genau mit dem Ziel in Deckung, um das Level zu lösen.
+• Nimm Züge zurück, starte sofort neu, hol dir einen Tipp oder nimm einen Extra-Stanzer, wenn keine mehr übrig sind.
+• Die ersten Level erklären alles Schritt für Schritt.
 
-ÜBER 300 LEVELS
-• Über 300 Levels, jedes von einem Löser geprüft und damit immer lösbar, danach endlos neue Levels.
-• Raster von 3×3 bis 8×8, mit Rechtecken und mehr Faltungen im Spielverlauf.
-• 10 Kapitel mit jeweils eigenem Papier.
-• Alle 10 Levels ein schweres Level mit Krone und doppelten Münzen.
-• Bis zu 3 Sterne für Lösungen mit wenigen Aktionen.
+300 LEVEL IN 10 KAPITELN
+• 10 Kapitel mit je 30 Leveln, jedes mit eigenem Papier. Nach Level 300 kommen immer neue Level dazu.
+• Jedes Level wird von einem Löser geprüft und ist innerhalb seines Stanzlimits immer lösbar.
+• Die Raster wachsen von 3×3 bis 8×8, mit immer mehr Faltungen.
+• Jedes 10. Level ist ein schweres Level mit doppelten Münzen.
+• Löse ein Level mit wenigen Zügen und verdiene bis zu 3 Sterne.
 
-TÄGLICHES RÄTSEL
+TAGESRÄTSEL
 • Jeden Tag ein neues Rätsel, für alle gleich.
-• Halte deine Serie und öffne die Truhe an Tag 7.
-• Melde dich an und spiel in der Tagesrangliste mit: Jede Punktzahl wird geprüft, die wenigsten Aktionen gewinnen.
+• Halte deine Serie: Jeder 7. Tag in Folge öffnet eine Truhe mit Münzen, Tipps und einem Extra-Stanzer.
+• Melde dich an, um in die Tagesbestenliste zu kommen. Jedes Ergebnis wird auf dem Server geprüft, und die wenigsten Züge gewinnen.
 • Teile dein Ergebnis, ohne die Lösung zu verraten.
 
 SAMMELN UND GESTALTEN
-• Jedes gelöste Level fügt deinem Musteralbum eine Karte hinzu.
-• Schalte Papiere wie Kraft, Washi und Blueprint frei, dazu Lochformen wie Sterne und Herzen.
-• Hol dir jeden Tag ein Geschenk.
+• Jedes gelöste Level legt eine Musterkarte in dein Album. Vervollständige das Album eines Kapitels für Münzen und ein neues Papier.
+• Papiere wie Kraftpapier, Washi, Blaupause und Abendrot sowie Lochformen wie Sterne, Herzen und Blumen.
+• Hol dir jeden Tag ein Tagesgeschenk.
 
-FÜR ALLE GEMACHT
-• Keine Wörter auf dem Spielfeld: spielt sich in jeder Sprache gleich.
-• Ruhig und haptisch: sanfte Papiergeräusche, kein Zeitlimit.
-• Formen statt nur Farben, Modus mit hohem Kontrast, reduzierte Bewegung und Screenreader-Unterstützung.
-• Offline spielbar, jederzeit.
-• Optionale Google-Anmeldung, um deinen Fortschritt zu sichern und auf einem anderen Gerät weiterzuspielen.
+BUNTER ORIGAMI-LOOK
+• Klare Papierbögen, große Knöpfe, aufploppende Sterne und Konfetti bei jedem Sieg.
 
-Foldly ist kostenlos spielbar. Es enthält Werbung, darunter optionale Belohnungsvideos für Bonusmünzen. In-App-Käufe sind verfügbar: Münzpakete, Werbung entfernen (entfernt die Werbung zwischen Levels), ein einmaliges Starterpaket und ein optionales VIP-Abo (wöchentlich oder monatlich, verlängert sich automatisch, bis es in Google Play gekündigt wird).
+SPIEL, WIE DU WILLST
+• Kein Konto nötig: Spiel als Gast. Melde dich nur mit Google an, wenn du eine Cloud-Sicherung und die Bestenliste willst.
+• Optionale Erinnerungen an das Tagesrätsel, deine Serie und dein Geschenk: höchstens eine pro Tag, nie nachts, abschaltbar in den Einstellungen.
+• Offline spielbar. Bestenliste, Cloud-Sicherung und Käufe brauchen eine Verbindung.
+• Kein Zeitlimit. Sanfte Papiergeräusche und Vibration.
+• Hilfen bei Farbenblindheit sind immer aktiv, dazu hoher Kontrast, weniger Bewegung und Screenreader-Beschriftungen.
+• In 13 Sprachen verfügbar.
 
-Falten, stanzen, aufklappen. Wie wenige Löcher brauchst du?
+Foldly ist kostenlos und enthält Werbung: optionale Belohnungsvideos (Bonusmünzen, doppeltes Tagesgeschenk oder ein Level überspringen) und gelegentlich Werbung zwischen den Levels ab Level 6. In-App-Käufe sind verfügbar: Münzpakete, „Werbung entfernen“ (entfernt die Werbung zwischen den Levels; Belohnungsvideos bleiben freiwillig), ein einmaliges Starterpaket und ein optionales VIP-Abo, wöchentlich oder monatlich, das sich automatisch verlängert, bis du es in Google Play kündigst.
+
+Falten, stanzen, aufklappen. Wie wenige Stanzungen brauchst du?
 
 ## Keyword suggestions (14)
 

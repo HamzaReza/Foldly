@@ -1,6 +1,6 @@
-> **MACHINE-DRAFTED DRAFT: needs native review.** Turkish translation of `en.md`, written
-> before the app exists. Have a native speaker check phrasing and search terms, and re-check every
-> claim against the finished build, before publishing.
+> **MACHINE-DRAFTED DRAFT: needs native review.** Turkish translation of `en.md` (2026-12-05
+> version, checked against the Phase 5 build). Have a native speaker check phrasing and search terms
+> before publishing.
 
 # Foldly: Google Play store listing, Turkish (tr-TR)
 
@@ -10,51 +10,56 @@ Character counts are Unicode code points (what the Play Console counts).
 
 Foldly: Kağıt Katlama Bulmaca
 
-## Short description (63/80 characters)
+## Short description (73/80 characters)
 
-Kağıdı katla, delik aç, deseni aç. 300+ sakin mantık bulmacası.
+Kağıdı katla, zımbala, deseni aç. 300 seviye ve her gün yeni bir bulmaca.
 
-## Full description (2213/4000 characters)
+## Full description (2793/4000 characters)
 
-Foldly, kağıt katlama üzerine sakin bir mantık bulmacasıdır. Bir kağıdı kat çizgilerinden katla, tüm katmanları tek seferde del, sonra açıp delik desenini ortaya çıkar. Hedef deseni, bölümün izin verdiği delme hakkıyla oluştur.
+Foldly bir kâğıt katlama mantık bulmacası. Kâğıdı kat izlerinden katla, tüm katmanları tek seferde zımbala, sonra açıp delik desenini gör. Hedef deseni, seviyenin izin verdiği kadar zımbayla yakala.
 
-Katlanmış bir yığına tek delme, birçok delik açar. Akıllıca katla, daha az del.
+Katlanmış bir kâğıda tek zımba birçok delik açar. Akıllıca katla, daha az zımbala.
 
 NASIL OYNANIR
-• Katlama modu: bir kat çizgisine, sonra o tarafı katlamak için bir oka dokun.
-• Delme modu: altındaki tüm katmanları delmek için bir noktaya dokun.
-• Mini harita, hedef deseni kağıdının şu anki hâlinin yanında gösterir.
-• Bölümü geçmek için delikleri hedefle tam olarak eşleştir.
-• Takıldın mı? Geri al, ipucu kullan ya da anında yeniden başla.
+• Katla: bir kat izine, sonra o tarafı katlamak için bir oka dokun.
+• Zımbala: altındaki tüm katmanları delmek için bir noktaya dokun.
+• Mini harita, hedef deseni kâğıdının şu anki hâlinin yanında gösterir.
+• Seviyeyi çözmek için delikleri hedefle birebir eşleştir.
+• Hamleleri geri al, tek dokunuşla yeniden başla, ipucu kullan ya da zımban bitince Ekstra Zımba ekle.
+• İlk seviyeler her şeyi adım adım öğretir.
 
-300+ BÖLÜM
-• 300'den fazla bölüm, her biri bir çözücüyle kontrol edildi ve her zaman çözülebilir; sonrasında yeni bölümler gelmeye devam eder.
-• 3×3'ten 8×8'e kadar ızgaralar, ilerledikçe dikdörtgenler ve daha fazla kat.
-• Her biri kendi kağıdına sahip 10 bölüm grubu.
-• Her 10 bölümde bir, taçlı ve çift altın veren zor bölüm.
+10 BÖLÜMDE 300 SEVİYE
+• Her biri kendi kâğıdına sahip, 30'ar seviyelik 10 bölüm. 300. seviyeden sonra yeni seviyeler gelmeye devam eder.
+• Her seviye bir çözücüyle kontrol edilir, yani zımba sınırı içinde her zaman çözülebilir.
+• Izgaralar 3×3'ten 8×8'e büyür, katlama sayısı da artar.
+• Her 10. seviye iki kat jeton veren zor bir seviyedir.
 • Az hamleyle çözerek 3 yıldıza kadar kazan.
 
 GÜNLÜK BULMACA
 • Her gün herkes için aynı olan yeni bir bulmaca.
-• Serini sürdür ve 7. günün sandığını aç.
-• Günlük sıralamaya katılmak için giriş yap: her skor doğrulanır, en az hamle kazanır.
-• Sonucunu çözümü ele vermeden paylaş.
+• Serini sürdür: üst üste her 7. gün jeton, ipucu ve bir Ekstra Zımba içeren bir sandık açılır.
+• Günlük sıralamaya katılmak için giriş yap. Her skor sunucuda doğrulanır ve en az hamle kazanır.
+• Çözümü ele vermeden sonucunu paylaş.
 
 TOPLA VE ÖZELLEŞTİR
-• Çözülen her bölüm, desen albümüne bir kart ekler.
-• Kraft, Washi ve Blueprint gibi kağıtların, yıldız ve kalp gibi delik şekillerinin kilidini aç.
-• Her gün bir hediye al.
+• Çözdüğün her seviye Albümüne bir desen kartı ekler. Bir bölümün albümünü tamamla, jeton ve yeni bir kâğıt kazan.
+• Kraft, Washi, Ozalit ve Gün Batımı gibi kâğıtlar; yıldız, kalp ve çiçek gibi delik şekilleri.
+• Her gün günlük hediyeni al.
 
-HERKES İÇİN
-• Oyun alanında yazı yok: her dilde aynı şekilde oynanır.
-• Sakin ve dokunsal: yumuşak kağıt sesleri, süre sınırı yok.
-• Renklerin yanında şekiller, yüksek kontrast modu, azaltılmış hareket ve ekran okuyucu desteği.
-• İnternetsiz, istediğin zaman oyna.
-• İlerlemeni yedeklemek ve başka cihazda devam etmek için isteğe bağlı Google girişi.
+RENGARENK ORİGAMİ GÖRÜNÜMÜ
+• Net kâğıtlar, iri düğmeler, kazandığında patlayan yıldızlar ve konfeti.
 
-Foldly ücretsizdir. Bonus altın için isteğe bağlı ödüllü videolar dahil reklamlar içerir. Uygulama içi satın alımlar mevcuttur: altın paketleri, Reklamları Kaldır (bölümler arasındaki reklamları kaldırır), tek seferlik Başlangıç Paketi ve isteğe bağlı VIP aboneliği (haftalık veya aylık, Google Play'den iptal edilene kadar otomatik yenilenir).
+İSTEDİĞİN GİBİ OYNA
+• Hesap gerekmez: misafir olarak oyna. Bulut yedeği ve sıralama istersen Google ile giriş yap.
+• Günlük bulmaca, serin ve hediyen için isteğe bağlı hatırlatıcılar: günde en fazla bir tane, asla gece değil, Ayarlar'dan kapatılabilir.
+• Çevrimdışı oyna. Sıralama, bulut yedeği ve satın almalar bağlantı ister.
+• Süre sınırı yok. Yumuşak kâğıt sesleri ve titreşim.
+• Renk körlüğü yardımları her zaman açık; ayrıca yüksek kontrast, az hareket ve ekran okuyucu etiketleri.
+• 13 dilde.
 
-Katla, del, aç. Kaç deliğe ihtiyacın var?
+Foldly ücretsizdir ve reklam içerir: isteğe bağlı ödüllü videolar (bonus jeton, iki katı günlük hediye ya da seviye geçme) ve 6. seviyeden itibaren seviyeler arasında ara sıra reklamlar. Uygulama içi satın almalar: jeton paketleri, Reklamları kaldır (seviyeler arasındaki reklamları kaldırır; ödüllü videolar isteğe bağlı kalır), tek seferlik Başlangıç Paketi ve haftalık ya da aylık isteğe bağlı VIP aboneliği; abonelik Google Play'den iptal edene kadar otomatik olarak yenilenir.
+
+Katla, zımbala, aç. Kaç zımbaya ihtiyacın var?
 
 ## Keyword suggestions (14)
 

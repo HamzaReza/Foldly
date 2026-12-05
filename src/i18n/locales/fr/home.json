@@ -37,8 +37,6 @@
   "dailyInProgress": "Puzzle du jour en cours",
   "resumeDailyLabel": "Reprendre le puzzle du jour",
   "shop": "Boutique",
-  "starterBannerTitle": "Pack de départ",
-  "starterBannerBody": "Offre limitée · se termine dans {{time}}",
   "starterBannerA11y": "Offre Pack de départ, se termine dans {{time}}. Ouvre la Boutique.",
   "vipBadge": "VIP",
   "vipBadgeA11y": "Membre VIP",

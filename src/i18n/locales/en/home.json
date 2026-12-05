@@ -33,8 +33,6 @@
   "dailyInProgress": "Today's daily puzzle in progress",
   "resumeDailyLabel": "Resume today's daily puzzle",
   "shop": "Shop",
-  "starterBannerTitle": "Starter Pack",
-  "starterBannerBody": "Limited offer · ends in {{time}}",
   "starterBannerA11y": "Starter Pack offer, ends in {{time}}. Opens the Shop.",
   "vipBadge": "VIP",
   "vipBadgeA11y": "VIP member",

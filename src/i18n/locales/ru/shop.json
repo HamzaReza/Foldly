@@ -28,7 +28,7 @@
   "freeCoinsGot_few": "+{{count}} монеты!",
   "freeCoinsGot_many": "+{{count}} монет!",
   "freeCoinsGot_other": "+{{count}} монеты!",
-  "freeCoinsLimit": "Ты уже собрал все бесплатные монеты на сегодня.",
+  "freeCoinsLimit": "Все бесплатные монеты на сегодня уже собраны.",
   "freeCoinsA11y_one": "Посмотреть рекламу и получить {{count}} бесплатную монету",
   "freeCoinsA11y_few": "Посмотреть рекламу и получить {{count}} бесплатные монеты",
   "freeCoinsA11y_many": "Посмотреть рекламу и получить {{count}} бесплатных монет",

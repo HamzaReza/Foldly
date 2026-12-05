@@ -1,6 +1,6 @@
-> **MACHINE-DRAFTED DRAFT: needs native review.** Indonesian translation of `en.md`, written
-> before the app exists. Have a native speaker check phrasing and search terms, and re-check every
-> claim against the finished build, before publishing.
+> **MACHINE-DRAFTED DRAFT: needs native review.** Indonesian translation of `en.md` (2026-12-05
+> version, checked against the Phase 5 build). Have a native speaker check phrasing and search terms
+> before publishing.
 
 # Foldly: Google Play store listing, Indonesian (id)
 
@@ -10,51 +10,56 @@ Character counts are Unicode code points (what the Play Console counts).
 
 Foldly: Teka-teki Lipat Kertas
 
-## Short description (71/80 characters)
+## Short description (72/80 characters)
 
-Lipat kertas, lubangi, buka polanya. 300+ teka-teki logika yang santai.
+Lipat kertas, buat lubang, buka polanya. 300 level dan teka-teki harian.
 
-## Full description (2331/4000 characters)
+## Full description (2999/4000 characters)
 
-Foldly adalah teka-teki logika santai tentang melipat kertas. Lipat selembar kertas di garis lipatannya, lubangi semua lapisan sekaligus, lalu buka untuk melihat pola lubangnya. Buat pola target dengan jumlah lubang yang diizinkan level itu.
+Foldly adalah teka-teki logika melipat kertas. Lipat selembar kertas di garis lipatnya, pons semua lapisan sekaligus, lalu buka untuk melihat pola lubangnya. Cocokkan pola target dengan pons sesedikit yang diizinkan level.
 
-Satu lubang pada kertas yang terlipat menghasilkan banyak lubang. Lipat dengan cerdik, lubangi lebih sedikit.
+Satu pons pada tumpukan kertas terlipat membuat banyak lubang. Lipat dengan cerdik, pons lebih sedikit.
 
 CARA BERMAIN
-• Mode lipat: ketuk garis lipatan, lalu ketuk panah untuk melipat sisi itu.
-• Mode lubangi: ketuk satu titik untuk melubangi semua lapisan di bawahnya.
+• Lipat: ketuk garis lipat, lalu ketuk panah untuk melipat sisi itu.
+• Pons: ketuk satu titik untuk melubangi semua lapisan di bawahnya.
 • Peta mini menampilkan pola target di samping kertasmu saat ini.
-• Samakan lubang dengan target persis untuk menyelesaikan level.
-• Buntu? Urungkan, pakai petunjuk, atau ulang seketika.
+• Buat lubang yang persis sama dengan target untuk menyelesaikan level.
+• Urungkan langkah, ulangi seketika, pakai petunjuk, atau tambah Pons Ekstra saat pons habis.
+• Level pertama mengajarimu langkah demi langkah.
 
-300+ LEVEL
-• Lebih dari 300 level, masing-masing diperiksa oleh pemecah sehingga selalu bisa diselesaikan, lalu level baru terus berdatangan.
-• Petak dari 3×3 hingga 8×8, dengan persegi panjang dan lebih banyak lipatan seiring kemajuanmu.
-• 10 bab, masing-masing dengan kertasnya sendiri.
-• Level sulit bermahkota setiap 10 level, dengan koin ganda.
-• Raih hingga 3 bintang dengan sedikit langkah.
+300 LEVEL DALAM 10 BAB
+• 10 bab berisi 30 level, masing-masing dengan kertasnya sendiri. Setelah level 300, level baru terus berdatangan.
+• Setiap level diperiksa oleh pemecah, jadi selalu bisa diselesaikan dalam batas pons-nya.
+• Kisi bertambah dari 3×3 sampai 8×8, dengan lipatan yang makin banyak.
+• Setiap level ke-10 adalah level sulit yang memberi koin dua kali lipat.
+• Selesaikan dengan sedikit langkah untuk mendapat hingga 3 bintang.
 
 TEKA-TEKI HARIAN
 • Teka-teki baru setiap hari, sama untuk semua orang.
-• Jaga runtunanmu dan buka peti hari ke-7.
-• Masuk untuk ikut papan peringkat harian: setiap skor diverifikasi, langkah paling sedikit yang menang.
+• Jaga beruntunmu: setiap hari ke-7 berturut-turut membuka peti berisi koin, petunjuk, dan satu Pons Ekstra.
+• Masuk untuk ikut papan peringkat harian. Setiap skor diverifikasi di server, dan langkah paling sedikit yang menang.
 • Bagikan hasilmu tanpa membocorkan solusinya.
 
 KOLEKSI DAN KUSTOMISASI
-• Setiap level yang selesai menambah kartu ke album polamu.
-• Buka kertas seperti Kraft, Washi, dan Blueprint, serta bentuk lubang seperti bintang dan hati.
-• Ambil hadiah setiap hari.
+• Setiap level yang selesai menambah kartu pola ke Album. Lengkapi album sebuah bab untuk mendapat koin dan kertas baru.
+• Kertas seperti Kraft, Washi, Cetak Biru, dan Senja, serta bentuk lubang seperti bintang, hati, dan bunga.
+• Ambil hadiah harian setiap hari.
 
-UNTUK SEMUA ORANG
-• Tidak ada tulisan di papan permainan: dimainkan sama dalam bahasa apa pun.
-• Tenang dan terasa nyata: suara kertas yang lembut, tanpa batas waktu.
-• Bentuk selain warna, mode kontras tinggi, gerakan dikurangi, dan dukungan pembaca layar.
-• Main offline, kapan saja.
-• Login Google opsional untuk mencadangkan progres dan melanjutkan di perangkat lain.
+TAMPILAN ORIGAMI YANG CERIA
+• Kertas yang tajam, tombol besar, bintang dan konfeti saat kamu menang.
 
-Foldly gratis dimainkan. Berisi iklan, termasuk video berhadiah opsional untuk koin bonus. Tersedia pembelian dalam aplikasi: paket koin, Hapus Iklan (menghapus iklan di antara level), Paket Pemula sekali beli, dan langganan VIP opsional (mingguan atau bulanan, diperpanjang otomatis sampai dibatalkan di Google Play).
+MAIN SESUKAMU
+• Tanpa akun: main sebagai tamu. Masuk dengan Google hanya jika ingin cadangan cloud dan papan peringkat.
+• Pengingat opsional untuk teka-teki harian, beruntun, dan hadiahmu: paling banyak satu sehari, tidak pernah di malam hari, dan bisa dimatikan di Pengaturan.
+• Bisa dimainkan offline. Papan peringkat, cadangan cloud, dan pembelian butuh koneksi.
+• Tanpa batas waktu. Suara kertas yang lembut dan getar.
+• Bantuan buta warna selalu aktif, plus kontras tinggi, kurangi gerakan, dan label pembaca layar.
+• Tersedia dalam 13 bahasa.
 
-Lipat, lubangi, buka. Berapa lubang yang kamu perlukan?
+Foldly gratis dimainkan dan berisi iklan: video berhadiah opsional (koin bonus, hadiah harian ganda, atau melewati level) dan sesekali iklan di antara level mulai level 6. Tersedia pembelian dalam aplikasi: paket koin, Hapus Iklan (menghapus iklan di antara level; video berhadiah tetap opsional), Paket Pemula sekali beli, dan langganan VIP opsional, mingguan atau bulanan, yang diperpanjang otomatis sampai kamu membatalkannya di Google Play.
+
+Lipat, pons, buka. Berapa sedikit pons yang kamu butuhkan?
 
 ## Keyword suggestions (14)
 

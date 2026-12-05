@@ -33,8 +33,6 @@
   "dailyInProgress": "Bugünün günlük bulmacası devam ediyor",
   "resumeDailyLabel": "Bugünün günlük bulmacasına devam et",
   "shop": "Mağaza",
-  "starterBannerTitle": "Başlangıç Paketi",
-  "starterBannerBody": "Sınırlı teklif · bitişe {{time}}",
   "starterBannerA11y": "Başlangıç Paketi teklifi, bitişe {{time}}. Mağaza'yı açar.",
   "vipBadge": "VIP",
   "vipBadgeA11y": "VIP üye",

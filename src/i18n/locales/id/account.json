@@ -2,8 +2,6 @@
   "signInGoogle": "Masuk dengan Google",
   "signingIn": "Sedang masuk…",
   "benefit": "Cadangkan koin dan progresmu, bawa ke ponsel baru, dan ikuti papan peringkat harian.",
-  "cardTitle": "Masuk untuk menyimpan koinmu dan ikut papan peringkat",
-  "cardDismiss": "Tutup kartu masuk",
   "signedIn": "Berhasil masuk. Progresmu sudah dicadangkan.",
   "signedInAs": "Masuk sebagai {{name}}. Progresmu sudah dicadangkan.",
   "signedOut": "Berhasil keluar. Progresmu tetap ada di ponsel ini.",

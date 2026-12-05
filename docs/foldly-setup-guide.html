@@ -119,7 +119,7 @@ section ul ul { margin: 6px 0 0; padding-left: 20px; }
   </ol>
 </nav>
 
-<div class="tip"><strong>Where values end up:</strong> <code>.env</code> in <code>~/Desktop/Foldly</code> (local builds, 18 values) · the same values as EAS environment variables (read by <code>yarn build</code> / <code>yarn preview</code>) · one Firebase Functions secret, <code>REVENUECAT_WEBHOOK_SECRET</code>. Everything starting with <code>EXPO_PUBLIC_</code> is public: it ends up inside the APK. Only the webhook secret and the service-account JSON keys are real secrets.</div>
+<div class="tip"><strong>Where values end up:</strong> <code>.env</code> in <code>~/Desktop/Foldly</code> (local builds, 18 values) · the same values as EAS environment variables (read by <code>yarn build</code> / <code>yarn preview</code>) · one Firebase Functions secret, <code>REVENUECAT_WEBHOOK_AUTH</code>. Everything starting with <code>EXPO_PUBLIC_</code> is public: it ends up inside the APK. Only the webhook secret and the service-account JSON keys are real secrets.</div>
 
 <div class="note"><strong>[FROM POURLY]</strong> marks values copied from Pourly as a starting point (developer name, support email, prices). <span class="fill">Yellow</span> marks things to confirm or fill in.</div>
 
@@ -336,7 +336,7 @@ firebase use --add     <span class="c"># pick YOUR-PROJECT-ID, alias "default"</
     <li><input type="checkbox"><div>Make the webhook secret: <button class="btn secondary" id="genSecret" type="button">Generate here</button> or <code>echo "Bearer $(openssl rand -hex 32)"</code>. Keep it in your password manager.
       <div class="cmd" id="secretBox" hidden><span id="secretVal"></span><button class="copy" type="button">Copy</button></div></div></li>
     <li><input type="checkbox"><div>Store it (paste the <strong>whole</strong> <code>Bearer …</code> line when asked; say yes if asked to enable Secret Manager):
-      <div class="cmd">firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET<button class="copy" type="button">Copy</button></div></div></li>
+      <div class="cmd">firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH<button class="copy" type="button">Copy</button></div></div></li>
     <li><input type="checkbox"><div>Before deploying, open <code>public/app-ads.txt</code> and replace the marked publisher id with yours (A8), or leave it for B10.</div></li>
     <li><input type="checkbox"><div>Deploy in this order:
       <div class="cmd">cd functions && yarn install && cd ..
@@ -542,7 +542,7 @@ adb install -r dist/foldly-preview.apk<button class="copy" type="button">Copy</b
     ['EXPO_OWNER', '', 'Your Expo account (or organization) name', /^[A-Za-z0-9_-]+$/],
     ['EAS_PROJECT_ID', '', 'projectId printed by eas init (a UUID)', /^[0-9a-f-]{36}$/],
     ['EXPO_PUBLIC_FIREBASE_API_KEY', '', 'Firebase web app config → apiKey (AIza…)', /^AIza/],
-    ['EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', '', 'authDomain (<project-id>.firebaseapp.com)', /\./],
+    ['EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', '', 'authDomain (foldly-app.firebaseapp.com)', /\./],
     ['EXPO_PUBLIC_FIREBASE_PROJECT_ID', '', 'projectId (the id you typed at the top)', /^[a-z0-9-]+$/],
     ['EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET', '', 'storageBucket', /\./],
     ['EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', '', 'messagingSenderId (digits)', /^\d+$/],
@@ -553,8 +553,8 @@ adb install -r dist/foldly-preview.apk<button class="copy" type="button">Copy</b
     ['EXPO_PUBLIC_ADMOB_REWARDED_ANDROID', '', 'AdMob rewarded ad unit, with /', /^ca-app-pub-\d+\/\d+$/],
     ['EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID', '', 'AdMob interstitial ad unit, with /', /^ca-app-pub-\d+\/\d+$/],
     ['EXPO_PUBLIC_ADS_USE_TEST_IDS', 'false', 'false for production (preview builds force true in eas.json)', /^(true|false)$/],
-    ['EXPO_PUBLIC_PRIVACY_URL', '', 'https://<project-id>.web.app/privacy.html (confirm path when Hosting is built)', /^https:\/\//],
-    ['EXPO_PUBLIC_TERMS_URL', '', 'https://<project-id>.web.app/terms.html (confirm path when Hosting is built)', /^https:\/\//],
+    ['EXPO_PUBLIC_PRIVACY_URL', '', 'https://foldly-app.web.app/privacy', /^https:\/\//],
+    ['EXPO_PUBLIC_TERMS_URL', '', 'https://foldly-app.web.app/terms', /^https:\/\//],
     ['EXPO_PUBLIC_SUPPORT_EMAIL', 'rezahamza5@gmail.com', 'Support email (Pourly\'s address pre-filled; change if Foldly gets its own)', /^[^\s@]+@[^\s@]+\.[^\s@]+$/]
   ];
   var grid = document.getElementById('envGrid');

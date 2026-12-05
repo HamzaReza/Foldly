@@ -144,8 +144,10 @@ the package alone is not enough. Never tap inside real ads, never make real purc
 <ul>
 <li class="task"><input type="checkbox"><span><strong>Cold start</strong> on a fresh install: first level playable within <strong>3 s</strong> of tapping the icon
       (<code>adb shell am start -W</code> or a screen recording); no loading screen, no onboarding wall</span></li>
-<li class="task"><input type="checkbox"><span>Launcher icon (folded sheet with holes) under the launcher's mask; Android 13+ themed icon
-      shows the monochrome version; splash on the cream background, no white flash</span></li>
+<li class="task"><input type="checkbox"><span>Launcher icon (indigo-to-violet square, white folded sheet with a coral dog-ear and two
+      mirrored punched stars) under the launcher's mask; Android 13+ themed icon shows the
+      monochrome version; splash on the indigo background (<code>#3E3A9E</code>), no white flash. The
+      icon, the splash and the notification icon need a native rebuild after <code>yarn assets:generate</code></span></li>
 <li class="task"><input type="checkbox"><span>Levels 1–5: the text-free guided hint (animated crease and arrows, then the punch target)
       plus one short caption; level 1 pre-selects the correct crease</span></li>
 <li class="task"><input type="checkbox"><span><strong>First fold and first punch sounds are audible</strong> on the first try</span></li>
@@ -165,9 +167,9 @@ the package alone is not enough. Never tap inside real ads, never make real purc
       solved from here" charges nothing)</span></li>
 <li class="task"><input type="checkbox"><span><strong>Punch cap reached</strong> without a match: "No punches left — Undo, Extra Punch, or Restart";
       Extra Punch uses stock, then VIP's free one, then 40 coins, max 2 per level</span></li>
-<li class="task"><input type="checkbox"><span>Hard level (every 10th): crown badge, 2× coins</span></li>
-<li class="task"><input type="checkbox"><span>Skip level is offered after 3 restarts or 2 minutes on one level (rewarded ad; 1 star, no
-      coins); never in the Daily</span></li>
+<li class="task"><input type="checkbox"><span>Hard level (every 10th): trophy badge in the top bar and on the level tile, 2× coins</span></li>
+<li class="task"><input type="checkbox"><span>Skip level is offered after 3 restarts or 2 minutes on the frontier level (rewarded ad; no
+      stars, coins or album card); never in the Daily</span></li>
 </ul>
 <h2>2. Performance (preview build, low/mid-range phone)</h2>
 <p>Measure with <code>adb shell dumpsys gfxinfo com.foldly.paper.app framestats</code> (reset before each
@@ -228,13 +230,15 @@ scenario) or Android Studio's profiler. Target: steady 60 fps, no janky frames.<
 <ul>
 <li class="task"><input type="checkbox"><span>Shop prices are the store's localized <code>priceString</code>; VIP rows show price, period,
       auto-renewal note and Terms/Privacy links</span></li>
-<li class="task"><input type="checkbox"><span>Buy <code>coins_500</code> as a guest: +500 coins once; then the sign-in prompt appears prominently</span></li>
+<li class="task"><input type="checkbox"><span>Buy <code>coins_500</code> as a guest: +500 coins once; then the Shop's "Keep your coins safe" sign-in dialog appears (not when the
+      account is unavailable)</span></li>
 <li class="task"><input type="checkbox"><span>Cancel in the Play sheet: nothing granted; declined test card: error toast</span></li>
 <li class="task"><input type="checkbox"><span>Coin bundles (3 hints for 60, 3 extra punches for 100) ask for confirmation and spend/grant
       in one step</span></li>
 <li class="task"><input type="checkbox"><span><strong>Remove Ads</strong>: interstitials stop; restore on reinstall brings it back</span></li>
 <li class="task"><input type="checkbox"><span><strong>Starter Pack</strong> after level 8 with its 72-hour countdown: 1,500 coins, 10 hints, 5 extra
-      punches and the Aurora skin, once; the banner disappears; ads are not removed</span></li>
+      punches and the Aurora skin, once; the countdown ribbon on Home's Shop tile and the Shop's offer row disappear; ads are not
+      removed</span></li>
 <li class="task"><input type="checkbox"><span><strong>VIP</strong> weekly then monthly: Gold skin, badge, free Extra Punch per level, daily +100 coins
       and +3 hints, no interstitials; Manage Subscription opens Play; expiry removes the perks</span></li>
 <li class="task"><input type="checkbox"><span><strong>Restore</strong> on a reinstall: Remove Ads, VIP, Aurora return; consumables don't (the UI says
@@ -259,24 +263,37 @@ scenario) or Android Studio's profiler. Target: steady 60 fps, no janky frames.<
 </ul>
 <h2>8. Notifications</h2>
 <ul>
-<li class="task"><input type="checkbox"><span>No permission prompt on launch; soft prompt after winning level 3; "Allow" → Android 13+
-      system dialog; dismissed → asked once more after level 15</span></li>
+<li class="task"><input type="checkbox"><span>No permission prompt on launch; the "Get reminders?" soft prompt appears when leaving the
+      win screen (Next, Replay or Home) after the first win from level 3, and that action then goes
+      ahead; "Allow" → Android 13+ system dialog; "Not now", Back or a backdrop tap → asked once more
+      after a win from level 15; never in the Daily</span></li>
+<li class="task"><input type="checkbox"><span><strong>Settings → Notifications</strong>: the toggle is on only with permission granted; turning it on
+      asks Android again or, when blocked, opens the app's Android settings; while blocked a note and
+      "Open Android settings" show; turning it off cancels every scheduled reminder</span></li>
 <li class="task"><input type="checkbox"><span><code>daily_ready</code> 10:30, <code>gift_ready</code> 18:00, <code>streak_risk</code> 20:00 (streak ≥ 2): at most one a
       day, none 22:00–08:00, localized in the app language; comeback after +1, +3, +7, +14 days
       then stop</span></li>
 <li class="task"><input type="checkbox"><span>Small monochrome icon in the status bar (not a white square), accent color in the shade</span></li>
 <li class="task"><input type="checkbox"><span>Tapping opens Daily or Home via <code>foldly://</code>; no banners during play</span></li>
 <li class="task"><input type="checkbox"><span>Time-zone and DST change: reminders follow local wall-clock times</span></li>
+<li class="task"><input type="checkbox"><span>Change the language in Settings: pending reminders are rescheduled in the new language</span></li>
+<li class="task"><input type="checkbox"><span><strong>Rating prompt</strong> (Play-installed internal-track build; sideloaded and debug builds never
+      show Play's sheet): three 3-star wins in a row from level 10 request Play's review sheet when the
+      win overlay appears; not within 2 minutes of an ad; at most once per 60 days and 3 times in all</span></li>
+<li class="task"><input type="checkbox"><span><strong>Analytics</strong>: a debug build logs <code>analytics &lt;event&gt;</code> lines in Metro for app open, level
+      start/complete, folds, punches, hints, ads, purchases and settings; a preview or production build
+      logs none and sends nothing</span></li>
 </ul>
 <h2>9. Sign-in and accounts</h2>
 <ul>
 <li class="task"><input type="checkbox"><span><strong>Google sign-in on a Play-installed copy</strong> (Play App Signing SHA) and on the preview APK
       (upload key SHA); a missing SHA shows a toast (DEVELOPER_ERROR 10), not a crash</span></li>
 <li class="task"><input type="checkbox"><span>Cancel the picker: silent; no Play services: its own toast; airplane mode: network toast</span></li>
-<li class="task"><input type="checkbox"><span>Home sign-in card after level 5 and after any guest purchase</span></li>
+<li class="task"><input type="checkbox"><span>Sign-in lives in <strong>Settings → Account</strong> (Home has no sign-in card); the Shop shows the sign-in
+      dialog after a guest buys a consumable; the Daily screen's leaderboard card prompts guests</span></li>
 <li class="task"><input type="checkbox"><span>Cloud save across two phones: highest level, best stars, album union, balances not summed</span></li>
 <li class="task"><input type="checkbox"><span>Sign out: local progress stays; Remove Ads/VIP leave until sign-in or restore</span></li>
-<li class="task"><input type="checkbox"><span><strong>Delete account</strong> in Settings (double confirm) and on <code>/delete-account.html</code>: Firestore data,
+<li class="task"><input type="checkbox"><span><strong>Delete account</strong> in Settings (double confirm) and on <code>https://foldly-app.web.app/delete-account</code>: Firestore data,
       leaderboard entries and the Auth user are gone; the app continues as a guest</span></li>
 <li class="task"><input type="checkbox"><span>Build without Firebase config: "disabled" mode, no crash</span></li>
 </ul>
@@ -284,8 +301,14 @@ scenario) or Android Studio's profiler. Target: steady 60 fps, no janky frames.<
 <ul>
 <li class="task"><input type="checkbox"><span><strong>RTL Arabic</strong>: UI chrome mirrored; the paper board and minimap stay LTR; screen-reader fold
       labels say left/right</span></li>
-<li class="task"><input type="checkbox"><span>All 13 languages: no truncated or overlapping text (long German/Russian on 360 dp), plurals
-      correct</span></li>
+<li class="task"><input type="checkbox"><span>All 13 languages: no truncated or overlapping text (long German/Russian on 360 dp; Home's
+      four tiles, the Play button, the action bar and the segmented controls), plurals correct</span></li>
+<li class="task"><input type="checkbox"><span><strong>Fonts</strong>: Baloo 2 headings and Nunito text in Latin-script languages and Hindi headings;
+      Russian headings, Arabic, Japanese and Korean use the system font with no missing-glyph boxes</span></li>
+<li class="task"><input type="checkbox"><span><strong>Look</strong>: sky-blue paper background on every screen; raised buttons press down; Home shows
+      the coin pill (with + to the Shop), the daily gift and settings buttons (plus the VIP badge for
+      VIP), the folding hero with the wordmark and "Level N", Play, any resume banner, the Daily card
+      and the Levels / Album / Themes / Shop tiles</span></li>
 <li class="task"><input type="checkbox"><span><strong>TalkBack</strong>: creases and cells have labels ("Vertical crease 2, between columns 2 and 3");
       the target pattern is described in text</span></li>
 <li class="task"><input type="checkbox"><span><strong>High-contrast mode</strong> and color-blind cues: back side hatch, wrong holes with X, target

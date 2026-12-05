@@ -6,8 +6,11 @@ One Markdown file per Google Play listing language: 14 listings for the app's 13
 `hi.md`, `ja.md`, `ko.md` (spec §18, §23, §25). Play has no plain `es` listing, so Spanish ships
 twice; the app itself has one `es` locale.
 
-These were written **from the Foldly spec before the app was built**. Re-check them against the
-finished build before uploading.
+They were first written from the Foldly spec, then rewritten on 2026-12-05 against the Phase 5
+build: 300 levels in 10 chapters, the Daily puzzle (streak, day-7 chest, verified leaderboard),
+the Album, paper themes and hole shapes, hints and Extra Punches, optional reminders, guest play
+without sign-in, the "origami arcade" look, and the current ads and purchases. Re-check them
+against the release build before uploading.
 
 ## Format
 
@@ -21,6 +24,8 @@ Each file has:
 5. `## Full description (n/4000 characters)`: plain text; Play allows simple line breaks and
    bullet characters, no HTML or Markdown formatting.
 6. `## Keyword suggestions`: search terms to weave into the texts (Play has no keyword field).
+7. `en.md` only: `## Play Console declarations`, the ads, in-app purchase and data answers the
+   texts must agree with (not listing text).
 
 Counts are Unicode code points, which is what the Play Console counts. Recount after every edit, for
 example with `node -e 'console.log([...require("fs").readFileSync(0,"utf8").trim()].length)'` on the
@@ -36,12 +41,15 @@ The English listing is a draft written against the spec's features; the other 13
 
 - **Native-speaker review** of all 13 languages: natural phrasing, store-search terms people
   actually use, and RTL punctuation in Arabic.
-- A **truthfulness check** against the build: 300 precomputed levels in 10 chapters (endless
-  after), grid sizes 3×3 to 8×8, the paper skins and hole shapes that actually ship (the texts name
-  Kraft, Washi, Blueprint, stars and hearts), the verified daily leaderboard (needs sign-in), the 13
-  languages, ads (rewarded and interstitial; Remove Ads removes only the ads between levels),
-  in-app purchases (coin packs, Remove Ads, Starter Pack, VIP weekly/monthly auto-renewing). Do not
-  promise anything the build lacks ("no ads", "no internet ever needed").
+- A **truthfulness check** against the build: 300 precomputed levels in 10 chapters (new levels
+  keep coming after), grid sizes 3×3 to 8×8, a hard level every 10th level (double coins), the
+  paper skins and hole shapes that actually ship (the texts name Kraft, Washi, Blueprint, Sunset,
+  stars, hearts and flowers), the day-7 chest (coins, hints, an Extra Punch), the verified daily
+  leaderboard (needs sign-in), optional local reminders (at most one a day, never 22:00–08:00,
+  off in Settings), the 13 languages, ads (rewarded and interstitial, interstitials only after a
+  win from level 6; Remove Ads removes only the ads between levels), in-app purchases (coin packs,
+  Remove Ads, Starter Pack, VIP weekly/monthly auto-renewing). Do not promise anything the build
+  lacks ("no ads", "no internet ever needed").
 - A **policy check**: no ranking claims ("#1", "best"), no competitor or other games' names, no
   keyword stuffing, no emoji-heavy or all-caps titles, no prices or promotions in the title.
 
@@ -49,7 +57,7 @@ The English listing is a draft written against the spec's features; the other 13
 
 | Asset                | Requirement                                                                                      | Status |
 | -------------------- | ------------------------------------------------------------------------------------------------ | ------ |
-| App icon             | 512 × 512 PNG, 32-bit, ≤ 1 MB (Play applies the rounded mask)                                    | To do: export from the app's `icon.png` (`yarn gen:assets`) → `assets/play-icon-512.png` |
+| App icon             | 512 × 512 PNG, 32-bit, ≤ 1 MB (Play applies the rounded mask)                                    | Done: `assets/play-icon-512.png` (128 KB; the new indigo-to-violet icon with the folded white sheet, coral dog-ear and two mirrored stars), drawn by `yarn assets:generate` |
 | Feature graphic      | 1024 × 500 JPG or **24-bit PNG, no alpha** (flatten with `sharp`); keep text away from edges     | To do → `assets/feature-graphic.png` |
 | Phone screenshots    | 2–8 per language, 9:16 portrait, at least 1080 × 1920 recommended (4+ for promotion eligibility) | To do (needs the running app) |
 | 7-inch tablet shots  | Optional, up to 8                                                                                | Optional |

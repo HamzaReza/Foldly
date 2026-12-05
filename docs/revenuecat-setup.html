@@ -410,7 +410,7 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
       Copy the whole output, including <code>Bearer </code>.
     </div></li>
     <li><label class="ck"><input type="checkbox" data-id="s47"><span class="box" aria-hidden="true"></span></label><div class="body">Store it as the Functions secret, then deploy (from the <code>~/Desktop/foldly</code> folder):
-      <div class="cmd">firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET
+      <div class="cmd">firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH
 <span class="c"># paste the full "Bearer …" value when asked</span>
 firebase deploy --only firestore
 firebase deploy --only functions</div>

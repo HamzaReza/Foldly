@@ -2,8 +2,6 @@
   "signInGoogle": "Google ile giriş yap",
   "signingIn": "Giriş yapılıyor…",
   "benefit": "Jetonlarını ve ilerlemeni yedekle, yeni bir telefonda devam et ve günlük sıralamaya katıl.",
-  "cardTitle": "Jetonlarını korumak ve sıralamaya katılmak için giriş yap",
-  "cardDismiss": "Giriş kartını kapat",
   "signedIn": "Giriş yapıldı. İlerlemen yedeklendi.",
   "signedInAs": "{{name}} olarak giriş yapıldı. İlerlemen yedeklendi.",
   "signedOut": "Çıkış yapıldı. İlerlemen bu telefonda kalır.",

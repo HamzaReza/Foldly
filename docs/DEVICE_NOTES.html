@@ -152,6 +152,25 @@ adb shell dumpsys meminfo com.foldly.paper.app
 adb shell am start -W com.foldly.paper.app/.MainActivity   # cold start time
 </code></pre>
 <p>Measure on a release-type build (<code>yarn preview</code>), never on a debug build.</p>
+<h2>Reminders, the rating prompt and analytics</h2>
+<p>Reminders are local notifications scheduled with Android's alarm service (no push server), so
+they can be inspected on the phone:</p>
+<pre><code class="language-sh">adb shell dumpsys notification | grep -A3 com.foldly.paper.app   # channel "reminders" and posted reminders
+adb shell dumpsys alarm | grep -c com.foldly.paper.app           # scheduled reminder alarms (0 when the toggle is off)
+adb shell pm revoke com.foldly.paper.app android.permission.POST_NOTIFICATIONS   # Android 13+: test the "blocked" state
+</code></pre>
+<ul>
+<li>The soft prompt's state lives in the settings store, so seeing it again needs a fresh install
+  (or <code>adb shell pm clear com.foldly.paper.app</code>, which also erases progress).</li>
+<li>Play's rating sheet only appears in a copy installed from Play (internal testing track); a
+  sideloaded preview or debug build requests it and nothing shows, and the request may still be
+  counted in the app's <code>foldly.review</code> state (it is not counted when Play reports the API as
+  unavailable).</li>
+<li>Debug builds print every analytics event in Metro as <code>analytics &lt;event&gt; {…}</code>; preview and
+  production builds print none and send nothing.</li>
+<li>The launcher icon, splash and notification icon come from <code>yarn assets:generate</code> and need a
+  native rebuild to change on the phone.</li>
+</ul>
 <h2>Screenshots for the store</h2>
 <ul>
 <li>Use one phone size for every screenshot, portrait, 1080 × 1920 or larger.</li>

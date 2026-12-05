@@ -48,8 +48,8 @@
   "boardEmpty": "今日はまだ確認済みのスコアがありません。一番乗りを目指そう！",
   "boardPending": "スコアは確認後にここに表示されます。",
   "boardJoin": "今日のパズルを解いてランキングに参加しよう。",
-  "boardUpdated": "更新: {{time}}",
-  "boardOffline": "オフライン。最終更新: {{time}}",
+  "boardUpdated": "更新：{{time}}",
+  "boardOffline": "オフライン。最終更新：{{time}}",
   "boardRank": "{{rank}} 位",
   "boardYou": "あなた",
   "boardActions_other": "{{count}} 手"
