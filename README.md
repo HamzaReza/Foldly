@@ -34,6 +34,14 @@ Use `yarn` for everything and `npx expo install` for Expo packages. Never npm or
 | `yarn export:android`       | `expo export --platform android` (JS bundle check, output in `dist/`)       |
 | `yarn gen:assets`      | Draws the app icon, splash, notification icon and 512 px Play Store icon    |
 
+### Store screenshots build
+
+`yarn preview:shots` builds `dist/foldly-shots.apk` with the `screenshots` EAS profile (the preview
+profile plus `EXPO_PUBLIC_DEMO_PROGRESS=1`). On first launch, signed out, it seeds a mid-game
+player (`src/services/demoProgress.ts`): frontier at level 130, 2,450 coins, a 6-day daily streak,
+the Sunset skin and Star hole shape equipped. Production and preview never set the variable, so the
+seed is dead code there. Never ship this APK.
+
 ## Puzzle engine (`shared/fold`)
 
 Plain TypeScript, integer math only, no React Native or Node imports, so the app, Jest and Cloud
@@ -199,7 +207,6 @@ overlay does not show `WinOutcome.albumRewards` yet.
   `scripts/sync-shared.mjs`; never edit the copies.
 - Rules: `firebase/firestore.rules`, indexes: `firebase/firestore.indexes.json`. Deploy rule
   changes before shipping a client that writes new fields.
-- The shared contract the three parts were built against is `handoff/phase3-contract.md`.
 
 ## Phase 4: Monetization
 
@@ -214,8 +221,7 @@ overlay does not show `WinOutcome.albumRewards` yet.
   `EXPO_PUBLIC_ADS_USE_TEST_IDS=true`; production needs the `EXPO_PUBLIC_ADMOB_*` ids or ads are
   disabled. Ads start from level 5 after UMP consent. Interstitial rules: `src/game/adScheduler.ts`.
   Grant ad rewards only when `showRewarded` returns `{ ok: true }`.
-- Shop: `app/shop.tsx` and `src/ui/shop/*`. The contract the three parts were built against is
-  `handoff/phase4-contract.md`.
+- Shop: `app/shop.tsx` and `src/ui/shop/*`.
 
 ## Phase 5: Retention and polish
 
@@ -235,7 +241,7 @@ overlay does not show `WinOutcome.albumRewards` yet.
   `assets/images/` and `store-listing/assets/play-icon-512.png`. Re-run it after a palette or motif
   change, then rebuild the native app; the icon, the notifications plugin and `expo-store-review`
   all need a native rebuild.
-- Design system (`src/ui`, "Origami arcade", `handoff/ui-revamp-brief.md`): colours, tones, spacing,
+- Design system (`src/ui`, "Origami arcade", DECISIONS rows 200–214): colours, tones, spacing,
   radii and lip heights are in `tokens.ts`. Shared components:
   - `Text` (variants display, title, heading, body, label, caption, number); use it instead of the
     React Native `Text`.

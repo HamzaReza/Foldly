@@ -51,3 +51,12 @@ yarn-error.*
 *.tsbuildinfo
 .firebase/
 
+
+# Promo video: phone captures and build scratch (scripts/promo/build-promo.sh)
+scripts/promo/raw/
+scripts/promo/work/
+# Store capture scratch: plan, calibration captures, reveal alternates (scripts/capture)
+scripts/capture/out/
+
+# Raw phone captures for the store screenshots (scripts/capture)
+store-listing/assets/screenshots/raw/

@@ -69,6 +69,8 @@
     "gen:sounds": "node scripts/generate-sounds.mjs",
     "gen:assets": "node scripts/generate-assets.mjs",
     "screenshots:compose": "node scripts/compose-screenshots.mjs",
+    "promo:build": "bash scripts/promo/build-promo.sh",
+    "store:capture": "bash scripts/capture/capture-store.sh",
     "export:android": "expo export --platform android",
     "functions:build": "yarn --cwd functions build",
     "functions:test": "yarn --cwd functions test",
@@ -78,6 +80,7 @@
     "gen:all": "yarn gen:assets && yarn gen:sounds && yarn gen:levels && yarn sync:shared",
     "build": "rm -rf $HOME/.eas-build-local && EAS_LOCAL_BUILD_WORKINGDIR=$HOME/.eas-build-local eas build -p android --profile production --local --output dist/foldly.aab",
     "preview": "rm -rf $HOME/.eas-build-local && EAS_LOCAL_BUILD_WORKINGDIR=$HOME/.eas-build-local eas build -p android --profile preview --local --output dist/foldly-preview.apk",
+    "preview:shots": "rm -rf $HOME/.eas-build-local && EAS_LOCAL_BUILD_WORKINGDIR=$HOME/.eas-build-local eas build -p android --profile screenshots --local --output dist/foldly-shots.apk",
     "submit": "eas submit -p android --profile production --path dist/foldly.aab",
     "release": "yarn build && yarn submit"
   },

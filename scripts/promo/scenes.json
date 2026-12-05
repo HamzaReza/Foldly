@@ -1,0 +1,134 @@
+{
+  "fps": 30,
+  "transition": 0.5,
+  "intro": 2.8,
+  "outro": 3.8,
+  "capture": {
+    "width": 864,
+    "height": 1920,
+    "cropTop": 88,
+    "cropBottom": 40,
+    "cropLeft": 0,
+    "cropRight": 0
+  },
+  "audio": {
+    "music": 0.5,
+    "gainDb": 8.5,
+    "sfxVolume": {
+      "crease": 0.5,
+      "fold": 0.55,
+      "punch": 0.6,
+      "unfold": 0.55,
+      "star": 0.4,
+      "win": 0.6,
+      "tap": 0.35
+    }
+  },
+  "scenes": [
+    {
+      "id": "fold",
+      "clip": "foldly_clip1.mp4",
+      "in": 1.3,
+      "out": 6.48,
+      "speed": 1.25,
+      "hold": 0,
+      "headline": "Fold\n*the paper*",
+      "sub": "Pick a crease and fold it over",
+      "side": "right",
+      "slide": "left",
+      "glow": "#4DA8F5",
+      "transition": "fade",
+      "sfx": [
+        { "sound": "crease", "at": 2.1 },
+        { "sound": "fold", "at": 2.95 },
+        { "sound": "crease", "at": 4.56 },
+        { "sound": "fold", "at": 5.5 }
+      ]
+    },
+    {
+      "id": "punch",
+      "clip": "foldly_clip1.mp4",
+      "in": 7.17,
+      "out": 12.79,
+      "speed": 1.2,
+      "hold": 0,
+      "headline": "One punch,\n*many holes*",
+      "sub": "Every layer of the stack gets the shape",
+      "side": "left",
+      "slide": "right",
+      "glow": "#FF5E45",
+      "transition": "slideleft",
+      "sfx": [
+        { "sound": "tap", "at": 7.77 },
+        { "sound": "punch", "at": 9.48 },
+        { "sound": "punch", "at": 11.02 },
+        { "sound": "punch", "at": 12.48 }
+      ]
+    },
+    {
+      "id": "unfold",
+      "clip": "foldly_clip1.mp4",
+      "in": 12.64,
+      "out": 15.3,
+      "speed": 1,
+      "hold": 1.2,
+      "headline": "Unfold\n*the pattern*",
+      "sub": "Match the target to win",
+      "side": "right",
+      "slide": "left",
+      "glow": "#FFC53D",
+      "transition": "slideleft",
+      "sfx": [
+        { "sound": "unfold", "at": 12.73 },
+        { "sound": "unfold", "at": 13.09 },
+        { "sound": "win", "at": 13.45 }
+      ]
+    },
+    {
+      "id": "levels",
+      "clip": "foldly_clip2.mp4",
+      "in": 1,
+      "out": 7,
+      "speed": 1.3,
+      "hold": 0,
+      "headline": "300 levels\n*in 10 chapters*",
+      "sub": "From first folds to brain-twisters",
+      "side": "left",
+      "slide": "right",
+      "glow": "#2EC4A0",
+      "transition": "slideleft",
+      "sfx": []
+    },
+    {
+      "id": "daily",
+      "clip": "foldly_clip3.mp4",
+      "in": 1.5,
+      "out": 2.8,
+      "speed": 1,
+      "hold": 3,
+      "headline": "A new puzzle\n*every day*",
+      "sub": "",
+      "side": "right",
+      "slide": "left",
+      "glow": "#F2649A",
+      "transition": "slideleft",
+      "sfx": []
+    },
+    {
+      "id": "themes",
+      "clip": "foldly_clip4.mp4",
+      "in": 1,
+      "out": 7,
+      "speed": 1.3,
+      "hold": 0,
+      "headline": "Collect papers\n*and shapes*",
+      "sub": "",
+      "side": "left",
+      "slide": "right",
+      "glow": "#8B6CF6",
+      "transition": "slideleft",
+      "sfx": []
+    }
+  ],
+  "outroTransition": "fade"
+}

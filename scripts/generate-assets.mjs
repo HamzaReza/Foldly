@@ -4,7 +4,7 @@
  * image is an SVG built here and rasterised with sharp, so running the script twice gives the same
  * files.
  *
- * The mark is "Paper Buddy" (DECISIONS row 215, picked from docs/icon-concepts.html): a white sheet
+ * The mark is "Paper Buddy" (DECISIONS row 215, picked from 6 concepts): a white sheet
  * of paper with a face, tilted a little, whose top-right corner is folded down as a coral dog-ear
  * like a hair flick. Big glossy navy eyes, pink blush, a small smile and a star punched through
  * its lower-right corner. It floats over a soft ground shadow on a sky-blue radial gradient, with
@@ -32,11 +32,12 @@
  * Checks: the foreground, monochrome and splash images stay inside their mask circles, the
  * notification icon is pure white, and the feature graphic is 1024 × 500 RGB without alpha.
  *
- * Usage: `yarn gen:assets` (`ASSETS_OUT_DIR` / `STORE_OUT_DIR` redirect the output).
+ * Usage: `yarn gen:assets` (`ASSETS_OUT_DIR` / `STORE_OUT_DIR` redirect the output). The buddy,
+ * `place`, `skyDisc` and the display font are exported for the promo video (scripts/promo/).
  */
 import { Buffer } from 'node:buffer';
 import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -46,8 +47,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = process.env.ASSETS_OUT_DIR ?? join(ROOT, 'assets', 'images');
 const STORE_DIR = process.env.STORE_OUT_DIR ?? join(ROOT, 'store-listing', 'assets');
 
-/** Colours from the UI palette (handoff/ui-revamp-brief.md) and the Paper Buddy concept. */
-const COLORS = {
+/** Colours from the UI palette (src/ui/tokens.ts) and the Paper Buddy concept. */
+export const COLORS = {
   skyPale: '#D3EEFF',
   skyLight: '#8FCCFF',
   sky: '#4DA8F5',
@@ -197,7 +198,7 @@ const ICON_CONFETTI = [
  * The full-colour buddy in the 512 space. `ground` adds the soft floor shadow under it. The star
  * is punched with a mask; `starFill` paints what shows through it (none: the real background).
  */
-function buddy(id, { ground = true, starFill } = {}) {
+export function buddy(id, { ground = true, starFill } = {}) {
   const I = (n) => `${id}-${n}`;
   const U = (n) => `url(#${id}-${n})`;
   const eyes = EYES.map(
@@ -284,7 +285,7 @@ function silhouette(id, color, { gap, face = 'full' }) {
 }
 
 /** Places 512-space content so that the sheet's centre (BODY_CX, cy) lands on (x, y), scaled by `k`. */
-const place = (x, y, k, body, cy = SHEET_CY) =>
+export const place = (x, y, k, body, cy = SHEET_CY) =>
   `<g transform="translate(${x} ${y}) scale(${k}) translate(${-BODY_CX} ${-cy})">${body}</g>`;
 
 /** Full-bleed launcher / store icon: the concept, with the sheet centred on the canvas. */
@@ -385,13 +386,13 @@ async function checkNotificationIcon(file) {
 const FEATURE_W = 1024;
 const FEATURE_H = 500;
 /** Heavy rounded faces first; Helvetica Neue / Arial keep it heavy where those are missing. */
-const DISPLAY_FONT = `'SF Pro Rounded', 'Arial Rounded MT Bold', 'Helvetica Neue', Arial, sans-serif`;
+export const DISPLAY_FONT = `'SF Pro Rounded', 'Arial Rounded MT Bold', 'Helvetica Neue', Arial, sans-serif`;
 
 /**
  * A sky disc behind the buddy, so the white sheet stands out from the pale paper background: the
  * icon's gradient, a pale rim and a soft shadow.
  */
-function skyDisc(cx, cy, r, id) {
+export function skyDisc(cx, cy, r, id) {
   return `
   <defs>
     <radialGradient id="${id}-disc" cx="35%" cy="25%" r="85%">${stops([
@@ -502,7 +503,10 @@ async function main() {
   for (const file of written) console.log(`wrote ${file}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+/** Runs only as a script, so `scripts/promo/make-layers.mjs` can import the buddy drawing. */
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
