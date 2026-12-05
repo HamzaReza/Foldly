@@ -1,18 +1,22 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { canAddExtraPunch, canUndo, hasWrongHole } from '@/game/controller';
+import { canOfferSkip } from '@/game/adScheduler';
 import { usePlaySession } from '@/game/usePlaySession';
 import { Board } from '@/render/Board';
 import { useBoardTheme } from '@/render/useBoardTheme';
+import { ensureAdsStarted, maybeShowInterstitial, useAdsAvailable } from '@/services/ads';
 import { resumeTarget, useGameStore } from '@/state/gameStore';
 import { useProgressStore } from '@/state/progressStore';
 import { effectiveQuality, effectiveReducedMotion } from '@/state/settingsModel';
 import { useSettingsStore } from '@/state/settingsStore';
+import { SKIP_CHIP_SPACE, SkipLevelChip } from '@/ui/ads/SkipLevelChip';
+import { SkipLevelDialog } from '@/ui/ads/SkipLevelDialog';
 import { DailyStuckOverlay } from '@/ui/daily/DailyStuckOverlay';
 import { DailyWinOverlay } from '@/ui/daily/DailyWinOverlay';
 import { shareDaily } from '@/ui/daily/shareDaily';
@@ -77,6 +81,8 @@ export default function Play() {
   const coins = useProgressStore((s) => s.coins);
   const hintStock = useProgressStore((s) => s.hints);
   const extraPunchStock = useProgressStore((s) => s.extraPunches);
+  const frontier = useProgressStore((s) => s.level);
+  const adsAvailable = useAdsAvailable();
   const { skin, shape } = useBoardTheme();
 
   const reducedMotion = effectiveReducedMotion(motionSetting, systemReducedMotion);
@@ -101,6 +107,11 @@ export default function Play() {
     daily,
   });
   const { game, layout, overlay, setOverlay, guide, selected, mode, caption, toast } = session;
+
+  // Ads start (consent, then the SDK) once the player reaches the start of level 5 (spec §15).
+  useEffect(() => ensureAdsStarted(frontier), [frontier]);
+  const { showToast } = session;
+  const adUnavailable = useCallback(() => showToast('ads.notReady'), [showToast]);
 
   const target = useMemo(() => Array.from(game.level.target), [game.level.target]);
 
@@ -127,6 +138,29 @@ export default function Play() {
     [setOverlay],
   );
   const openPause = useCallback(() => setOverlay({ kind: 'pause' }), [setOverlay]);
+  const openSkip = useCallback(() => setOverlay({ kind: 'skipLevel' }), [setOverlay]);
+
+  // Next after a win: the next level opens at once and an interstitial may cover it (it never
+  // blocks; the scheduler decides, spec §15). Reads the board's level at press time.
+  const levelNumber = game.levelNumber;
+  const nextAfterWin = useCallback(() => {
+    session.openLevel(levelNumber + 1, false);
+    void maybeShowInterstitial({ level: levelNumber, daily: false, skipped: false });
+  }, [levelNumber, session]);
+  const winCoins = overlay.kind === 'win' ? overlay.coins : 0;
+  const doubleCoins = useMemo(
+    () =>
+      adsAvailable
+        ? {
+            onEarned: () =>
+              useProgressStore
+                .getState()
+                .grantReward({ coins: winCoins, hints: 0, extraPunches: 0 }),
+            onUnavailable: adUnavailable,
+          }
+        : null,
+    [adUnavailable, adsAvailable, winCoins],
+  );
 
   // Back in a level opens Pause; every overlay registers its own handler on top (spec §10). Only
   // while the level is the focused screen: with Settings or Themes pushed over it, Back belongs to
@@ -138,6 +172,12 @@ export default function Play() {
   const suggestedSide =
     guide !== null && guide.kind === 'fold' && guide.crease === selected ? guide.side : null;
   const bottomOverlayY = height - layout.toolbar.y + spacing.sm;
+  const showSkip =
+    adsAvailable &&
+    session.stuckLong &&
+    overlay.kind === 'none' &&
+    canOfferSkip(game, daily !== null, frontier);
+  const aboveSkip = bottomOverlayY + (showSkip ? SKIP_CHIP_SPACE : 0);
 
   return (
     <View style={styles.root} onLayout={revealApp}>
@@ -182,7 +222,8 @@ export default function Play() {
         onPause={openPause}
         title={daily !== null ? t('daily.hudTitle') : undefined}
       />
-      {caption !== null ? <TutorialCaption caption={caption} bottom={bottomOverlayY} /> : null}
+      {caption !== null ? <TutorialCaption caption={caption} bottom={aboveSkip} /> : null}
+      {showSkip ? <SkipLevelChip bottom={bottomOverlayY} onPress={openSkip} /> : null}
       <Toolbar
         rect={layout.toolbar}
         mode={mode}
@@ -206,7 +247,7 @@ export default function Play() {
         <Toast
           id={toast.id}
           text={t(toast.key, toast.params ?? {})}
-          bottom={bottomOverlayY + (caption !== null ? 44 : 0)}
+          bottom={aboveSkip + (caption !== null ? 44 : 0)}
           onDone={session.clearToast}
         />
       ) : null}
@@ -250,6 +291,10 @@ export default function Play() {
           coins={coins}
           reducedMotion={reducedMotion}
           onClose={closeCoins}
+          onShop={() => {
+            closeCoins();
+            router.push('/shop');
+          }}
         />
       ) : null}
       {overlay.kind === 'confirmRestart' ? (
@@ -266,9 +311,19 @@ export default function Play() {
           actions={overlay.actions}
           albumRewards={overlay.albumRewards}
           reducedMotion={reducedMotion}
-          onNext={() => session.openLevel(game.levelNumber + 1, false)}
+          doubleCoins={doubleCoins}
+          onNext={nextAfterWin}
           onReplay={() => session.openLevel(game.levelNumber, false)}
           onHome={goHome}
+        />
+      ) : null}
+      {overlay.kind === 'skipLevel' ? (
+        <SkipLevelDialog
+          level={game.levelNumber}
+          reducedMotion={reducedMotion}
+          onSkip={session.skipLevel}
+          onUnavailable={adUnavailable}
+          onCancel={closeOverlay}
         />
       ) : null}
       {overlay.kind === 'dailyWin' ? (

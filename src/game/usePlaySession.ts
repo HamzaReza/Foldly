@@ -34,6 +34,7 @@ import {
   UNFOLD_STEP_MS,
   WIN_HOLD_MS,
 } from '@/render/timings';
+import { noteLevelWonForAds } from '@/services/ads';
 import { playSound } from '@/services/audio';
 import { hapticCrease, hapticError, hapticFold, hapticPunch, hapticWin } from '@/services/haptics';
 import { selectDailySnapshotFor, useGameStore } from '@/state/gameStore';
@@ -71,6 +72,7 @@ import {
   type GameInput,
   type StuckReason,
 } from './controller';
+import { SKIP_AFTER_MS, SKIP_AFTER_RESTARTS } from './adScheduler';
 import type { AlbumChapterReward } from './chapters';
 import {
   hintFromResult,
@@ -132,7 +134,9 @@ export type PlayOverlay =
       chest: Reward | null;
     }
   /** Restart after a hint or Extra Punch in this attempt; Cancel returns to `back`. */
-  | { kind: 'confirmRestart'; back: PlayOverlay };
+  | { kind: 'confirmRestart'; back: PlayOverlay }
+  /** "Skip this level?" with its rewarded ad (spec §11). */
+  | { kind: 'skipLevel' };
 
 export type ToastKey =
   | 'hint.searching'
@@ -140,7 +144,8 @@ export type ToastKey =
   | 'hint.capped'
   | 'actions.extraPunchLimit'
   | 'actions.extraPunchAdded'
-  | 'daily.overLimit';
+  | 'daily.overLimit'
+  | 'ads.notReady';
 
 export interface Toast {
   id: number;
@@ -253,6 +258,9 @@ export function usePlaySession(options: PlaySessionOptions) {
   const [overlay, setOverlay] = useState<PlayOverlay>({ kind: 'none' });
   const [toast, setToast] = useState<Toast | null>(null);
   const [hintBusy, setHintBusy] = useState(false);
+  /** Restarts of the level on the board, and whether the player has looked stuck long enough. */
+  const restarts = useRef(0);
+  const [stuckLong, setStuckLong] = useState(false);
 
   const optionsRef = useRef({ width, height, insets, reducedMotion, high });
   useEffect(() => {
@@ -391,6 +399,10 @@ export function usePlaySession(options: PlaySessionOptions) {
       gate.reset();
       animator.cancelAll();
       animator.setBusy(false);
+      if (levelNumber !== gameRef.current.levelNumber) {
+        restarts.current = 0;
+        setStuckLong(false);
+      }
       const next = openingState(levelNumber, resume, dailyKey);
       commit(next.game);
       presentGame(next.game, layoutFor(next.game.level));
@@ -422,6 +434,14 @@ export function usePlaySession(options: PlaySessionOptions) {
     if (!opening.game.won) persist(opening.game);
     return cancelPending;
   }, [animator, cancelPending, layoutFor, opening, persist, presentGame]);
+
+  // Two minutes on one level (restarts included) also offers Skip level (spec §11).
+  const levelNumber = game.levelNumber;
+  useEffect(() => {
+    if (dailyKey !== null) return;
+    const timer = setTimeout(() => setStuckLong(true), SKIP_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [dailyKey, levelNumber]);
 
   // The window or insets changed (portrait-locked, so rarely): redraw the resting stack.
   useEffect(() => {
@@ -540,6 +560,7 @@ export function usePlaySession(options: PlaySessionOptions) {
               .getState()
               .recordWin({ level: g.levelNumber, stars, hard: g.level.hard })
           : null;
+      if (dailyKey === null) noteLevelWonForAds();
       hapticWin();
       setGuide(null);
       setCaption(null);
@@ -879,6 +900,8 @@ export function usePlaySession(options: PlaySessionOptions) {
     animator.cancelAll();
     animator.setBusy(false);
     const next = restart(gameRef.current);
+    restarts.current += 1;
+    if (restarts.current >= SKIP_AFTER_RESTARTS) setStuckLong(true);
     commit(next);
     animator.showStatic(buildGeometry(next.state, layoutRef.current), holesOf(next));
     setOverlay({ kind: 'none' });
@@ -898,6 +921,15 @@ export function usePlaySession(options: PlaySessionOptions) {
     playSound('tap');
     setOverlay((o) => ({ kind: 'confirmRestart', back: o }));
   }, [restartLevel]);
+
+  /** The skip ad was watched to its reward: the level is passed without stars, coins or card. */
+  const skipLevel = useCallback(() => {
+    const g = gameRef.current;
+    if (dailyKey !== null || g.won) return;
+    useProgressStore.getState().skipLevel(g.levelNumber);
+    useGameStore.getState().clearSnapshot();
+    openLevel(g.levelNumber + 1, false);
+  }, [dailyKey, openLevel]);
 
   const changeMode = useCallback(
     (next: PlayMode) => {
@@ -919,11 +951,15 @@ export function usePlaySession(options: PlaySessionOptions) {
     overlay,
     toast,
     hintBusy,
+    /** The player restarted 3 times or spent 2 minutes here: Skip level may be offered. */
+    stuckLong,
     tutorial: isTutorialLevel(game.levelNumber),
     /** The daily's date key, or null in a numbered level. */
     daily: dailyKey,
     setOverlay,
     clearToast: () => setToast(null),
+    showToast,
+    skipLevel,
     changeMode,
     selectCrease,
     onBoardTap,

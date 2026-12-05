@@ -9,10 +9,19 @@ interface CoinsDialogProps {
   coins: number;
   reducedMotion: boolean;
   onClose: () => void;
+  /** Opens the Shop (spec §12.2: only the dialog inside the Shop itself drops this button). */
+  onShop: () => void;
 }
 
-/** "Not enough coins" (spec §6); the Shop arrives in Phase 4, so it offers Close only. */
-export function CoinsDialog({ item, price, coins, reducedMotion, onClose }: CoinsDialogProps) {
+/** "Not enough coins" (spec §6): Shop (primary) or Close. */
+export function CoinsDialog({
+  item,
+  price,
+  coins,
+  reducedMotion,
+  onClose,
+  onShop,
+}: CoinsDialogProps) {
   const { t } = useTranslation();
   return (
     <Dialog
@@ -26,6 +35,7 @@ export function CoinsDialog({ item, price, coins, reducedMotion, onClose }: Coin
       reducedMotion={reducedMotion}
       testID="coins-dialog"
     >
+      <Button label={t('shop.title')} onPress={onShop} testID="coins-shop" />
       <Button label={t('common.close')} variant="secondary" onPress={onClose} />
     </Dialog>
   );

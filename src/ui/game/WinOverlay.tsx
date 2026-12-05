@@ -8,6 +8,7 @@ import type { AlbumChapterReward } from '@/game/chapters';
 import { STAR_STEP_MS, scaled } from '@/render/timings';
 import { playSound, STAR_RATES } from '@/services/audio';
 import { AlbumRewardNotice } from '@/ui/album/AlbumRewardNotice';
+import { RewardedAdButton } from '@/ui/ads/RewardedAdButton';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { colors, fontSizes, spacing } from '@/ui/tokens';
@@ -20,6 +21,11 @@ interface WinOverlayProps {
   /** Chapter albums this win completed (usually none), paid in the same store update. */
   albumRewards: readonly AlbumChapterReward[];
   reducedMotion: boolean;
+  /**
+   * "Double coins ▶" (a rewarded ad), offered when ads run and the win paid coins. `onEarned`
+   * grants the same coins again; it runs only on the earned-reward event.
+   */
+  doubleCoins: { onEarned: () => void; onUnavailable: () => void } | null;
   onNext: () => void;
   onReplay: () => void;
   onHome: () => void;
@@ -27,8 +33,8 @@ interface WinOverlayProps {
 
 /**
  * Win overlay (spec §11): stars land one by one with rising pings, the coin counter ticks up,
- * then Next (primary), Replay and Home. A win that completes a chapter's album also shows that
- * chapter's reward (spec §8, DECISIONS 52). Double coins arrives with rewarded ads in Phase 4.
+ * then Next (primary), Double coins ▶ (rewarded ad, once), Replay and Home. A win that completes a
+ * chapter's album also shows that chapter's reward (spec §8, DECISIONS 52).
  */
 export function WinOverlay({
   stars,
@@ -36,12 +42,14 @@ export function WinOverlay({
   actions,
   albumRewards,
   reducedMotion,
+  doubleCoins,
   onNext,
   onReplay,
   onHome,
 }: WinOverlayProps) {
   const { t } = useTranslation();
   const [shown, setShown] = useState(0);
+  const [doubled, setDoubled] = useState(false);
   const [coinCount, setCoinCount] = useState(0);
   const step = scaled(STAR_STEP_MS, reducedMotion);
 
@@ -93,10 +101,29 @@ export function WinOverlay({
           {t('win.coins', { count: coinCount })}
         </Text>
       ) : null}
+      {doubled ? (
+        <Text style={styles.bonus} accessibilityLiveRegion="polite" testID="coins-doubled">
+          {t('ads.doubled', { count: coins })}
+        </Text>
+      ) : null}
       {albumRewards.map((reward) => (
         <AlbumRewardNotice key={reward.chapter} reward={reward} />
       ))}
       <Button label={t('win.next')} onPress={onNext} testID="next" />
+      {doubleCoins !== null && coins > 0 && !doubled ? (
+        <RewardedAdButton
+          placement="DOUBLE_COINS"
+          label={t('ads.doubleCoins')}
+          accessibilityLabel={t('ads.doubleCoinsA11y', { count: coins })}
+          onEarned={() => {
+            doubleCoins.onEarned();
+            setDoubled(true);
+            playSound('coin');
+          }}
+          onUnavailable={doubleCoins.onUnavailable}
+          testID="double-coins"
+        />
+      ) : null}
       <Button label={t('win.replay')} variant="secondary" onPress={onReplay} />
       <Button label={t('win.home')} variant="ghost" onPress={onHome} />
     </Dialog>
@@ -107,4 +134,5 @@ const styles = StyleSheet.create({
   stars: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, minHeight: 48 },
   line: { textAlign: 'center', fontSize: fontSizes.body, color: colors.inkMuted },
   coins: { textAlign: 'center', fontSize: fontSizes.title, fontWeight: '800', color: colors.coin },
+  bonus: { textAlign: 'center', fontSize: fontSizes.body, fontWeight: '700', color: colors.coin },
 });

@@ -10,10 +10,12 @@ import { initI18n } from '@/i18n';
 import { syncLayoutDirection } from '@/i18n/layoutDirection';
 import { initAudio, setSoundEnabled, shutdownAudio } from '@/services/audio';
 import { initFirebase } from '@/services/cloud';
+import { initIap } from '@/services/iap';
 import { flushSnapshotOnBackground } from '@/state/gameStore';
 import { waitForStoresHydrated } from '@/state/hydration';
 import { useProgressStore } from '@/state/progressStore';
 import { useSettingsStore } from '@/state/settingsStore';
+import { AdOverlayHost } from '@/ui/ads/AdOverlayHost';
 import { revealApp } from '@/ui/splash';
 import { colors } from '@/ui/tokens';
 import { logger } from '@/utils/logger';
@@ -75,6 +77,13 @@ export default function RootLayout() {
 
   useEffect(flushSnapshotOnBackground, []);
 
+  // Purchases start after the first frame, once startup work is idle (spec §14).
+  useEffect(() => {
+    if (!ready) return;
+    const id = requestIdleCallback(initIap);
+    return () => cancelIdleCallback(id);
+  }, [ready]);
+
   useEffect(() => {
     if (!ready) return;
     changeLanguage(language).catch((error: unknown) =>
@@ -91,6 +100,7 @@ export default function RootLayout() {
         <Stack
           screenOptions={{ headerShown: false, contentStyle: styles.content, animation: 'fade' }}
         />
+        <AdOverlayHost />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
