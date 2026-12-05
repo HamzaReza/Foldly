@@ -77,7 +77,8 @@ See `docs/DECISIONS.md` for every deviation from the spec.
 - English lives in the core `src/i18n/locales/en.json` (play screen, HUD, overlays) plus one file
   per feature in `src/i18n/locales/en/<feature>.json`: `home`, `levels`, `album`, `daily`,
   `themes`, `settings`, `account` (sign-in, sign-out, delete and sync messages shared by
-  Settings, Home and Daily). A feature file's keys land under its file name: `daily.json`'s
+  Settings, Home and Daily), `shop` (Shop screen, purchase, restore and rewarded-ad toasts) and
+  `ads` (rewarded and interstitial UI). A feature file's keys land under its file name: `daily.json`'s
   `"title"` is `t('daily.title')`. A feature may extend a namespace the core file already has
   (`home.json` adds to `home.*`).
 - Each screen edits only its own feature file. A new feature file is added to the import list in
@@ -197,6 +198,22 @@ overlay does not show `WinOutcome.albumRewards` yet.
 - Rules: `firebase/firestore.rules`, indexes: `firebase/firestore.indexes.json`. Deploy rule
   changes before shipping a client that writes new fields.
 - The shared contract the three parts were built against is `handoff/phase3-contract.md`.
+
+## Phase 4: Monetization
+
+- Purchases (`src/services/iap.ts`): RevenueCat when `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` is set and
+  the build has `react-native-purchases`; otherwise dev builds use the "TEST PURCHASE" mock
+  (`iap.mock.ts`, nothing charged, clear with `resetMockPurchases()`) and release builds turn
+  purchases off. Entitlements (`noAds`, `vip`) always come from customer info. Signed-in players
+  get consumables only from `users/{uid}/grants` (the webhook); guests are fulfilled on the device
+  (`src/services/fulfilment.ts`). Both dedupe by transaction id. Guests keep Remove Ads and VIP
+  through Restore purchases, but guest coins are lost if the app is deleted before signing in.
+- Ads (`src/services/ads.ts`, the only entry point): debug builds show mock ads; preview builds set
+  `EXPO_PUBLIC_ADS_USE_TEST_IDS=true`; production needs the `EXPO_PUBLIC_ADMOB_*` ids or ads are
+  disabled. Ads start from level 5 after UMP consent. Interstitial rules: `src/game/adScheduler.ts`.
+  Grant ad rewards only when `showRewarded` returns `{ ok: true }`.
+- Shop: `app/shop.tsx` and `src/ui/shop/*`. The contract the three parts were built against is
+  `handoff/phase4-contract.md`.
 
 ## Resolved versions
 
